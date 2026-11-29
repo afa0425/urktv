@@ -3123,3 +3123,50 @@ a.btn {
   background: #fff;
   color: #14101d;
 }
+
+/* the singer's decade, and scenes that came later */
+.era-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.era-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.era-chip {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 99px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+.era-chip:hover {
+  color: var(--text);
+}
+.era-chip.on {
+  color: #14101d;
+  background: #fff;
+  border-color: #fff;
+}
+.sc-now { --a: #ff2d55; --b: #ff8a00; }
+.sc-show { --a: #0ea5e9; --b: #6366f1; }
+.sc-viral { --a: #d946ef; --b: #06b6d4; }
+.sc-taiwanese { --a: #dc2626; --b: #f59e0b; }
+.sc-kids { --a: #22c55e; --b: #38bdf8; }
+.lrc-ok {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ok);
+  border: 1px solid rgba(93, 242, 182, 0.45);
+  white-space: nowrap;
+}

@@ -222,7 +222,10 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     triedLyrics.current = lyricKey;
     let off = false;
     const go = () =>
-      findLyrics(song.mv || title, transport.current?.duration() || 0, hint).then((hit) => {
+      // a song from the scenes comes with its lyric file already chosen; anything else is searched for
+      (song.lrcRef ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}` : title, song.lrcDur ?? 0) : Promise.resolve(null))
+        .then((pinned) => pinned ?? findLyrics(song.mv || title, transport.current?.duration() || 0, hint))
+        .then((hit) => {
         if (off) return;
         if (!hit) {
           if (staleAuto) removeChart();

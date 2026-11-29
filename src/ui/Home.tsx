@@ -24,18 +24,25 @@ interface Charts {
 interface SceneItem {
   title: string;
   artist: string;
+  /** decade of release: '20', '10', '00', '90', '80', '70' (= earlier) */
+  era?: string;
   video: string;
   videoTitle?: string;
   duration: number | null;
+  /** the lyric file matched in advance, and whether its recording is as long as the video (timing needs no guessing) */
+  lrc?: { ref: string; dur: number } | null;
+  sync?: boolean;
 }
 interface Scene {
   key: string;
   label: string;
   tag: string;
+  /** one big character, set huge behind the card */
+  mark?: string;
+  /** not narrowed by the decade the singer chose (what is hot now, children's songs...) */
+  universal?: boolean;
   items: SceneItem[];
 }
-/** One big character per scene, set huge behind its card. */
-const SCENE_MARK: Record<string, string> = { party: '嗨', funny: '笑', heartbreak: '淚', love: '愛', duet: '對', high: '飆', easy: '易', classic: '憶', team: '夥' };
 
 const maxres = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const norm = (s: string) => s.toLowerCase().replace(/[\s\p{P}]/gu, '');
@@ -54,6 +61,14 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
   const [charts, setCharts] = useState<Charts | null>(null);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [sceneKey, setSceneKey] = useState<string | null>(null);
+  const [eras, setEras] = useState<{ key: string; label: string }[]>([]);
+  // the singer's decade: scenes then show the songs of those years (remembered on this computer)
+  const [era, setEraState] = useState(() => localStorage.getItem('urktv.era') || '');
+  const setEra = (k: string) => {
+    setEraState(k);
+    if (k) localStorage.setItem('urktv.era', k);
+    else localStorage.removeItem('urktv.era');
+  };
   const [tab, setTab] = useState('zh');
   const [more, setMore] = useState(false);
   const [link, setLink] = useState('');
@@ -70,7 +85,11 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
       .catch(() => {});
     fetch(new URL('scenes.json', document.baseURI).href, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((c) => c?.scenes && setScenes((c.scenes as Scene[]).filter((x) => x.items.length >= 3)))
+      .then((c) => {
+        if (!c?.scenes) return;
+        setScenes(c.scenes as Scene[]);
+        setEras(c.eras ?? []);
+      })
       .catch(() => {});
   }, []);
 
@@ -95,8 +114,17 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
   };
 
 
-  const scene = scenes.find((x) => x.key === sceneKey) ?? null;
-  const sceneSong = (i: SceneItem): Song => ({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined });
+  // each scene narrowed to the chosen decade (the universal ones stay whole); a scene needs three songs to show
+  const shownScenes = useMemo(
+    () =>
+      scenes
+        .filter((sc) => !(era && sc.key === 'classic'))
+        .map((sc) => (era && !sc.universal ? { ...sc, items: sc.items.filter((i) => i.era === era) } : sc))
+        .filter((sc) => sc.items.length >= 3),
+    [scenes, era],
+  );
+  const scene = shownScenes.find((x) => x.key === sceneKey) ?? null;
+  const sceneSong = (i: SceneItem): Song => ({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
   /** Any song of the scene: for people who cannot decide. */
   const lucky = (sc: Scene) => onSing(sceneSong(sc.items[Math.floor(Math.random() * sc.items.length)]));
   const openScene = (key: string) => {
@@ -158,11 +186,24 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
             <h2 className="sec-title">今晚想怎麼唱？</h2>
             <span className="muted small">選一個情境，歌都幫你挑好了</span>
           </div>
+          {eras.length > 0 && (
+            <div className="era-row" role="radiogroup" aria-label="你的年代">
+              <span className="era-label">我的年代</span>
+              <button role="radio" aria-checked={!era} className={'era-chip' + (!era ? ' on' : '')} onClick={() => setEra('')}>
+                都唱
+              </button>
+              {eras.map((e) => (
+                <button key={e.key} role="radio" aria-checked={era === e.key} className={'era-chip' + (era === e.key ? ' on' : '')} onClick={() => setEra(e.key)}>
+                  {e.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="scene-row">
-            {scenes.map((sc) => (
+            {shownScenes.map((sc) => (
               <button key={sc.key} className={'scene-card sc-' + sc.key + (sc.key === sceneKey ? ' on' : '')} onClick={() => openScene(sc.key)} aria-pressed={sc.key === sceneKey}>
                 <span className="scene-mark" aria-hidden="true">
-                  {SCENE_MARK[sc.key] ?? '歌'}
+                  {sc.mark ?? '歌'}
                 </span>
                 <strong>{sc.label}</strong>
                 <span className="scene-tag">{sc.tag}</span>
@@ -201,7 +242,14 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
                     </button>
                     <div className="poster-info">
                       <div className="poster-title">{i.title}</div>
-                      <div className="poster-artist">{i.artist}</div>
+                      <div className="poster-artist">
+                        {i.artist}
+                        {i.sync && (
+                          <span className="lrc-ok" title="這支 MV 和歌詞的版本一樣長，歌詞時間不用猜">
+                            歌詞準
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <button
                       className="btn small poster-add"

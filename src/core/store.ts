@@ -70,6 +70,9 @@ export interface Song {
   name?: string;
   /** The MV's own title, when the charts know it (other spellings of the singer). */
   mv?: string;
+  /** A public lyric file already matched to this song ("L:<id>"), and the length of its recording: no searching, no guessing. */
+  lrcRef?: string;
+  lrcDur?: number;
 }
 
 export interface Play {
