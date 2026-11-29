@@ -14,13 +14,15 @@ import urllib.parse
 import urllib.request
 
 CHARTS = [('zh', '華語', 297), ('tw', '台語', 304), ('yue', '粵語', 320), ('ja', '日語', 308), ('en', '西洋', 390), ('ko', '韓語', 314)]
-API = 'https://kma.kkbox.com/charts/api/v1/weekly?category={}&lang=tc&limit=50&terr=tw&type=song'
+API = 'https://kma.kkbox.com/charts/api/v1/{}?category={}&lang=tc&limit=50&terr=tw&type={}'
+# more lists beside the weekly ones: what is played today, and what came out lately (key, label, category, period, type)
+EXTRA = [('zh-day', '今日華語', 297, 'daily', 'song'), ('zh-new', '華語新歌', 297, 'weekly', 'newrelease'), ('tw-new', '台語新歌', 304, 'weekly', 'newrelease')]
 # not the song as recorded: never
 BAD = re.compile(r'cover|live|伴奏|karaoke|ktv|翻唱|remix|reaction|教學|教学|1小時|1小时|1 hour|dj|純享|纯享|舞臺|舞台'
                  r'|concert|演唱會|演唱会|dance practice|performance|show!|仿mv|fan ?made|新歌會|新歌会|音樂榜|音乐榜|teaser|預告|预告|shorts|合輯|合辑|串燒'
                  r'|tour|arena|first take|acoustic|amv|piano|instrumental|sped up|slowed|nightcore|8d|紅白|歌合戦|文化祭|歌うま|ドッキリ|歌ってみた|弾いてみた', re.I)
 # the song as recorded, but somebody's lyric upload: only when nothing better exists
-SOFT = re.compile(r'lyric|歌詞|歌词|動態|动态|ซับ|vietsub|sub español|pinyin|拼音|字幕', re.I)
+SOFT = re.compile(r'lyric|歌詞|歌词|動態|动态|ซับ|thaisub|thai sub|เพลง|vietsub|sub español|pinyin|拼音|字幕', re.I)
 GOOD = re.compile(r'official|mv|music video|官方|完整版', re.I)
 LRCLIB = 'https://lrclib.net/api/search?track_name={}&artist_name={}'
 
@@ -197,14 +199,47 @@ def recheck(path: str, ytdlp: str) -> None:
     json.dump(c, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def build_list(key: str, label: str, cat: int, period: str, kind: str, top: int, ytdlp: str) -> tuple[dict, str]:
+    req = urllib.request.Request(API.format(period, cat, kind), headers={'User-Agent': 'Mozilla/5.0'})
+    data = json.load(urllib.request.urlopen(req, timeout=30))['data']
+    items = []
+    for s in data['charts'][kind][:top]:
+        title, artist = clean_title(s['song_name']), clean_artist(s['artist_name'])
+        v = find_video(ytdlp, title, artist, track_length(title, artist))
+        r = s.get('rankings', {})
+        items.append({
+            'rank': r.get('this_period') or len(items) + 1, 'last': r.get('last_period'),
+            'title': title, 'artist': artist, 'cover': (s.get('cover_image') or {}).get('small', ''),
+            'video': v['id'] if v else '', 'videoTitle': v.get('title', '') if v else '',
+            'duration': v.get('duration') if v else None,
+            # the year the song came out (KKBOX's own date)
+            'year': time.gmtime(s['release_date']).tm_year if s.get('release_date') else None,
+        })
+        print(f"  {key} #{items[-1]['rank']:>2} {title} - {artist} -> {items[-1]['video'] or '(no MV found)'}", flush=True)
+        time.sleep(0.3)
+    return {'key': key, 'label': label, 'items': items}, data.get('date', '')
+
+
+def add_extra(path: str, ytdlp: str, top: int) -> None:
+    """Build only the extra lists and put them into an existing chart file."""
+    c = json.load(open(path, encoding='utf-8'))
+    for key, label, cat, period, kind in EXTRA:
+        lst, _ = build_list(key, label, cat, period, kind, top, ytdlp)
+        c['lists'] = [l for l in c['lists'] if l['key'] != key] + [lst]
+    json.dump(c, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--top', type=int, default=20)
     ap.add_argument('--out', default='public/charts.json')
     ap.add_argument('--yt-dlp', default='yt-dlp')
     ap.add_argument('--fill-missing', action='store_true', help='only look again for songs with no video')
+    ap.add_argument('--extra', action='store_true', help='only build the extra lists (today, new releases) into the existing file')
     ap.add_argument('--recheck', action='store_true', help='check every video of an existing chart file, replace the wrong ones')
     a = ap.parse_args()
+    if a.extra:
+        return add_extra(a.out, a.yt_dlp, a.top)
     if a.recheck:
         return recheck(a.out, a.yt_dlp)
     if a.fill_missing:
@@ -212,24 +247,12 @@ def main() -> None:
     lists = []
     date = ''
     for key, label, cat in CHARTS:
-        req = urllib.request.Request(API.format(cat), headers={'User-Agent': 'Mozilla/5.0'})
-        data = json.load(urllib.request.urlopen(req, timeout=30))['data']
-        date = data.get('date', date)
-        items = []
-        for s in data['charts']['song'][: a.top]:
-            title, artist = clean_title(s['song_name']), clean_artist(s['artist_name'])
-            v = find_video(a.yt_dlp, title, artist, track_length(title, artist))
-            r = s.get('rankings', {})
-            items.append({
-                'rank': r.get('this_period'), 'last': r.get('last_period'),
-                'title': title, 'artist': artist, 'cover': (s.get('cover_image') or {}).get('small', ''),
-                'video': v['id'] if v else '', 'videoTitle': v.get('title', '') if v else '',
-                'duration': v.get('duration') if v else None,
-            })
-            print(f"  {key} #{items[-1]['rank']:>2} {title} - {artist} -> {items[-1]['video'] or '(no MV found)'}")
-            time.sleep(0.3)
-        lists.append({'key': key, 'label': label, 'items': items})
-    json.dump({'updated': date, 'source': 'KKBOX 週榜', 'lists': lists}, open(a.out, 'w'), ensure_ascii=False, indent=1)
+        lst, d = build_list(key, label, cat, 'weekly', 'song', a.top, a.yt_dlp)
+        date = d or date
+        lists.append(lst)
+    for key, label, cat, period, kind in EXTRA:
+        lists.append(build_list(key, label, cat, period, kind, a.top, a.yt_dlp)[0])
+    json.dump({'updated': date, 'source': 'KKBOX', 'lists': lists}, open(a.out, 'w'), ensure_ascii=False, indent=1)
     print('wrote', a.out)
 
 

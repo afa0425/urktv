@@ -14,8 +14,9 @@
 
 ## 步驟
 
-1. `pip install -q yt-dlp`（只用來**搜尋**，不下載）。
-2. 排行榜：`python3 -I pipeline/charts.py`，再 `python3 -I pipeline/charts.py --recheck`。看輸出，配錯的 MV（歌名對不上、演唱會、翻唱、舞蹈版）把該首的 `video` 清成空字串。
+0. 先同步：`git fetch origin main && git checkout main && git reset --hard origin/main`。
+1. `pip install -q yt-dlp opencc-python-reimplemented`（yt-dlp 只用來**搜尋**，不下載）。
+2. 排行榜：`python3 -I pipeline/charts.py`（六個語言的週榜＋今日華語、華語新歌、台語新歌），再 `python3 -I pipeline/charts.py --recheck`。看輸出，配錯的 MV（歌名對不上、演唱會、翻唱、舞蹈版）把該首的 `video` 清成空字串。
 3. 上網查**這一週**台灣在紅什麼：KTV 點播榜（好樂迪、錢櫃）、KKBOX 榜、正在播的歌唱節目、短影音洗腦歌、新上映的電影／劇的主題曲、節慶（過年、畢業季、聖誕、跨年、尾牙）。只採用查得到來源的。
 4. 更新 `pipeline/songbook.txt`：
    - 新紅的歌加進去，標對年代和標籤；「現在最常點」用 `now` 標籤（拿掉已經不在榜上的 `now`）。
@@ -28,7 +29,7 @@
    node scripts/e2e/home.cjs /tmp/home.png
    ```
    `errors: none` 而且情境數量合理才往下。**測試沒過就不要部署**，把原因寫進 `docs/content-log.md`、commit、push，結束。
-7. 部署（照 `docs/HANDOFF-2026-11-27.md` 第 4 節）、`git add -A && git commit && git push origin main`。
+7. **先** `git add -A && git commit && git push origin main`；push 成功**才**部署（照 `docs/HANDOFF-2026-11-27.md` 第 4 節）。push 不上去就不要部署：正式站不能比 `main` 新。
 8. 最後回報：換了哪些情境和歌、依據、沒配到的、有沒有發現程式問題。
 
 ## 規矩

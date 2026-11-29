@@ -72,6 +72,17 @@ export class LiveNotes {
     }
     return null;
   }
+  /** Where singing starts after a pause of at least `gap` seconds (media seconds), oldest first. */
+  onsets(gap = 0.35, max = 60): number[] {
+    const out: number[] = [];
+    let prevEnd = -Infinity;
+    for (const n of this.all()) {
+      if (n.start - prevEnd >= gap) out.push(Math.round(n.start * 100) / 100);
+      prevEnd = n.end;
+      if (out.length >= max) break;
+    }
+    return out;
+  }
   /** The earliest moment of the song that was heard (0 when it was heard from its start). */
   heardFrom(): number {
     let k0 = Infinity;

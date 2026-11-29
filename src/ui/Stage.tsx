@@ -625,6 +625,57 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     patchChart({ offsetMs: 0, locked: false, mine: false, shared: false });
   };
 
+  /**
+   * What this page measured about the lyric timing, sent to our server so the timing can be checked
+   * without asking the singer to copy anything: numbers only (when lines start, when singing was
+   * heard, what shift is in use), never any sound.
+   */
+  const diagSent = useRef(0);
+  const sendDiag = (why: string) => {
+    if (!ytPlain || isDemo || diagSent.current >= 3) return;
+    const sv = savedRef.current;
+    const ch = live.current.chart;
+    const tr = transport.current;
+    if (!tr || !(tr.time() > 20)) return;
+    diagSent.current++;
+    const ln = liveNotes.current;
+    const lines = (ch?.lines ?? []).filter((l) => l.text.trim());
+    const st = extRef.current.status;
+    let align: unknown = null;
+    try {
+      align = lines.length ? ln.alignOffset(lines.map((l) => ({ start: l.start, end: Math.min(l.end, l.start + sungDur(l.text)) })), 60) : null;
+    } catch {
+      align = 'error';
+    }
+    const body = {
+      why,
+      song: song.id,
+      title: live.current.title,
+      t: Math.round(tr.time()),
+      vdur: Math.round(tr.duration() || 0),
+      ext: { present: extRef.current.present, v: extRef.current.version, mode: st?.mode, speed: st?.speed, fellBack: !!extRef.current.fellBack, hq: (st?.diag as any)?.hq ?? null },
+      lyr: sv?.kind === 'lrc' ? { name: sv.name, ref: sv.ref, dur: sv.dur, off: (sv.offsetMs ?? 0) / 1000, locked: !!sv.locked, mine: !!sv.mine, shared: !!sv.shared, pinned: !!song.lrcRef, n: lines.length } : null,
+      lines: lines.slice(0, 30).map((l) => Math.round(l.start * 100) / 100),
+      heard: { from: Math.round(ln.heardFrom() * 10) / 10, edge: Math.round(ln.edge * 10) / 10, secs: Math.round(ln.heard()), first: ln.firstSinging(), onsets: ln.onsets(0.35, 60), notes: ln.all().length },
+      align,
+      ua: navigator.userAgent.slice(0, 160),
+    };
+    void fetch('/api/diag', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+  };
+  const sendDiagRef = useRef(sendDiag);
+  sendDiagRef.current = sendDiag;
+  useEffect(() => {
+    if (phase !== 'live') return;
+    diagSent.current = 0;
+    const a = window.setTimeout(() => sendDiagRef.current('60s'), 60000);
+    const b = window.setTimeout(() => sendDiagRef.current('150s'), 150000);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+      sendDiagRef.current('leave');
+    };
+  }, [phase, song.id, run]);
+
   /** Everything needed to see where the backing track gets stuck, as text to copy. */
   const diagText = () => {
     const tr = transport.current;
@@ -1243,7 +1294,12 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
    */
   const lrcParts = (j: number) => {
     const line = chart!.lines[j];
-    const end = Math.min(line.end, line.start + sungDur(line.text));
+    // how long the line is sung: singers fill most of the time to the next line; only when a long
+    // pause follows (an interlude) is it the usual pace of that many characters
+    const next = chart!.lines.slice(j + 1).find((l) => l.text.trim())?.start ?? line.end;
+    const gap = Math.max(0.6, next - line.start);
+    const pace = sungDur(line.text);
+    const end = line.start + (gap <= pace * 2.2 ? gap * 0.9 : pace * 1.25);
     const chars = [...line.text];
     const units = chars.filter((c) => c.trim()).length || 1;
     const step = (end - line.start) / units;

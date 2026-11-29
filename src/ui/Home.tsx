@@ -75,7 +75,6 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const ext = useExtension();
-  const aiSpeed = Number(localStorage.getItem('urktv.aiSpeed')) || 0;
 
   useEffect(() => {
     void listCatalog().then(setCatalog);
@@ -244,7 +243,16 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
             </>
           ) : (
             <>
-              <span className="dot on" /> 伴奏版可用 · {aiSpeed ? `你的電腦 AI ${aiSpeed.toFixed(1)} 倍速${aiSpeed >= 1.15 ? '，AI 伴奏幾秒就開始' : '，AI 伴奏要先等一下（可改快速伴奏）'}` : '第一次唱 AI 伴奏會先測你的電腦速度'}
+              <span className="dot on" /> 伴奏版可用 ·{' '}
+              {localStorage.getItem('urktv.hq') === '1' ? (
+                <>
+                  高音質伴奏已開（你的顯示卡在算）· <a href="bench.html">調整</a>
+                </>
+              ) : (
+                <>
+                  標準音質 · 有獨立顯示卡？<a href="bench.html">測一下，開高音質伴奏</a>
+                </>
+              )}
             </>
           )}
         </div>

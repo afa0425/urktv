@@ -47,26 +47,45 @@ def book() -> list[dict]:
     return out
 
 
+try:  # lyric libraries often hold a song under its Simplified name
+    from opencc import OpenCC
+    _S2T, _T2S = OpenCC('s2t'), OpenCC('t2s')
+    s2t, t2s = _S2T.convert, _T2S.convert
+except Exception:  # without it only names written the same way are found
+    s2t = t2s = lambda x: x
+
+
+def _ask(title: str, artist: str) -> list:
+    qs = 'track_name=' + urllib.parse.quote(title) + ('&artist_name=' + urllib.parse.quote(artist) if artist else '')
+    try:
+        req = urllib.request.Request('https://lrclib.net/api/search?' + qs, headers={'User-Agent': 'urktv-scenes'})
+        return json.load(urllib.request.urlopen(req, timeout=25))
+    except Exception:
+        return []
+
+
 def lyric_pick(title: str, artist: str, vdur: float) -> dict | None:
     """The public synced lyric file for this song whose recording is closest in length to the video."""
-    try:
-        url = 'https://lrclib.net/api/search?track_name={}&artist_name={}'.format(urllib.parse.quote(title), urllib.parse.quote(artist))
-        req = urllib.request.Request(url, headers={'User-Agent': 'urktv-scenes'})
-        cands = json.load(urllib.request.urlopen(req, timeout=25))
-    except Exception:
-        return None
     best, score = None, 1e9
-    for c in cands:
-        if not c.get('syncedLyrics') or not c.get('id') or not title_fit(title, c.get('trackName') or ''):
+    asked = set()
+    for t, a in ((title, artist), (t2s(title), t2s(artist)), (title, ''), (t2s(title), '')):
+        if (t, a) in asked:
             continue
-        if c['syncedLyrics'].count('[') < 8:
-            continue
-        d = abs((c.get('duration') or 0) - vdur) if vdur else 30
-        # somebody else's song of the same name is worse than a longer cut of the right one
-        if artist and name_fit(artist, c.get('artistName') or '') < 0.6:
-            d += 40
-        if d < score:
-            best, score = c, d
+        asked.add((t, a))
+        for c in _ask(t, a):
+            if not c.get('syncedLyrics') or not c.get('id') or not title_fit(title, s2t(c.get('trackName') or '')):
+                continue
+            if c['syncedLyrics'].count('[') < 8:
+                continue
+            d = abs((c.get('duration') or 0) - vdur) if vdur else 30
+            # somebody else's song of the same name is worse than a longer cut of the right one
+            if artist and name_fit(artist, s2t(c.get('artistName') or '')) < 0.6 and name_fit(s2t(c.get('artistName') or ''), artist) < 0.6:
+                d += 40
+            if d < score:
+                best, score = c, d
+        if best and score < 40:
+            break
+        time.sleep(0.5)
     if not best or score >= 40:
         return None
     return {'ref': f"L:{best['id']}", 'dur': round(float(best.get('duration') or 0), 1)}
@@ -82,11 +101,11 @@ def main() -> None:
     if not a.fresh and os.path.exists(a.out):
         for s in json.load(open(a.out, encoding='utf-8')).get('scenes', []):
             for i in s['items']:
-                known.setdefault(i['title'], i)
+                known.setdefault(i['title'] + '|' + i['artist'], i)  # (the same name by another singer is another song)
     songs = []
     for b in book():
         who = '' if b['artist'] == '群星' else b['artist']
-        k = known.get(b['title'])
+        k = known.get(b['title'] + '|' + b['artist'])
         if k and k.get('video'):
             v = {'id': k['video'], 'title': k.get('videoTitle', ''), 'duration': k.get('duration')}
         else:
@@ -95,7 +114,12 @@ def main() -> None:
         if not v:
             print('NO VIDEO', b['title'], '-', b['artist'], flush=True)
             continue
-        lrc = lyric_pick(b['title'], who, v.get('duration') or 0)
+        # lyrics already matched stay (the public lyric library limits how often it may be asked)
+        if k and k.get('lrc'):
+            lrc = k['lrc']
+        else:
+            lrc = lyric_pick(b['title'], who, v.get('duration') or 0)
+            time.sleep(0.9)
         sync = bool(lrc and v.get('duration') and abs(v['duration'] - lrc['dur']) <= 2.5)
         print(b['title'], '-', b['artist'], '->', v['id'], (v.get('title') or '')[:44], v.get('duration'), '| lyrics', lrc, 'sync' if sync else '', flush=True)
         songs.append({**b, 'video': v['id'], 'videoTitle': v.get('title', ''), 'duration': v.get('duration'), 'lrc': lrc, 'sync': sync})

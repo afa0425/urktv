@@ -312,6 +312,25 @@ async function api(req, env, url) {
     if (r) return r;
   }
   if (!env.SONGS) return json({ error: 'song library not configured' }, 503);
+  // what a singer's page measured about lyric timing (numbers only: no sound, no account). Kept: the last 80.
+  if (path === 'diag' && req.method === 'POST') {
+    const body = await req.text();
+    if (body.length > 24 * 1024) return json({ error: 'too large' }, 413);
+    let d;
+    try {
+      d = JSON.parse(body);
+    } catch {
+      return json({ error: 'not JSON' }, 400);
+    }
+    const list = (await env.SONGS.get('diag:list', { type: 'json' })) || [];
+    list.push({ at: new Date().toISOString(), ...d });
+    await env.SONGS.put('diag:list', JSON.stringify(list.slice(-80)));
+    return json({ ok: true });
+  }
+  if (path === 'diag' && req.method === 'GET') {
+    if (!env.DIAG_KEY || req.headers.get('x-diag-key') !== env.DIAG_KEY) return json({ error: 'forbidden' }, 403);
+    return json((await env.SONGS.get('diag:list', { type: 'json' })) || []);
+  }
   const sm = /^sheet\/([A-Za-z0-9_-]{11})$/.exec(path);
   if (sm) return sheetApi(req, env, sm[1]);
   // list
