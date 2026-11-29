@@ -1,0 +1,669 @@
+{
+ "scenes": [
+  {
+   "key": "party",
+   "label": "嗨翻全場",
+   "tag": "一開口全場跟著跳",
+   "items": [
+    {
+     "title": "離開地球表面",
+     "artist": "五月天",
+     "video": "P7D3IcNZdUE",
+     "videoTitle": "MV | 五月天 離開地球表面 - MAYDAY JUMP",
+     "duration": 287
+    },
+    {
+     "title": "舞孃",
+     "artist": "蔡依林",
+     "video": "0EN3MnGEBXk",
+     "videoTitle": "蔡依林 Jolin Tsai -  舞孃  (華納official 官方完整版MV)",
+     "duration": 222
+    },
+    {
+     "title": "癡情玫瑰花",
+     "artist": "玖壹壹",
+     "video": "lKe0k2pF9pc",
+     "videoTitle": "UNDER LOVER - 癡情玫瑰花 ft 玖壹壹 春風 (官方Music video)",
+     "duration": 283
+    },
+    {
+     "title": "姊妹",
+     "artist": "張惠妹",
+     "video": "TStnTNodCJI",
+     "videoTitle": "aMEI【 姊妹 2016 （平行宇宙版）】Official  MV",
+     "duration": 341
+    },
+    {
+     "title": "我還年輕 我還年輕",
+     "artist": "老王樂隊",
+     "video": "NbNPJr_0tqA",
+     "videoTitle": "老王樂隊｜我還年輕 我還年輕 Teens Edge (Official)",
+     "duration": 355
+    },
+    {
+     "title": "浪子回頭",
+     "artist": "茄子蛋",
+     "video": "x3bDhtuC5yk",
+     "videoTitle": "茄子蛋EggPlantEgg - 浪子回頭 Back Here Again (Official Music Video)",
+     "duration": 291
+    },
+    {
+     "title": "將軍令",
+     "artist": "五月天",
+     "video": "83I_5lq5MwI",
+     "videoTitle": "MAYDAY五月天 [ 將軍令Your Legend ] 電影版MV-電影「黃飛鴻」主題曲",
+     "duration": 220
+    },
+    {
+     "title": "三天三夜",
+     "artist": "張惠妹",
+     "video": "NFHb0OwmE-0",
+     "videoTitle": "張惠妹 A-Mei《三天三夜》官方MV (Official Music Video)",
+     "duration": 265
+    },
+    {
+     "title": "戀愛ing",
+     "artist": "五月天",
+     "video": "iSkRGgYSQfY",
+     "videoTitle": "五月天 Mayday【戀愛ING Love-ing】Official Music Video",
+     "duration": 176
+    }
+   ]
+  },
+  {
+   "key": "funny",
+   "label": "搞笑亂唱",
+   "tag": "走音也沒關係，好笑最重要",
+   "items": [
+    {
+     "title": "嘻哈庄腳情",
+     "artist": "玖壹壹",
+     "video": "JvkqZrYJUe8",
+     "videoTitle": "玖壹壹(Nine one one)-嘻哈庄腳情 官方MV首播",
+     "duration": 241
+    },
+    {
+     "title": "保庇",
+     "artist": "王彩樺",
+     "video": "_gWu5Y6yY4E",
+     "videoTitle": "王彩樺 - 保庇 BOBEE 官方完整版MV [HQ]",
+     "duration": 225
+    },
+    {
+     "title": "小蘋果",
+     "artist": "筷子兄弟",
+     "video": "1pRq_V1Hen4",
+     "videoTitle": "『MV』筷子兄弟（Chopsticks Brothers） - 小蘋果 (《老男孩之猛龍過江》電影宣傳曲)官方高畫質 Official HD MV",
+     "duration": 380
+    },
+    {
+     "title": "學貓叫",
+     "artist": "小潘潘",
+     "video": "hfqOxUg6duc",
+     "videoTitle": "Xiao Feng Feng - Learn To Meow (小潘潘 - 學貓叫) OFFICIAL MV",
+     "duration": 215
+    },
+    {
+     "title": "倒退嚕",
+     "artist": "黃克林",
+     "video": "cJv1aK0YF8w",
+     "videoTitle": "黃克林-倒退嚕",
+     "duration": 279
+    },
+    {
+     "title": "我的滑板鞋",
+     "artist": "龐麥郎",
+     "video": "qsppal2UT5M",
+     "videoTitle": "【HD】龐麥郎-我的滑板鞋MV(第二版) [Official Music Video]官方完整版",
+     "duration": 207
+    },
+    {
+     "title": "打噴嚏",
+     "artist": "玖壹壹",
+     "video": "vdTS5ZGG7vg",
+     "videoTitle": "打噴嚏 MV",
+     "duration": 247
+    },
+    {
+     "title": "江南Style",
+     "artist": "PSY",
+     "video": "08txvMoQff4",
+     "videoTitle": "PSY-江南Style(中文字幕)",
+     "duration": 222
+    },
+    {
+     "title": "愛情恰恰",
+     "artist": "陳小雲",
+     "video": "2toCBCIWEVw",
+     "videoTitle": "陳小雲《愛情恰恰》 MV",
+     "duration": 247
+    }
+   ]
+  },
+  {
+   "key": "heartbreak",
+   "label": "失戀療傷",
+   "tag": "唱完哭一哭，明天會更好",
+   "items": [
+    {
+     "title": "說好的幸福呢",
+     "artist": "周杰倫",
+     "video": "mLFhTFiX0uM",
+     "videoTitle": "周杰倫 Jay Chou【說好的幸福呢 The Promised Love】-Official Music Video",
+     "duration": 257
+    },
+    {
+     "title": "可惜沒如果",
+     "artist": "林俊傑",
+     "video": "uty6kyr1bwg",
+     "videoTitle": "可惜沒如果MV / (If Only) 林俊傑 JJ Lin",
+     "duration": 313
+    },
+    {
+     "title": "他不愛我",
+     "artist": "莫文蔚",
+     "video": "GJdoh2D7LQI",
+     "videoTitle": "他不爱我 MV 莫文蔚",
+     "duration": 240
+    },
+    {
+     "title": "演員",
+     "artist": "薛之謙",
+     "video": "XaN3kUz4KSw",
+     "videoTitle": "薛之謙 Joker Xue【演員】Official Music Video",
+     "duration": 299
+    },
+    {
+     "title": "體面",
+     "artist": "于文文",
+     "video": "-kfVp3tqYvc",
+     "videoTitle": "于文文Kelly Yu《体面 Decency》Official Music Video",
+     "duration": 283
+    },
+    {
+     "title": "後來",
+     "artist": "劉若英",
+     "video": "t0igPuDjYUE",
+     "videoTitle": "劉若英 René Liu【後來 Later】Official Music Video",
+     "duration": 341
+    },
+    {
+     "title": "分手快樂",
+     "artist": "梁靜茹",
+     "video": "lBNYpPmjH8M",
+     "videoTitle": "梁靜茹 Fish Leong【分手快樂(獨唱版) Break Up Happily (Solo Version)】台視「吐司男之吻2─愛情本事」片尾曲 Official Music Video",
+     "duration": 277
+    },
+    {
+     "title": "突然好想你",
+     "artist": "五月天",
+     "video": "GtDRcXtDg-4",
+     "videoTitle": "MAYDAY 五月天 [ 突然好想你 Suddenly missing you so bad ] Official Music Video",
+     "duration": 287
+    },
+    {
+     "title": "好心分手",
+     "artist": "盧巧音",
+     "video": "v04DzjzSb5w",
+     "videoTitle": "盧巧音 Candy Lo feat. 王力宏 Leehom Wang - 好心分手",
+     "duration": 180
+    },
+    {
+     "title": "愛情轉移",
+     "artist": "陳奕迅",
+     "video": "sR-Oyg2YSqo",
+     "videoTitle": "陳奕迅 - 愛情轉移[MV]",
+     "duration": 258
+    }
+   ]
+  },
+  {
+   "key": "love",
+   "label": "告白求婚",
+   "tag": "唱給那個人聽",
+   "items": [
+    {
+     "title": "告白氣球",
+     "artist": "周杰倫",
+     "video": "bu7nU9Mhpyo",
+     "videoTitle": "周杰倫 Jay Chou (特別演出: 派偉俊)【告白氣球 Love Confession】Official MV",
+     "duration": 216
+    },
+    {
+     "title": "小幸運",
+     "artist": "田馥甄",
+     "video": "_sQSXwdtxlY",
+     "videoTitle": "【我的少女時代 Our Times】Movie Theme Song - 田馥甄 Hebe Tien《小幸運 A Little Happiness》Official MV",
+     "duration": 289
+    },
+    {
+     "title": "今天你要嫁給我",
+     "artist": "陶喆",
+     "video": "WRwarsqzZ_M",
+     "videoTitle": "陶喆 David Tao - 今天妳要嫁給我 Marry Me Today feat. 蔡依林 Jolin Tsai (官方完整版MV)",
+     "duration": 292
+    },
+    {
+     "title": "簡單愛",
+     "artist": "周杰倫",
+     "video": "Y4xCVlyCvX4",
+     "videoTitle": "周杰倫 Jay Chou【簡單愛 Simple Love】Official MV",
+     "duration": 270
+    },
+    {
+     "title": "愛你",
+     "artist": "陳芳語",
+     "video": "KGrulNiJ6Uc",
+     "videoTitle": "Kimberley陳芳語《愛你AINI》Official MV(HD)",
+     "duration": 243
+    },
+    {
+     "title": "有點甜",
+     "artist": "汪蘇瀧",
+     "video": "OtEJ6LGCW-U",
+     "videoTitle": "汪蘇瀧 - 有點甜(Official MV)",
+     "duration": 229
+    },
+    {
+     "title": "我們不一樣",
+     "artist": "大壯",
+     "video": "Q5MQHtBy2Iw",
+     "videoTitle": "大壯 - 我們不一樣（官方版MV）",
+     "duration": 272
+    },
+    {
+     "title": "最重要的小事",
+     "artist": "五月天",
+     "video": "q9GygH7VTSw",
+     "videoTitle": "五月天 - 最重要的小事 MV (完整版)",
+     "duration": 453
+    },
+    {
+     "title": "私奔到月球",
+     "artist": "五月天",
+     "video": "oN85hANN4Fg",
+     "videoTitle": "陳綺貞 & 五月天 - 私奔到月球 MV HD 1080P",
+     "duration": 237
+    }
+   ]
+  },
+  {
+   "key": "duet",
+   "label": "男女對唱",
+   "tag": "拉一個人一起唱",
+   "items": [
+    {
+     "title": "屋頂",
+     "artist": "周杰倫",
+     "video": "lHT_F3h6_BY",
+     "videoTitle": "周杰倫 溫嵐-屋頂",
+     "duration": 320
+    },
+    {
+     "title": "廣島之戀",
+     "artist": "莫文蔚",
+     "video": "luYkgkJvIak",
+     "videoTitle": "張洪量 莫文蔚-廣島之戀 (官方完整版Comix)",
+     "duration": 321
+    },
+    {
+     "title": "只對你有感覺",
+     "artist": "飛輪海",
+     "video": "jS7zzyoixf8",
+     "videoTitle": "飛輪海 Fahrenheit feat. Hebe [只對你有感覺 Only have feelings for you] Official MV",
+     "duration": 253
+    },
+    {
+     "title": "珊瑚海",
+     "artist": "周杰倫",
+     "video": "kYhh1PpsOg4",
+     "videoTitle": "周杰倫 Jay Chou【珊瑚海 Coral Sea (feat. 梁心頤 Lara)】-Official Music Video",
+     "duration": 264
+    },
+    {
+     "title": "你是我心內的一首歌",
+     "artist": "王力宏",
+     "video": "AYOacfFq2fU",
+     "videoTitle": "王力宏 Leehom Wang - 你是我心內的一首歌",
+     "duration": 179
+    },
+    {
+     "title": "小酒窩",
+     "artist": "林俊傑",
+     "video": "h-woMj_Vt0A",
+     "videoTitle": "林俊傑 JJ Lin【小酒窩 Dimples】（合唱：蔡卓妍 A-Sa）官方完整版 MV",
+     "duration": 239
+    },
+    {
+     "title": "今天你要嫁給我",
+     "artist": "陶喆",
+     "video": "WRwarsqzZ_M",
+     "videoTitle": "陶喆 David Tao - 今天妳要嫁給我 Marry Me Today feat. 蔡依林 Jolin Tsai (官方完整版MV)",
+     "duration": 292
+    },
+    {
+     "title": "因為愛情",
+     "artist": "陳奕迅",
+     "video": "VdwAkhNdZi8",
+     "videoTitle": "陳奕迅 Eason Chan, 王菲 Faye Wong - 因為愛情 (Official Music Video)",
+     "duration": 225
+    },
+    {
+     "title": "被風吹過的夏天",
+     "artist": "林俊傑",
+     "video": "JbFrE_UbVyI",
+     "videoTitle": "林俊傑 JJ Lin【被風吹過的夏天】（合唱：金莎）官方完整版 MV",
+     "duration": 258
+    },
+    {
+     "title": "梁山伯與茱麗葉",
+     "artist": "曹格",
+     "video": "0NuKS4gK0Lw",
+     "videoTitle": "卓文萱 Genie Chuo&曹格 Gary Chaw【梁山伯與茱麗葉】華視偶像劇「戀愛女王」片尾曲 Official Music Video",
+     "duration": 239
+    }
+   ]
+  },
+  {
+   "key": "high",
+   "label": "飆高音挑戰",
+   "tag": "敢不敢？唱上去就是英雄",
+   "items": [
+    {
+     "title": "死了都要愛",
+     "artist": "信樂團",
+     "video": "p-ehKBc9p9k",
+     "videoTitle": "[avex官方] 信樂團 - 死了都要愛 (官方完整版MV)",
+     "duration": 277
+    },
+    {
+     "title": "離歌",
+     "artist": "信樂團",
+     "video": "Ib71_yverKk",
+     "videoTitle": "信樂團離歌原曲MV",
+     "duration": 270
+    },
+    {
+     "title": "泡沫",
+     "artist": "鄧紫棋",
+     "video": "mGeiABBB5f8",
+     "videoTitle": "G.E.M. \"泡沫\"  \"BUBBLE\" [HD] 官方MV 鄧紫棋",
+     "duration": 274
+    },
+    {
+     "title": "光年之外",
+     "artist": "鄧紫棋",
+     "video": "T4SimnaiktU",
+     "videoTitle": "G.E.M.【光年之外 LIGHT YEARS AWAY 】MV (電影《太空潛航者 Passengers》中文主題曲) [HD] 鄧紫棋",
+     "duration": 236
+    },
+    {
+     "title": "追光者",
+     "artist": "岑寧兒",
+     "video": "gBV7BlRCADc",
+     "videoTitle": "岑寧兒 Yoyo Sham《追光者》【夏至未至 Rush To The Dead Summer OST 電視劇插曲】Official Lyric Video",
+     "duration": 236
+    },
+    {
+     "title": "煎熬",
+     "artist": "李佳薇",
+     "video": "L_GJWjwh3Dc",
+     "videoTitle": "李佳薇 煎熬 完整版音檔 -華納official HQ官方版音檔",
+     "duration": 263
+    },
+    {
+     "title": "聽海",
+     "artist": "張惠妹",
+     "video": "mLk61pfiHQ0",
+     "videoTitle": "張惠妹 A-Mei《聽海》官方MV (Official Music Video)",
+     "duration": 317
+    },
+    {
+     "title": "我是不是你最疼愛的人",
+     "artist": "潘越雲",
+     "video": "JXJjLDm-iVY",
+     "videoTitle": "潘越雲 Michelle Pan  (A Pan)【我是不是你最疼愛的人 You Love Me Most of All 】Official Music Video",
+     "duration": 247
+    },
+    {
+     "title": "新不了情",
+     "artist": "萬芳",
+     "video": "Dw-R85AcN_w",
+     "videoTitle": "萬芳 Wan Fang【新不了情 New everlasting love】Official Music Video",
+     "duration": 266
+    },
+    {
+     "title": "天黑黑",
+     "artist": "孫燕姿",
+     "video": "zi8z6RPYGV0",
+     "videoTitle": "孫燕姿 Sun Yan-Zi - 天黑黑 Cloudy Day (official 官方完整版MV)",
+     "duration": 240
+    }
+   ]
+  },
+  {
+   "key": "easy",
+   "label": "新手好唱",
+   "tag": "音不高、好跟，第一首就選這裡",
+   "items": [
+    {
+     "title": "童話",
+     "artist": "光良",
+     "video": "eH5oQDGMXZI",
+     "videoTitle": "【ENG SUB】Michael Wong 光良【Fairytale童話】Official Music Video",
+     "duration": 378
+    },
+    {
+     "title": "寧夏",
+     "artist": "梁靜茹",
+     "video": "tfHvQiMAyVA",
+     "videoTitle": "寧夏【天生一對 電影插曲】梁靜茹 | 動態歌詞 Lyrics | MV畫面【天生一對】電影 | 周渝民 小小彬 溫馨的畫面 快樂的氛圍",
+     "duration": 210
+    },
+    {
+     "title": "情非得已",
+     "artist": "庾澄慶",
+     "video": "CS-oP-XAzmU",
+     "videoTitle": "庾澄慶 - 情非得已",
+     "duration": 276
+    },
+    {
+     "title": "那些年",
+     "artist": "胡夏",
+     "video": "pKAgFRlpUxo",
+     "videoTitle": "胡夏 ~ 那些年 Mv",
+     "duration": 372
+    },
+    {
+     "title": "旅行的意義",
+     "artist": "陳綺貞",
+     "video": "tv95k0zqnaA",
+     "videoTitle": "陳綺貞 Cheer Chen【旅行的意義 Travel is Meaningful】Official Music Video (官方HD高畫質版)",
+     "duration": 260
+    },
+    {
+     "title": "晴天",
+     "artist": "周杰倫",
+     "video": "DYptgVvkVLQ",
+     "videoTitle": "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video",
+     "duration": 319
+    },
+    {
+     "title": "小情歌",
+     "artist": "蘇打綠",
+     "video": "in8NNzwFa-s",
+     "videoTitle": "蘇打綠 sodagreen -【小情歌】Official Music Video",
+     "duration": 280
+    },
+    {
+     "title": "勇氣",
+     "artist": "梁靜茹",
+     "video": "EezOfGdrD4I",
+     "videoTitle": "梁靜茹-勇氣.mp4",
+     "duration": 239
+    },
+    {
+     "title": "朋友",
+     "artist": "周華健",
+     "video": "NDSSOtcAnnE",
+     "videoTitle": "【ENG SUB】Wakin Chau 周華健【Friends 朋友】Official Music Video",
+     "duration": 279
+    },
+    {
+     "title": "月亮代表我的心",
+     "artist": "鄧麗君",
+     "video": "TH9JcqxOdjs",
+     "videoTitle": "鄧麗君 - 月亮代表我的心 (1977)",
+     "duration": 212
+    }
+   ]
+  },
+  {
+   "key": "classic",
+   "label": "爸媽也會唱",
+   "tag": "長輩一聽就接下去",
+   "items": [
+    {
+     "title": "愛拚才會贏",
+     "artist": "葉啟田",
+     "video": "8k05otVL5eU",
+     "videoTitle": "📽️愛拼才會贏 (台)【葉啟田】(Movic Edit Ver.) MV",
+     "duration": 220
+    },
+    {
+     "title": "吻別",
+     "artist": "張學友",
+     "video": "AYKm1iz81pE",
+     "videoTitle": "張學友 Jacky Cheung - 吻別 [4K Music Video]",
+     "duration": 305
+    },
+    {
+     "title": "忘情水",
+     "artist": "劉德華",
+     "video": "LlDz9vpIsl4",
+     "videoTitle": "劉德華 - 忘情水 MV",
+     "duration": 265
+    },
+    {
+     "title": "心太軟",
+     "artist": "任賢齊",
+     "video": "ZSWeurc1yMw",
+     "videoTitle": "任賢齊 Richie Jen【心太軟 Too softhearted】Official Music Video(4K)",
+     "duration": 353
+    },
+    {
+     "title": "對面的女孩看過來",
+     "artist": "任賢齊",
+     "video": "6aosRlnxg9I",
+     "videoTitle": "任賢齊 Richie Jen【對面的女孩看過來 Look over here, girl】Official Music Video(4K)",
+     "duration": 195
+    },
+    {
+     "title": "愛如潮水",
+     "artist": "張信哲",
+     "video": "lt2ZK19_Utw",
+     "videoTitle": "張信哲 Jeff Chang《愛如潮水》輕流版 官方完整版 MV",
+     "duration": 237
+    },
+    {
+     "title": "酒後的心聲",
+     "artist": "江蕙",
+     "video": "Y1H22SMnS5M",
+     "videoTitle": "江蕙 Jody Chiang - 酒後的心聲 (official官方完整版MV)",
+     "duration": 260
+    },
+    {
+     "title": "家後",
+     "artist": "江蕙",
+     "video": "KAntP2xs8FE",
+     "videoTitle": "江蕙 - 家後",
+     "duration": 251
+    },
+    {
+     "title": "海闊天空",
+     "artist": "Beyond",
+     "video": "KiuZpRnDhj8",
+     "videoTitle": "Beyond《海阔天空》MV",
+     "duration": 285
+    },
+    {
+     "title": "甜蜜蜜",
+     "artist": "鄧麗君",
+     "video": "5eF8oOWtsk4",
+     "videoTitle": "鄧麗君 Teresa Teng テレサ・テン - 甜蜜蜜 (Official Music Video)",
+     "duration": 216
+    }
+   ]
+  },
+  {
+   "key": "team",
+   "label": "尾牙團康",
+   "tag": "同事一起吼，氣氛馬上有",
+   "items": [
+    {
+     "title": "乾杯",
+     "artist": "五月天",
+     "video": "qX2GsMj7154",
+     "videoTitle": "MAYDAY 五月天 [ 乾杯 Cheers ] Official Music Video",
+     "duration": 386
+    },
+    {
+     "title": "倔強",
+     "artist": "五月天",
+     "video": "R2s-H_crYkc",
+     "videoTitle": "五月天 Mayday【倔強 Stubborn】Official Music Video",
+     "duration": 264
+    },
+    {
+     "title": "我相信",
+     "artist": "楊培安",
+     "video": "V5b-kzEbwA8",
+     "videoTitle": "楊培安 我相信 官方正式版MV",
+     "duration": 246
+    },
+    {
+     "title": "朋友",
+     "artist": "周華健",
+     "video": "NDSSOtcAnnE",
+     "videoTitle": "【ENG SUB】Wakin Chau 周華健【Friends 朋友】Official Music Video",
+     "duration": 279
+    },
+    {
+     "title": "憨人",
+     "artist": "五月天",
+     "video": "1j_mpwKmlJg",
+     "videoTitle": "五月天 Mayday【憨人 Fool】Official Music Video",
+     "duration": 248
+    },
+    {
+     "title": "紅豆",
+     "artist": "王菲",
+     "video": "8tShzx_QcKc",
+     "videoTitle": "王菲...紅豆(MV)",
+     "duration": 263
+    },
+    {
+     "title": "稻香",
+     "artist": "周杰倫",
+     "video": "sHD_z90ZKV0",
+     "videoTitle": "周杰倫 Jay Chou【稻香 Rice Field】-Official Music Video",
+     "duration": 224
+    },
+    {
+     "title": "怒放的生命",
+     "artist": "汪峰",
+     "video": "YMgCiThgnCY",
+     "videoTitle": "汪峰《怒放的生命》全新MV 高清",
+     "duration": 285
+    },
+    {
+     "title": "明天會更好",
+     "artist": "群星",
+     "video": "s6T4DXRKYHM",
+     "videoTitle": "【明天會更好 Tomorrow Will Be Better】Official Music Video",
+     "duration": 320
+    }
+   ]
+  }
+ ]
+}

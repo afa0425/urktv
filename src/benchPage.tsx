@@ -8,7 +8,10 @@ import './styles.css';
 
 type Row = { model: string; label: string; status: string; backend?: string; secs?: number; x?: number; download?: number };
 
-const CANDIDATES = ['kara2', 'inst_hq3'] as const;
+// the standard model everybody gets, and the high-quality one for computers with a real graphics card
+const CANDIDATES = ['mid', 'inst_hq3'] as const;
+const NAMES: Record<string, string> = { mid: '標準伴奏（預設，一般電腦就能跑）', inst_hq3: '高音質伴奏（建議有獨立顯示卡）' };
+const HQ_KEY = 'urktv.hq';
 
 async function adapterName(gpu: any, pref: 'high-performance' | 'low-power'): Promise<string> {
   const a = await gpu.requestAdapter({ powerPreference: pref });
@@ -53,7 +56,13 @@ async function decodeClip(): Promise<[Float32Array, Float32Array]> {
 
 function Bench() {
   const [gpu, setGpu] = useState('');
-  const [rows, setRows] = useState<Row[]>(CANDIDATES.map((m) => ({ model: m, label: MODELS[m].label, status: '等待' })));
+  const [rows, setRows] = useState<Row[]>(CANDIDATES.map((m) => ({ model: m, label: NAMES[m] ?? MODELS[m].label, status: '等待' })));
+  const [hq, setHq] = useState(() => localStorage.getItem(HQ_KEY) === '1');
+  const setHqOn = (on: boolean) => {
+    if (on) localStorage.setItem(HQ_KEY, '1');
+    else localStorage.removeItem(HQ_KEY);
+    setHq(on);
+  };
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const threads = self.crossOriginIsolated ? Math.min(8, navigator.hardwareConcurrency || 2) : 1;
@@ -106,9 +115,9 @@ function Bench() {
       </header>
       <main className="page narrow">
         <section>
-          <h1 className="import-title">去人聲測速</h1>
+          <h1 className="import-title">測我的電腦：能不能開高音質伴奏</h1>
           <p className="lead">
-            測這台電腦在瀏覽器裡去人聲有多快，決定即時模式能用哪個模型。用一段 30 秒的開放授權歌曲，第一次要下載模型（約 120MB），聲音不會上傳。
+            URKTV 的伴奏是你自己的電腦算出來的。標準伴奏一般電腦就跑得動；高音質伴奏更乾淨，但要靠你的顯示卡算。按下面的按鈕測一次（約一分鐘，第一次要下載模型約 100MB，聲音不會上傳），夠快就能打開高音質。
           </p>
         </section>
         <button className="btn primary big" disabled={busy} onClick={go}>
@@ -129,6 +138,33 @@ function Bench() {
             </div>
           ))}
         </div>
+        {(() => {
+          const h = rows.find((r) => r.model === 'inst_hq3');
+          if (busy || (!h?.x && !hq)) return null;
+          const ok = (h?.x ?? 0) >= 1.5;
+          return (
+            <div className="card col">
+              <strong>{hq ? '高音質伴奏：已開啟' : ok ? '這台電腦可以開高音質伴奏' : h?.x ? '這台電腦開高音質會跟不上歌' : '高音質伴奏'}</strong>
+              <p className="muted small">
+                {ok || hq
+                  ? '開啟後，下一首歌起用高音質模型，由你的顯示卡計算。如果唱的時候跟不上，會自動改回標準伴奏。'
+                  : `高音質要比歌快 1.5 倍以上才順（這台是 ${h?.x?.toFixed(2)} 倍）。標準伴奏照常可用。`}
+              </p>
+              <div className="row wrap">
+                {!hq && ok && (
+                  <button className="btn primary" onClick={() => setHqOn(true)}>
+                    開啟高音質伴奏
+                  </button>
+                )}
+                {hq && (
+                  <button className="btn" onClick={() => setHqOn(false)}>
+                    關閉，用標準伴奏
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
         {rows.some((r) => r.x || r.status.startsWith('失敗')) && !busy && (
           <button
             className="btn"
@@ -141,7 +177,7 @@ function Bench() {
               }
             }}
           >
-            {copied ? '已複製，貼給 Claude' : '複製結果'}
+            {copied ? '已複製' : '複製測試結果'}
           </button>
         )}
         <p className="muted small">測試音樂：Let's Go Fishin' – Karissa Hobbs（CC BY 3.0）</p>

@@ -21,6 +21,22 @@ interface Charts {
   lists: { key: string; label: string; items: ChartItem[] }[];
 }
 
+interface SceneItem {
+  title: string;
+  artist: string;
+  video: string;
+  videoTitle?: string;
+  duration: number | null;
+}
+interface Scene {
+  key: string;
+  label: string;
+  tag: string;
+  items: SceneItem[];
+}
+/** One big character per scene, set huge behind its card. */
+const SCENE_MARK: Record<string, string> = { party: '嗨', funny: '笑', heartbreak: '淚', love: '愛', duet: '對', high: '飆', easy: '易', classic: '憶', team: '夥' };
+
 const maxres = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const norm = (s: string) => s.toLowerCase().replace(/[\s\p{P}]/gu, '');
 
@@ -36,6 +52,8 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
   const plays = useStore(history);
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
   const [charts, setCharts] = useState<Charts | null>(null);
+  const [scenes, setScenes] = useState<Scene[]>([]);
+  const [sceneKey, setSceneKey] = useState<string | null>(null);
   const [tab, setTab] = useState('zh');
   const [more, setMore] = useState(false);
   const [link, setLink] = useState('');
@@ -49,6 +67,10 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
     fetch(new URL('charts.json', document.baseURI).href, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((c) => c && setCharts(c))
+      .catch(() => {});
+    fetch(new URL('scenes.json', document.baseURI).href, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => c?.scenes && setScenes((c.scenes as Scene[]).filter((x) => x.items.length >= 3)))
       .catch(() => {});
   }, []);
 
@@ -72,6 +94,15 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
     else if (i.video) onSing({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined });
   };
 
+
+  const scene = scenes.find((x) => x.key === sceneKey) ?? null;
+  const sceneSong = (i: SceneItem): Song => ({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined });
+  /** Any song of the scene: for people who cannot decide. */
+  const lucky = (sc: Scene) => onSing(sceneSong(sc.items[Math.floor(Math.random() * sc.items.length)]));
+  const openScene = (key: string) => {
+    setSceneKey((k) => (k === key ? null : key));
+    window.setTimeout(() => document.getElementById('scene-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  };
 
   // one box: a YouTube link sings it, anything else searches the charts
   const go = () => {
@@ -121,10 +152,80 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
       </section>
       {msg && <p className={'notice ' + (msg.bad ? 'warn' : 'ok')}>{msg.text}</p>}
 
+      {scenes.length > 0 && (
+        <section className="scenes">
+          <div className="row between wrap">
+            <h2 className="sec-title">今晚想怎麼唱？</h2>
+            <span className="muted small">選一個情境，歌都幫你挑好了</span>
+          </div>
+          <div className="scene-row">
+            {scenes.map((sc) => (
+              <button key={sc.key} className={'scene-card sc-' + sc.key + (sc.key === sceneKey ? ' on' : '')} onClick={() => openScene(sc.key)} aria-pressed={sc.key === sceneKey}>
+                <span className="scene-mark" aria-hidden="true">
+                  {SCENE_MARK[sc.key] ?? '歌'}
+                </span>
+                <strong>{sc.label}</strong>
+                <span className="scene-tag">{sc.tag}</span>
+                <span className="scene-n">{sc.items.length} 首</span>
+              </button>
+            ))}
+          </div>
+          {scene && (
+            <div className={'scene-panel sc-' + scene.key} id="scene-panel">
+              <div className="row between wrap">
+                <div>
+                  <h3>{scene.label}</h3>
+                  <p className="muted small">{scene.tag}</p>
+                </div>
+                <div className="row wrap">
+                  <button className="btn primary" onClick={() => lucky(scene)}>
+                    不會選？隨機來一首
+                  </button>
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      scene.items.forEach((i) => enqueue(sceneSong(i)));
+                      setMsg({ text: `「${scene.label}」${scene.items.length} 首都加進點歌佇列了` });
+                    }}
+                  >
+                    整組加進歌單
+                  </button>
+                </div>
+              </div>
+              <ol className="scene-songs">
+                {scene.items.map((i) => (
+                  <li key={i.video + i.title} className="scene-song">
+                    <button className="scene-song-art" onClick={() => onSing(sceneSong(i))} aria-label={`${t('home.sing')} ${i.title}`}>
+                      <img src={maxres(i.video)} alt="" loading="lazy" />
+                      <span className="scene-song-play">開唱</span>
+                    </button>
+                    <div className="poster-info">
+                      <div className="poster-title">{i.title}</div>
+                      <div className="poster-artist">{i.artist}</div>
+                    </div>
+                    <button
+                      className="btn small poster-add"
+                      aria-label={t('home.add')}
+                      title={t('home.add')}
+                      onClick={() => {
+                        enqueue(sceneSong(i));
+                        setMsg({ text: `${t('home.added')}：${i.title}` });
+                      }}
+                    >
+                      ＋
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </section>
+      )}
+
       {charts && list && (
         <section className="charts" id="charts">
           <div className="row between wrap">
-            <h2>🔥 {t('home.charts')}</h2>
+            <h2 className="sec-title">{t('home.charts')}</h2>
             <span className="muted small">{t('home.charts.source', { source: charts.source, date: charts.updated })}</span>
           </div>
           <div className="row between wrap">

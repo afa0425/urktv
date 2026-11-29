@@ -107,7 +107,9 @@ def rate(r: dict, title: str, artist: str, track: float = 0) -> float:
     same_len = track > 0 and dur > 0 and abs(dur - track) <= 2.5
     # another song's video is worse than no video: the name must be there, or (a name written in
     # another language: Idol / アイドル) it is the singer's own official video of exactly that length
-    if not title_fit(title, name) and not (by_artist and same_len and GOOD.search(name)):
+    # (only for a name in another script: a Chinese name that is not in a Chinese title is simply another song)
+    cjk_both = bool(re.search(f'[{CJK}]', title)) and bool(re.search(f'[{CJK}]', name))
+    if not title_fit(title, name) and not (by_artist and same_len and GOOD.search(name) and not cjk_both):
         return -99
     s = 2.0
     if BAD.search(name):

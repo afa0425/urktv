@@ -168,7 +168,10 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   }, [ext.present, ext.consent]);
   // get the light AI ready while the singer looks at the page (it is then instant on start)
   useEffect(() => {
-    if (backing) extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: MODEL_BASE + MODELS.mid.file, model: 'mid', ortBase: ORT_BASE });
+    if (backing) {
+      const key = localStorage.getItem('urktv.hq') === '1' ? 'inst_hq3' : 'mid';
+      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: MODEL_BASE + MODELS[key].file, model: key, ortBase: ORT_BASE });
+    }
   }, [backing]);
   const [backingFailed, setBackingFailed] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
@@ -1014,16 +1017,21 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const useBasic = (remember: boolean) => {
     if (extRef.current.fellBack) return;
     extRef.current.fellBack = true;
-    if (remember) localStorage.setItem('urktv.midSlow', String(Date.now()));
+    // the high-quality model was the slow one: it is switched off, the standard model gets its chance next song
+    if (hqOn()) localStorage.removeItem('urktv.hq');
+    else if (remember) localStorage.setItem('urktv.midSlow', String(Date.now()));
     setBasic(true);
     extPost({ ...startMsg(), type: 'setmode' });
   };
+  /** The singer switched on the high-quality model on the test page (their graphics card does the work). */
+  const hqOn = () => localStorage.getItem('urktv.hq') === '1';
+  const liveModel = () => (hqOn() ? 'inst_hq3' : 'mid');
   const startMsg = () => {
-    const md = MODELS.mid;
+    const md = MODELS[liveModel()];
     // the video and its length: the backing worked out here is kept on this computer per video
     const vid = ytCat ? live.current.layered?.video?.id : song.id;
     const tr0 = transport.current;
-    return { type: 'start', lead: LEAD, vocal: vocalRef.current, mode: engineMode(), modelUrl: MODEL_BASE + md.file, ortBase: ORT_BASE, model: 'mid', liteBase: MODEL_BASE, bgUrl: MODEL_BASE + md.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
+    return { type: 'start', lead: LEAD, vocal: vocalRef.current, mode: engineMode(), modelUrl: MODEL_BASE + md.file, ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: MODEL_BASE + MODELS.mid.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
   };
   /** How far ahead the lead player should run, and how much backing to have before (re)starting. */
   const plan = (_left: number) => {
@@ -1511,6 +1519,19 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                       ))}
                     </div>
                   </div>
+                  {backing && (
+                    <div className="c-group" title="高音質伴奏由你自己的顯示卡計算；先測一次，夠快才開得起來">
+                      <span className="c-label">伴奏音質</span>
+                      <div className="c-seg">
+                        <button className={!hqOn() ? 'on' : ''} onClick={() => (localStorage.removeItem('urktv.hq'), setTools(false))}>
+                          標準
+                        </button>
+                        <a className={'c-seg-link' + (hqOn() ? ' on' : '')} href="bench.html" target="_blank" rel="noopener">
+                          {hqOn() ? '高音質（顯示卡）' : '高音質 · 測我的顯示卡'}
+                        </a>
+                      </div>
+                    </div>
+                  )}
                   <div className="c-group" title="聽自己的聲音時變聲（建議戴耳機）">
                     <span className="c-label">變聲</span>
                     <div className="c-seg">
