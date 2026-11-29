@@ -59,6 +59,25 @@ export class LiveNotes {
     if (last >= 0) this.edge = Math.max(this.edge, (c.k0 + last + 1) * c.hop);
     this.ver++;
   }
+  /**
+   * Where the singing starts: the first place three sung notes follow each other closely (a spoken
+   * line or a stray sound in an MV's opening scene is not that). Null if none was heard yet.
+   */
+  firstSinging(): number | null {
+    const ns = this.all().filter((n) => n.end - n.start >= 0.2);
+    for (let i = 0; i + 2 < ns.length; i++) {
+      const span = ns[i + 2].end - ns[i].start;
+      const sung = ns[i].end - ns[i].start + (ns[i + 1].end - ns[i + 1].start) + (ns[i + 2].end - ns[i + 2].start);
+      if (span <= 6 && sung >= 1.2) return ns[i].start;
+    }
+    return null;
+  }
+  /** The earliest moment of the song that was heard (0 when it was heard from its start). */
+  heardFrom(): number {
+    let k0 = Infinity;
+    for (const k of this.frames.keys()) if (k < k0) k0 = k;
+    return k0 === Infinity ? Infinity : k0 * this.hop;
+  }
   /** Seconds of the song heard so far. */
   heard() {
     return this.frames.size * this.hop;

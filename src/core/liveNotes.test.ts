@@ -71,3 +71,21 @@ describe('offsetBounds', () => {
     expect(offsetBounds(0, 240)).toBe(60);
   });
 });
+
+describe('firstSinging', () => {
+  it('is where sung notes follow each other, not a stray sound in the opening', () => {
+    const ln = new LiveNotes();
+    const hop = 512 / 22050;
+    const midi: (number | null)[] = [];
+    for (let t = 0; t < 40; t += hop) {
+      // a blip at 3 s (a spoken word), then a melody from 20 s on
+      if (t >= 3 && t < 3.3) midi.push(55);
+      else if (t >= 20 && t < 28) midi.push(60 + (Math.floor((t - 20) / 0.8) % 4) * 2);
+      else midi.push(null);
+    }
+    ln.add(0, hop, midi);
+    expect(ln.heardFrom()).toBeLessThan(0.1);
+    expect(ln.firstSinging()).toBeGreaterThan(19.5);
+    expect(ln.firstSinging()).toBeLessThan(20.5);
+  });
+});

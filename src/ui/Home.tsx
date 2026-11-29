@@ -132,86 +132,21 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
     window.setTimeout(() => document.getElementById('scene-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
   };
 
-  // one box: a YouTube link sings it, anything else searches the charts
-  const go = () => {
-    const id = parseVideoId(link);
-    if (id) return onSing({ id, title: `YouTube · ${id}` });
-    setQ(link);
-    document.getElementById('charts')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  return (
-    <div className="page home v2">
-      <section className="h-hero">
-        <div className="h-neon" aria-hidden="true">
-          UR<span>KTV</span>
-        </div>
-        <p className="h-tag">貼上任何 YouTube MV 就能唱 · 你的電腦即時去人聲 · 原唱灰條和 KTV 歌詞</p>
-        <form
-          className="h-search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            go();
-          }}
-        >
-          <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="貼上 YouTube 連結，或輸入歌名找排行" aria-label={t('home.paste')} />
-          <button className="btn primary big" type="submit">
-            🎤 開唱
-          </button>
-        </form>
-        <button className="btn room-cta" onClick={onRoom}>
-          🎉 開房同樂 · 邀朋友一起唱、開直播給大家看
-        </button>
-        <div className="h-status">
-          {!ext.present ? (
-            <>
-              <span className="dot off" /> 目前只能唱原唱 MV · <a href="extension.html">裝免費擴充功能，唱伴奏版</a>（電腦 Chrome）
-            </>
-          ) : extOutdated(ext.version) ? (
-            <>
-              <span className="dot warn" /> 擴充功能 v{ext.version} 不是最新（v{EXT_LATEST}）· <a href="extension.html">去更新</a>
-            </>
-          ) : (
-            <>
-              <span className="dot on" /> 伴奏版可用 · {aiSpeed ? `你的電腦 AI ${aiSpeed.toFixed(1)} 倍速${aiSpeed >= 1.15 ? '，AI 伴奏幾秒就開始' : '，AI 伴奏要先等一下（可改快速伴奏）'}` : '第一次唱 AI 伴奏會先測你的電腦速度'}
-            </>
-          )}
-        </div>
-      </section>
-      {msg && <p className={'notice ' + (msg.bad ? 'warn' : 'ok')}>{msg.text}</p>}
-
-      {scenes.length > 0 && (
-        <section className="scenes">
-          <div className="row between wrap">
-            <h2 className="sec-title">今晚想怎麼唱？</h2>
-            <span className="muted small">選一個情境，歌都幫你挑好了</span>
-          </div>
-          {eras.length > 0 && (
-            <div className="era-row" role="radiogroup" aria-label="你的年代">
-              <span className="era-label">我的年代</span>
-              <button role="radio" aria-checked={!era} className={'era-chip' + (!era ? ' on' : '')} onClick={() => setEra('')}>
-                都唱
-              </button>
-              {eras.map((e) => (
-                <button key={e.key} role="radio" aria-checked={era === e.key} className={'era-chip' + (era === e.key ? ' on' : '')} onClick={() => setEra(e.key)}>
-                  {e.label}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="scene-row">
-            {shownScenes.map((sc) => (
-              <button key={sc.key} className={'scene-card sc-' + sc.key + (sc.key === sceneKey ? ' on' : '')} onClick={() => openScene(sc.key)} aria-pressed={sc.key === sceneKey}>
-                <span className="scene-mark" aria-hidden="true">
-                  {sc.mark ?? '歌'}
-                </span>
-                <strong>{sc.label}</strong>
-                <span className="scene-tag">{sc.tag}</span>
-                <span className="scene-n">{sc.items.length} 首</span>
-              </button>
-            ))}
-          </div>
-          {scene && (
+  // what is hot right now gets its own wide row; the moods and occasions sit in one row to slide through
+  const HOT = ['now', 'show', 'viral'];
+  const hot = shownScenes.filter((sc) => HOT.includes(sc.key));
+  const moods = shownScenes.filter((sc) => !HOT.includes(sc.key));
+  const sceneCard = (sc: Scene, wide: boolean) => (
+    <button key={sc.key} className={'scene-card sc-' + sc.key + (wide ? ' wide' : '') + (sc.key === sceneKey ? ' on' : '')} onClick={() => openScene(sc.key)} aria-pressed={sc.key === sceneKey}>
+      <span className="scene-mark" aria-hidden="true">
+        {sc.mark ?? '歌'}
+      </span>
+      <strong>{sc.label}</strong>
+      <span className="scene-tag">{sc.tag}</span>
+      <span className="scene-n">{sc.items.length} 首</span>
+    </button>
+  );
+  const panel = (scene: Scene) => (
             <div className={'scene-panel sc-' + scene.key} id="scene-panel">
               <div className="row between wrap">
                 <div>
@@ -266,8 +201,91 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
                 ))}
               </ol>
             </div>
+  );
+
+  // one box: a YouTube link sings it, anything else searches the charts
+  const go = () => {
+    const id = parseVideoId(link);
+    if (id) return onSing({ id, title: `YouTube · ${id}` });
+    setQ(link);
+    document.getElementById('charts')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="page home v2 v3">
+      <section className="h-hero">
+        <div className="h-neon" aria-hidden="true">
+          UR<span>KTV</span>
+        </div>
+        <p className="h-tag">貼上任何 YouTube MV 就能唱 · 你的電腦即時去人聲 · 原唱灰條和 KTV 歌詞</p>
+        <form
+          className="h-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            go();
+          }}
+        >
+          <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="貼上 YouTube 連結，或輸入歌名找排行" aria-label={t('home.paste')} />
+          <button className="btn primary big" type="submit">
+            🎤 開唱
+          </button>
+        </form>
+        <button className="btn room-cta" onClick={onRoom}>
+          🎉 開房同樂 · 邀朋友一起唱、開直播給大家看
+        </button>
+        <div className="h-status">
+          {!ext.present ? (
+            <>
+              <span className="dot off" /> 目前只能唱原唱 MV · <a href="extension.html">裝免費擴充功能，唱伴奏版</a>（電腦 Chrome）
+            </>
+          ) : extOutdated(ext.version) ? (
+            <>
+              <span className="dot warn" /> 擴充功能 v{ext.version} 不是最新（v{EXT_LATEST}）· <a href="extension.html">去更新</a>
+            </>
+          ) : (
+            <>
+              <span className="dot on" /> 伴奏版可用 · {aiSpeed ? `你的電腦 AI ${aiSpeed.toFixed(1)} 倍速${aiSpeed >= 1.15 ? '，AI 伴奏幾秒就開始' : '，AI 伴奏要先等一下（可改快速伴奏）'}` : '第一次唱 AI 伴奏會先測你的電腦速度'}
+            </>
           )}
-        </section>
+        </div>
+      </section>
+      {msg && <p className={'notice ' + (msg.bad ? 'warn' : 'ok')}>{msg.text}</p>}
+
+      {shownScenes.length > 0 && (
+        <>
+          {hot.length > 0 && (
+            <section className="scenes hot-scenes">
+              <div className="row between wrap">
+                <h2 className="sec-title">
+                  <span className="live-dot" /> 正在紅
+                </h2>
+                <span className="muted small">跟著最近的節目、短影音和點播榜換</span>
+              </div>
+              <div className="hot-row">{hot.map((sc) => sceneCard(sc, true))}</div>
+              {scene && hot.includes(scene) && panel(scene)}
+            </section>
+          )}
+          <section className="scenes">
+            <div className="row between wrap">
+              <h2 className="sec-title">今晚想怎麼唱？</h2>
+              {eras.length > 0 && (
+                <div className="era-row" role="radiogroup" aria-label="你的年代">
+                  <span className="era-label">我的年代</span>
+                  <button role="radio" aria-checked={!era} className={'era-chip' + (!era ? ' on' : '')} onClick={() => setEra('')}>
+                    都唱
+                  </button>
+                  {eras.map((e) => (
+                    <button key={e.key} role="radio" aria-checked={era === e.key} className={'era-chip' + (era === e.key ? ' on' : '')} onClick={() => setEra(e.key)}>
+                      {e.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="mood-row">{moods.map((sc) => sceneCard(sc, false))}</div>
+            {scene && moods.includes(scene) && panel(scene)}
+          </section>
+        </>
       )}
 
       {charts && list && (

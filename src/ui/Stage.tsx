@@ -35,7 +35,7 @@ interface Props {
 }
 
 /** Version of the lyrics search; lyrics saved by an older one are looked up again. */
-const LYRICS_V = 4;
+const LYRICS_V = 5;
 // ?debug: the lyrics search can be tried from the console
 if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (window as any).urktvFindLyrics = findLyrics;
 
@@ -177,7 +177,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const [drag, setDrag] = useState<number | null>(null);
   const triedLyrics = useRef('');
   // lyrics found by an older search (it could pick another song from the same drama): look again
-  const staleAuto = saved?.kind === 'lrc' && !!saved.auto && saved.auto !== LYRICS_V && !saved.locked && !saved.name?.startsWith('manual');
+  // (also when an older version had "settled" and locked its guess: those guesses were often wrong and
+  // would otherwise stay on this computer for good; only what the singer placed by hand since is kept)
+  const staleAuto = saved?.kind === 'lrc' && !!saved.auto && saved.auto !== LYRICS_V && !saved.mine && !saved.name?.startsWith('manual');
   const hint = song.artist && song.name ? { artist: song.artist, name: song.name } : undefined;
   const [lyricBusy, setLyricBusy] = useState(false);
   // a song from the charts is searched once, by its known singer and name (not again when the MV's title arrives)
@@ -247,6 +249,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const mainSince = useRef(0);
   const manualLyrics = useRef(false);
   const alignHist = useRef<number[]>([]);
+  /** The first line was placed on the first singing heard (once per song). */
+  const firstFit = useRef(false);
   const lastRestart = useRef(0);
   const [hold, setHold] = useState<number | null>(null); // mid-song wait: progress 0-100
   // gray bars made live by the extension (songs without prepared bars)
@@ -362,6 +366,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     liveJudge.current = { done: new Set(), run: 0, mids: new Map(), w: 0, h: 0, n: 0 };
     lineJudge.current = { done: new Set(), stars: 0 };
     setStars(0);
+    firstFit.current = false;
     setCombo(0);
   }, [chart, guide, cfg.difficulty, run]);
   useEffect(() => {
@@ -533,7 +538,32 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       const lines = chart.lines.filter((l) => l.text.trim()).map((l) => ({ start: l.start, end: Math.min(l.end, l.start + sungDur(l.text)) }));
       // the MV is as long as the recording the lyrics were timed to: they are right as they are
       const bounds = offsetBounds(transport.current?.duration() || 0, saved.dur ?? 0);
-      if (bounds === null) return;
+      if (bounds === null) {
+        // ...so a shift left over from a guess goes back to none
+        if ((saved.offsetMs ?? 0) !== 0 && !saved.mine && !saved.shared) patchChart({ offsetMs: 0, locked: false });
+        return;
+      }
+      // An MV longer than the recording nearly always has its extra at the front (an opening scene, a
+      // long intro). So the lyrics wait: they never start before singing has been heard, and when the
+      // first singing is heard, the first line goes there. (The finer search below takes over later.)
+      const vd = transport.current?.duration() || 0;
+      const extra = vd - (saved.dur ?? 0);
+      if (extra > 2.5 && (saved.dur ?? 0) > 0 && lines.length && liveNotes.current.heardFrom() < 3 && !firstFit.current) {
+        const first = lines[0].start;
+        const fv = liveNotes.current.firstSinging();
+        const cur0 = (saved.offsetMs ?? 0) / 1000;
+        const cap = extra + 3;
+        if (fv !== null) {
+          firstFit.current = true;
+          const off = Math.max(-3, Math.min(cap, fv - first));
+          if (Math.abs(off - cur0) >= 0.3) patchChart({ offsetMs: Math.round(off * 1000) });
+          return;
+        }
+        // nothing sung up to where the song has been heard: the first line cannot be earlier than that
+        const wait = Math.min(cap, liveNotes.current.edge - first);
+        if (wait > cur0 + 0.5) patchChart({ offsetMs: Math.round(wait * 1000) });
+        return;
+      }
       const r = liveNotes.current.alignOffset(lines, bounds);
       if (!r || r.voiced < 12 || r.conf < 1.15) return; // not clear yet: leave the lyrics where they are
       // settled: three answers in a row agree with plenty heard -> stop moving the lyrics
@@ -548,7 +578,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       const cur = (saved.offsetMs ?? 0) / 1000;
       if (Math.abs(r.off - cur) >= 0.3) patchChart({ offsetMs: Math.round(r.off * 1000), ...(settled ? { locked: true } : {}) });
       else if (settled) patchChart({ locked: true });
-    }, 4000);
+    }, 2000);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, saved?.kind, saved?.offsetMs, saved?.locked, chart]);
@@ -606,6 +636,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       `主畫面：${tr instanceof DualTransport ? `${tr.main.playing() ? '播放中' : '沒在播'} ${fmt2(tr.main.time())} 秒${tr.syncing() ? '（等待同步）' : ''}` : '-'}`,
       `擷取：${ext.tap === 'connected' ? '已接上' : ext.tap === 'blocked' ? '被瀏覽器擋住' : '還沒接上'}`,
       `引擎：${ext.status?.state ?? '-'} / ${ext.status?.mode ?? '-'}，速度 ${fmt2(ext.status?.speed)} 倍，領先 ${fmt2(ext.status?.buffered)} 秒`,
+      saved?.kind === 'lrc'
+        ? `歌詞：${saved.name ?? '-'}｜MV ${fmt2(tr?.duration())} 秒／歌詞版本 ${fmt2(saved.dur)} 秒｜目前移 ${fmt2((saved.offsetMs ?? 0) / 1000)} 秒（${saved.mine ? '你調的' : saved.shared ? '共用歌譜' : saved.locked ? '自動對好' : Math.abs((tr?.duration() || 0) - (saved.dur ?? 0)) <= 2.5 ? '長度一樣，不移' : '自動對時中'}）`
+        : '歌詞：沒有',
       d.hq ? `乾淨伴奏（存在這台電腦）：已存 ${(d.hq as any).have}／${(d.hq as any).dur} 秒，這次用了存好的 ${(d.hq as any).used} 秒、即時換上 ${(d.hq as any).live ?? 0} 秒，每次算 ${fmt2((d.hq as any).cost)} 秒，背景速度 ${fmt2((d.hq as any).bg)} 倍` : '',
       `收到聲音 ${d.blocks ?? '-'} 段（最後 ${fmt2(d.lastTap)} 秒），待播 ${d.segments ?? '-'} 段，已播 ${d.played ?? '-'} 段，重來 ${d.resets ?? '-'} 次`,
       d.ep ? `高品質模型跑在：${d.ep === 'wasm' ? 'CPU' : '顯示卡'}（實測 ${Object.entries(d.epTimes ?? {}).map(([k, v]) => `${k === 'wasm' ? 'CPU' : '顯示卡'} ${v}ms`).join('、') || '已記住'}）` : '',

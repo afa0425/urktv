@@ -3170,3 +3170,86 @@ a.btn {
   border: 1px solid rgba(93, 242, 182, 0.45);
   white-space: nowrap;
 }
+
+/* ---------- home v3: a short hero, what is hot in a wide row, moods in one sliding row ---------- */
+.home.v3 .h-hero {
+  padding-top: 6px;
+}
+.home.v3 .h-neon {
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  line-height: 1.05;
+}
+.home.v3 .h-tag {
+  margin-top: 2px;
+}
+.home.v3 .scenes {
+  margin: 4px 0 22px;
+}
+.live-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #ff3b5c;
+  box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.7);
+  animation: livePulse 1.6s ease-out infinite;
+  vertical-align: middle;
+}
+@keyframes livePulse {
+  to { box-shadow: 0 0 0 12px rgba(255, 59, 92, 0); }
+}
+.hot-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.scene-card.wide {
+  min-height: 168px;
+  padding: 18px 20px;
+  border-radius: 24px;
+}
+.scene-card.wide strong {
+  font-size: 1.7rem;
+}
+.scene-card.wide .scene-tag {
+  font-size: 0.9rem;
+  max-width: 80%;
+}
+.scene-card.wide .scene-mark {
+  font-size: 11rem;
+  top: -44px;
+}
+.mood-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 196px;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 4px 14px;
+  margin: 0 -4px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.mood-row .scene-card {
+  scroll-snap-align: start;
+  min-height: 124px;
+}
+.home.v3 .era-row {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .hot-row {
+    grid-template-columns: 1fr;
+  }
+  .scene-card.wide {
+    min-height: 118px;
+  }
+  .mood-row {
+    grid-auto-columns: 156px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
