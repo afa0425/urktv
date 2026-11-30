@@ -1386,18 +1386,18 @@
     },
     {
      "rank": 3,
-     "last": 4,
+     "last": 3,
      "title": "海嶼你",
      "artist": "马也Crabbit",
      "cover": "https://i.kfs.io/album/global/223493591,0v1/fit/160x160.jpg",
-     "video": "bFsZW5AwiDI",
-     "videoTitle": "馬也_Crabbit - 海嶼你『這回憶的漩渦 快要把我吞沒，求你別離開我，因為我 欠你太多。』【動態歌詞MV】",
-     "duration": 297,
+     "video": "aGlVMnvsSio",
+     "videoTitle": "馬也_Crabbit - 海嶼你『我不知為何 瘋狂對你執著 我們之間的故事還不多』【動態歌詞MV】",
+     "duration": 296,
      "year": 2022
     },
     {
      "rank": 4,
-     "last": 3,
+     "last": 4,
      "title": "我的貓會後空翻",
      "artist": "陳華",
      "cover": "https://i.kfs.io/album/global/300917573,0v1/fit/160x160.jpg",
@@ -1408,6 +1408,17 @@
     },
     {
      "rank": 5,
+     "last": 8,
+     "title": "沒有人像我一樣",
+     "artist": "宇宙人",
+     "cover": "https://i.kfs.io/album/global/294848912,0v1/fit/160x160.jpg",
+     "video": "dRSZhZT6r-Y",
+     "videoTitle": "Cosmos People 宇宙人 [ 沒有人像我一樣 No One Like You ] Official Music Video | 影集《欠妳的那場婚禮》主題曲",
+     "duration": 249,
+     "year": 2026
+    },
+    {
+     "rank": 6,
      "last": 5,
      "title": "欲落未落",
      "artist": "DIOR 大穎",
@@ -1418,8 +1429,8 @@
      "year": 2026
     },
     {
-     "rank": 6,
-     "last": 7,
+     "rank": 7,
+     "last": 6,
      "title": "離開我的依賴",
      "artist": "王艷薇",
      "cover": "https://i.kfs.io/album/tw/69206709,0v1/fit/160x160.jpg",
@@ -1429,25 +1440,14 @@
      "year": 2020
     },
     {
-     "rank": 7,
-     "last": 6,
+     "rank": 8,
+     "last": 7,
      "title": "棠棣賦",
      "artist": "五月天 阿信",
      "cover": "https://i.kfs.io/album/global/301550746,0v1/fit/160x160.jpg",
      "video": "CSbknnbfSpo",
      "videoTitle": "五月天阿信 Ashin [ 棠棣賦 Blood Beyond Blood ] Official Music Video｜電視劇《兩京十五日》主題曲 / 片頭曲",
      "duration": 226,
-     "year": 2026
-    },
-    {
-     "rank": 8,
-     "last": 8,
-     "title": "沒有人像我一樣",
-     "artist": "宇宙人",
-     "cover": "https://i.kfs.io/album/global/294848912,0v1/fit/160x160.jpg",
-     "video": "dRSZhZT6r-Y",
-     "videoTitle": "Cosmos People 宇宙人 [ 沒有人像我一樣 No One Like You ] Official Music Video | 影集《欠妳的那場婚禮》主題曲",
-     "duration": 249,
      "year": 2026
     },
     {
@@ -1463,7 +1463,7 @@
     },
     {
      "rank": 10,
-     "last": 11,
+     "last": 10,
      "title": "幸福在歌唱",
      "artist": "A-Lin",
      "cover": "https://i.kfs.io/album/global/287649251,0v3/fit/160x160.jpg",
@@ -1474,7 +1474,7 @@
     },
     {
      "rank": 11,
-     "last": 10,
+     "last": 11,
      "title": "看著我的眼睛說",
      "artist": "張遠",
      "cover": "https://i.kfs.io/album/global/280657750,0v1/fit/160x160.jpg",
@@ -1485,29 +1485,18 @@
     },
     {
      "rank": 12,
-     "last": 20,
+     "last": 12,
      "title": "不情之請",
      "artist": "aMEI張惠妹",
      "cover": "https://i.kfs.io/album/global/301719446,0v3/fit/160x160.jpg",
-     "video": "e9CoKW8nDd0",
-     "videoTitle": "《不情之請》aMEI 張惠妹 自製歌詞 卡啦OK\"我 還在習慣不再用自責迎接每天 必然的離別”",
-     "duration": 252,
+     "video": "",
+     "videoTitle": "",
+     "duration": null,
      "year": 2026
     },
     {
      "rank": 13,
-     "last": 15,
-     "title": "晴天",
-     "artist": "周杰倫",
-     "cover": "https://i.kfs.io/album/global/23212,1v1/fit/160x160.jpg",
-     "video": "DYptgVvkVLQ",
-     "videoTitle": "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video",
-     "duration": 319,
-     "year": 2003
-    },
-    {
-     "rank": 14,
-     "last": 12,
+     "last": 14,
      "title": "擱淺",
      "artist": "周杰倫",
      "cover": "https://i.kfs.io/album/tw/52025,1v3/fit/160x160.jpg",
@@ -1517,18 +1506,7 @@
      "year": 2004
     },
     {
-     "rank": 15,
-     "last": 29,
-     "title": "自信勇敢咱的名",
-     "artist": "滅火器",
-     "cover": "https://i.kfs.io/album/global/67214723,0v1/fit/160x160.jpg",
-     "video": "p-R9UqYCcYI",
-     "videoTitle": "2020小英總統競選歌曲《自信勇敢 咱的名》MV上線！ ── 滅火器Fire Ex.",
-     "duration": 254,
-     "year": 2019
-    },
-    {
-     "rank": 16,
+     "rank": 14,
      "last": 16,
      "title": "太陽與地球",
      "artist": "盧廣仲",
@@ -1539,19 +1517,41 @@
      "year": 2025
     },
     {
-     "rank": 17,
+     "rank": 15,
      "last": 13,
+     "title": "晴天",
+     "artist": "周杰倫",
+     "cover": "https://i.kfs.io/album/global/23212,1v1/fit/160x160.jpg",
+     "video": "DYptgVvkVLQ",
+     "videoTitle": "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video",
+     "duration": 319,
+     "year": 2003
+    },
+    {
+     "rank": 16,
+     "last": 17,
      "title": "Jumping Machine",
      "artist": "LBI利比",
      "cover": "https://i.kfs.io/album/global/277994877,0v2/fit/160x160.jpg",
-     "video": "w1Fimm1dg4I",
-     "videoTitle": "Jumping Machine（跳楼机）- LBI利比 mmsub",
-     "duration": 203,
+     "video": "HegSBovl24I",
+     "videoTitle": "利比《跳楼机》(官方歌词MV)｜LBI - Jumping Machine (Official Lyric Video)",
+     "duration": 202,
      "year": 2025
     },
     {
-     "rank": 18,
+     "rank": 17,
      "last": 19,
+     "title": "如果可以",
+     "artist": "韋禮安",
+     "cover": "https://i.kfs.io/album/global/142042170,2v1/fit/160x160.jpg",
+     "video": "8MG--WuNW1Y",
+     "videoTitle": "韋禮安 WeiBird《如果可以 Red Scarf》MV - 電影「月老」主題曲導演親剪音樂視角版",
+     "duration": 275,
+     "year": 2021
+    },
+    {
+     "rank": 18,
+     "last": 18,
      "title": "若無你我欲去佗位",
      "artist": "黃奇斌",
      "cover": "https://i.kfs.io/album/global/282555295,0v2/fit/160x160.jpg",
@@ -1562,18 +1562,7 @@
     },
     {
      "rank": 19,
-     "last": 18,
-     "title": "如果可以",
-     "artist": "韋禮安",
-     "cover": "https://i.kfs.io/album/global/142042170,2v1/fit/160x160.jpg",
-     "video": "8MG--WuNW1Y",
-     "videoTitle": "韋禮安 WeiBird《如果可以 Red Scarf》MV - 電影「月老」主題曲導演親剪音樂視角版",
-     "duration": 275,
-     "year": 2021
-    },
-    {
-     "rank": 20,
-     "last": 14,
+     "last": 20,
      "title": "像晴天像雨天",
      "artist": "Various Artists",
      "cover": "https://i.kfs.io/album/tw/278729944,0v1/fit/160x160.jpg",
@@ -1581,6 +1570,17 @@
      "videoTitle": "汪蘇瀧 - 像晴天像雨天 (電視劇《難哄》心動曲) 『好喜歡你 像春天的花朵盛開在夏夜裡，像微風吹過雨後泥土的香氣，像迷途的旅人到達了目的地，像飛舞蝴蝶被絢爛色彩吸引。』【動態歌詞MV】",
      "duration": 237,
      "year": 2025
+    },
+    {
+     "rank": 20,
+     "last": 22,
+     "title": "離開的一路上",
+     "artist": "理想混蛋",
+     "cover": "https://i.kfs.io/album/global/262619792,1v1/fit/160x160.jpg",
+     "video": "",
+     "videoTitle": "",
+     "duration": null,
+     "year": 2023
     }
    ]
   },
@@ -1616,8 +1616,8 @@
      "title": "一萬零一次沉溺",
      "artist": "李佳薇",
      "cover": "https://i.kfs.io/album/tw/301029390,0v1/fit/160x160.jpg",
-     "video": "kL6L5zgWYik",
-     "videoTitle": "李佳薇 - 一萬零一次沉溺『愛上你 是命是病 是明知得不到的回應，是痛卻讓人上癮 是痂是你來過的痕跡。』【動態歌詞MV】",
+     "video": "ugXtK2gGef4",
+     "videoTitle": "李佳薇《一萬零一次沉溺》官方動態歌詞版MV｜騰訊音樂發行頻道",
      "duration": 191,
      "year": 2026
     },
@@ -1886,9 +1886,9 @@
      "title": "若無你",
      "artist": "蕭煌奇",
      "cover": "https://i.kfs.io/album/global/298516080,0v1/fit/160x160.jpg",
-     "video": "785sf7xodmY",
-     "videoTitle": "黃奇斌 Ng KiPin - 若無你我欲去佗位 How Do I Go On Without You｜Official Music Video｜《96分鐘》電影主題曲",
-     "duration": 264,
+     "video": "",
+     "videoTitle": "",
+     "duration": null,
      "year": 2026
     },
     {

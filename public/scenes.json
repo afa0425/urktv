@@ -29,10 +29,49 @@
   {
    "key": "now",
    "label": "現在最常點",
-   "tag": "KTV 這陣子大家都在唱",
+   "tag": "好樂迪點播榜、KKBOX 榜上這週的歌",
    "mark": "夯",
    "universal": true,
    "items": [
+    {
+     "title": "浪子回頭",
+     "artist": "茄子蛋",
+     "era": "10",
+     "video": "x3bDhtuC5yk",
+     "videoTitle": "茄子蛋EggPlantEgg - 浪子回頭 Back Here Again (Official Music Video)",
+     "duration": 291,
+     "lrc": {
+      "ref": "L:13656464",
+      "dur": 290.0
+     },
+     "sync": true
+    },
+    {
+     "title": "嘉賓",
+     "artist": "張遠",
+     "era": "20",
+     "video": "Vu7ZjXWayIA",
+     "videoTitle": "張遠【嘉賓(粵語版)】HD 高清官方歌詞版 MV (Official Lyrics Video)",
+     "duration": 334,
+     "lrc": {
+      "ref": "L:37787475",
+      "dur": 334.0
+     },
+     "sync": true
+    },
+    {
+     "title": "如果可以",
+     "artist": "韋禮安",
+     "era": "20",
+     "video": "8MG--WuNW1Y",
+     "videoTitle": "韋禮安 WeiBird《如果可以 Red Scarf》MV - 電影「月老」主題曲導演親剪音樂視角版",
+     "duration": 275,
+     "lrc": {
+      "ref": "L:28202239",
+      "dur": 275.0
+     },
+     "sync": true
+    },
     {
      "title": "沒有人像我一樣",
      "artist": "宇宙人",
@@ -73,6 +112,32 @@
      "sync": true
     },
     {
+     "title": "晴天",
+     "artist": "周杰倫",
+     "era": "00",
+     "video": "DYptgVvkVLQ",
+     "videoTitle": "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video",
+     "duration": 319,
+     "lrc": {
+      "ref": "L:33133657",
+      "dur": 319.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛情限時批",
+     "artist": "伍佰",
+     "era": "90",
+     "video": "JJhlRIN90YY",
+     "videoTitle": "伍佰 Wu Bai&China Blue&萬芳 Wan Fang【愛情限時批 Express love letter】Official Music Video",
+     "duration": 224,
+     "lrc": {
+      "ref": "L:33206090",
+      "dur": 224.0
+     },
+     "sync": true
+    },
+    {
      "title": "運轉人生",
      "artist": "邱軍",
      "era": "20",
@@ -86,6 +151,435 @@
      "sync": true
     },
     {
+     "title": "必巡",
+     "artist": "曾瑋中",
+     "era": "20",
+     "video": "X06y7ZuT7_Y",
+     "videoTitle": "曾瑋中『必巡』／Official Music Video／收錄在曾瑋中『總會有一工』專輯",
+     "duration": 267,
+     "lrc": {
+      "ref": "L:15573316",
+      "dur": 266.0
+     },
+     "sync": true
+    },
+    {
+     "title": "綿綿無絕期",
+     "artist": "黃奇斌",
+     "era": "20",
+     "video": "sQDBYHhCvps",
+     "videoTitle": "黃奇斌 Ng KiPin - 綿綿無絕期 Never Ending｜Official Music Video",
+     "duration": 267,
+     "lrc": {
+      "ref": "L:36804943",
+      "dur": 267.0
+     },
+     "sync": true
+    },
+    {
+     "title": "一個人想著一個人",
+     "artist": "曾沛慈",
+     "era": "10",
+     "video": "olODk6jhMhM",
+     "videoTitle": "曾沛慈 - 一個人想著一個人 [終極一班2 電視原聲帶] (Official HD 完整版 MV)",
+     "duration": 245,
+     "lrc": {
+      "ref": "L:10054104",
+      "dur": 244.0
+     },
+     "sync": true
+    },
+    {
+     "title": "倒帶",
+     "artist": "蔡依林",
+     "era": "00",
+     "video": "cB7DIIG0ykk",
+     "videoTitle": "蔡依林 Jolin Tsai - 倒帶",
+     "duration": 265,
+     "lrc": {
+      "ref": "L:9261667",
+      "dur": 266.0
+     },
+     "sync": true
+    },
+    {
+     "title": "慢冷",
+     "artist": "梁靜茹",
+     "era": "10",
+     "video": "TpF0wNlopp8",
+     "videoTitle": "梁靜茹 Fish Leong〈慢冷 Slow-To-Cool-Down〉Official Music Video",
+     "duration": 458,
+     "lrc": {
+      "ref": "L:32946598",
+      "dur": 458.0
+     },
+     "sync": true
+    },
+    {
+     "title": "傷心酒店",
+     "artist": "江蕙",
+     "era": "90",
+     "video": "9iuYfVfzuR4",
+     "videoTitle": "江蕙 施文彬 傷心酒店 MV 【HD】",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:18638560",
+      "dur": 243.0
+     },
+     "sync": true
+    },
+    {
+     "title": "不愛就不愛",
+     "artist": "艾薇",
+     "era": "20",
+     "video": "mpNKrWUhcy8",
+     "videoTitle": "艾薇Ivy〈不愛就不愛 Let Love Slip Away〉Official Music Video",
+     "duration": 209,
+     "lrc": {
+      "ref": "L:36304473",
+      "dur": 209.0
+     },
+     "sync": true
+    },
+    {
+     "title": "天后",
+     "artist": "陳勢安",
+     "era": "00",
+     "video": "ByjGY4XgZdM",
+     "videoTitle": "Andrew Tan 陳勢安 天后 台灣繁體版高清MV",
+     "duration": 287,
+     "lrc": {
+      "ref": "L:5141746",
+      "dur": 288.0
+     },
+     "sync": true
+    },
+    {
+     "title": "痴心絕對",
+     "artist": "李聖傑",
+     "era": "00",
+     "video": "7NIsBeVRAgk",
+     "videoTitle": "李聖傑 Sam Lee【痴心絕對 Devotion Love】Official Music Video",
+     "duration": 258,
+     "lrc": {
+      "ref": "L:20130387",
+      "dur": 259.0
+     },
+     "sync": true
+    },
+    {
+     "title": "雨愛",
+     "artist": "楊丞琳",
+     "era": "00",
+     "video": "oec9R5ypf-o",
+     "videoTitle": "楊丞琳 Rainie Yang - 雨愛",
+     "duration": 283,
+     "lrc": {
+      "ref": "L:33453676",
+      "dur": 283.0
+     },
+     "sync": true
+    },
+    {
+     "title": "淚橋",
+     "artist": "伍佰",
+     "era": "00",
+     "video": "x-pCAngjeOw",
+     "videoTitle": "[avex官方]伍佰 & China Blue 淚橋(MV完整版)",
+     "duration": 223,
+     "lrc": {
+      "ref": "L:34088603",
+      "dur": 223.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛請問怎麼走",
+     "artist": "A-Lin",
+     "era": "00",
+     "video": "av8RjbM3aQ0",
+     "videoTitle": "[avex官方] A-Lin 愛 請問怎麼走 (MV完整版)",
+     "duration": 271,
+     "lrc": {
+      "ref": "L:16979590",
+      "dur": 268.5
+     },
+     "sync": true
+    },
+    {
+     "title": "我不難過",
+     "artist": "孫燕姿",
+     "era": "00",
+     "video": "GDsyUtdS1YM",
+     "videoTitle": "孫燕姿 Sun Yan-Zi - 我不難過 I Am Fine (official 官方完整版MV)",
+     "duration": 326,
+     "lrc": {
+      "ref": "L:30591078",
+      "dur": 325.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛錯",
+     "artist": "王力宏",
+     "era": "00",
+     "video": "JdpNT5yRbwg",
+     "videoTitle": "王力宏 Leehom Wang - 愛錯",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:37303115",
+      "dur": 243.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛情的大壞蛋",
+     "artist": "美秀集團",
+     "era": "20",
+     "video": "mRma6NkHwWU",
+     "videoTitle": "美秀集團 Amazing Show－愛情的大壞蛋 Bastards of Love【Official Music Video】",
+     "duration": 253,
+     "lrc": {
+      "ref": "L:33599724",
+      "dur": 253.0
+     },
+     "sync": true
+    },
+    {
+     "title": "趁早",
+     "artist": "張宇",
+     "era": "90",
+     "video": "J93QkyQl9No",
+     "videoTitle": "張宇 Phil Chang - 趁早 As Early As Possible (官方完整版MV)",
+     "duration": 299,
+     "lrc": {
+      "ref": "L:34666313",
+      "dur": 299.0
+     },
+     "sync": true
+    },
+    {
+     "title": "淚海",
+     "artist": "許茹芸",
+     "era": "90",
+     "video": "NmikLTw19Mo",
+     "videoTitle": "【 官方高畫質 】許茹芸：淚海 MV / 1080P",
+     "duration": 313,
+     "lrc": {
+      "ref": "L:22550635",
+      "dur": 311.5
+     },
+     "sync": true
+    },
+    {
+     "title": "幸福在歌唱",
+     "artist": "A-Lin",
+     "era": "10",
+     "video": "jeRu6h4XbUU",
+     "videoTitle": "A-Lin《幸福在歌唱 Happiness Is Singing》Official Music Video - 電影《陽光女子合唱團》幸福版主題曲",
+     "duration": 280,
+     "lrc": {
+      "ref": "L:32365516",
+      "dur": 280.0
+     },
+     "sync": true
+    },
+    {
+     "title": "失戀無罪",
+     "artist": "A-Lin",
+     "era": "00",
+     "video": "lmFlqWPzl-E",
+     "videoTitle": "[avex官方] A-Lin 失戀無罪 (MV完整版)",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:32247669",
+      "dur": 243.0
+     },
+     "sync": true
+    },
+    {
+     "title": "特別的人",
+     "artist": "方大同",
+     "era": "10",
+     "video": "IscPlLsh6iU",
+     "videoTitle": "Khalil Fong (方大同) - Special Person (特別的人) Official Music Video",
+     "duration": 261,
+     "lrc": {
+      "ref": "L:13708999",
+      "dur": 260.7
+     },
+     "sync": true
+    },
+    {
+     "title": "閣愛妳一擺",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "PJJhHihvDpo",
+     "videoTitle": "茄子蛋EggPlantEgg - 閣愛妳一擺 Love You One More Time (Official Music Video﻿)",
+     "duration": 308,
+     "lrc": {
+      "ref": "L:33836073",
+      "dur": 308.0
+     },
+     "sync": true
+    },
+    {
+     "title": "浪流連",
+     "artist": "茄子蛋",
+     "era": "10",
+     "video": "3Y0Ut5ozaKs",
+     "videoTitle": "茄子蛋EggPlantEgg - 浪流連 Waves Wandering (Official Music Video)",
+     "duration": 375,
+     "lrc": {
+      "ref": "L:34783346",
+      "dur": 375.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛到無命不知驚",
+     "artist": "王識賢",
+     "era": "00",
+     "video": "_tYLXc7BKD8",
+     "videoTitle": "王識賢《愛到無命不知驚》官方MV│金曲獎歌曲",
+     "duration": 241,
+     "lrc": {
+      "ref": "L:25171871",
+      "dur": 242.0
+     },
+     "sync": true
+    },
+    {
+     "title": "做你的格",
+     "artist": "玖壹壹",
+     "era": "20",
+     "video": "sA9GwtXFKYg",
+     "videoTitle": "玖壹壹(Nine one one) - 做你的格 Be Your Brother 官方MV首播",
+     "duration": 188,
+     "lrc": {
+      "ref": "L:13905316",
+      "dur": 186.0
+     },
+     "sync": true
+    },
+    {
+     "title": "夢中的情話",
+     "artist": "江蕙",
+     "era": "00",
+     "video": "Zg3SEaYLq5Y",
+     "videoTitle": "江蕙 -夢中的情話 MENG CHUNG DE CHING HUA(Official Music Video)",
+     "duration": 287,
+     "lrc": {
+      "ref": "L:29260047",
+      "dur": 288.0
+     },
+     "sync": true
+    },
+    {
+     "title": "心裡有針",
+     "artist": "蕭煌奇",
+     "era": "00",
+     "video": "gqpGr_QlUR0",
+     "videoTitle": "蕭煌奇-心裡有針，Xiao Huangchi- \"Needle in My Heart\"",
+     "duration": 313,
+     "lrc": {
+      "ref": "L:31586004",
+      "dur": 313.0
+     },
+     "sync": true
+    },
+    {
+     "title": "上水的花",
+     "artist": "蕭煌奇",
+     "era": "10",
+     "video": "W4dOifzE6R4",
+     "videoTitle": "蕭煌奇 Ricky Xiao -上水的花 The Most Beautiful Flower (華納official 高畫質 HD 官方完整版MV)",
+     "duration": 334,
+     "lrc": {
+      "ref": "L:36127857",
+      "dur": 334.0
+     },
+     "sync": true
+    },
+    {
+     "title": "海嶼你",
+     "artist": "馬也Crabbit",
+     "era": "20",
+     "video": "bFsZW5AwiDI",
+     "videoTitle": "馬也_Crabbit - 海嶼你『這回憶的漩渦 快要把我吞沒，求你別離開我，因為我 欠你太多。』【動態歌詞MV】",
+     "duration": 297,
+     "lrc": {
+      "ref": "L:36684860",
+      "dur": 296.0
+     },
+     "sync": true
+    },
+    {
+     "title": "一萬零一次沉溺",
+     "artist": "李佳薇",
+     "era": "20",
+     "video": "ugXtK2gGef4",
+     "videoTitle": "李佳薇《一萬零一次沉溺》官方動態歌詞版MV｜騰訊音樂發行頻道",
+     "duration": 191,
+     "lrc": {
+      "ref": "L:40383982",
+      "dur": 190.0
+     },
+     "sync": true
+    },
+    {
+     "title": "摯友",
+     "artist": "A-Lin",
+     "era": "20",
+     "video": "vGqpGFH3vh8",
+     "videoTitle": "A-Lin《摯友 Best Friend》Official Music Video",
+     "duration": 333,
+     "lrc": {
+      "ref": "L:35573139",
+      "dur": 333.0
+     },
+     "sync": true
+    },
+    {
+     "title": "字字句句",
+     "artist": "盧盧快閉嘴",
+     "era": "20",
+     "video": "N9XgnvGaZxk",
+     "videoTitle": "盧盧快閉嘴 - 字字句句『他字字未提喜歡你 你句句都是我願意』【Lyrics Video】",
+     "duration": 201,
+     "lrc": {
+      "ref": "L:18271795",
+      "dur": 201.0
+     },
+     "sync": true
+    },
+    {
+     "title": "想和你看五月的晚霞",
+     "artist": "陳華",
+     "era": "20",
+     "video": "ljd9ISixsWo",
+     "videoTitle": "[MV] 陳華 HuaChen【想和你看五月的晚霞 Sunset In May】feat. LCY呂植宇 | Official Music Video",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:35901607",
+      "dur": 250.0
+     },
+     "sync": true
+    },
+    {
+     "title": "棠棣賦",
+     "artist": "阿信",
+     "era": "20",
+     "video": "eW8LF0mJVXM",
+     "videoTitle": "五月天阿信 Ashin [ 棠棣賦 Blood Beyond Blood ] Official Music Video 黎明曙光版｜電視劇《兩京十五日》主題曲",
+     "duration": 207,
+     "lrc": {
+      "ref": "L:40864256",
+      "dur": 206.0
+     },
+     "sync": true
+    },
+    {
      "title": "跳樓機",
      "artist": "LBI利比",
      "era": "20",
@@ -95,6 +589,19 @@
      "lrc": {
       "ref": "L:18519293",
       "dur": 202.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我懷念的",
+     "artist": "孫燕姿",
+     "era": "00",
+     "video": "GSx8Olkop50",
+     "videoTitle": "孫燕姿 Yanzi Sun - 我懷念的 What I Miss 4K MV (Official 4K UltraHD Video",
+     "duration": 295,
+     "lrc": {
+      "ref": "L:39004404",
+      "dur": 289.0
      },
      "sync": false
     },
@@ -125,6 +632,149 @@
      "sync": false
     },
     {
+     "title": "不該",
+     "artist": "周杰倫",
+     "era": "10",
+     "video": "_VxLOj3TB5k",
+     "videoTitle": "周杰倫Jay Chou X aMEI【不該 Shouldn't Be】Official MV",
+     "duration": 294,
+     "lrc": {
+      "ref": "L:31709775",
+      "dur": 291.0
+     },
+     "sync": false
+    },
+    {
+     "title": "連名帶姓",
+     "artist": "張惠妹",
+     "era": "10",
+     "video": "qf09H2xFq2s",
+     "videoTitle": "aMEI張惠妹 [ Full Name 連名帶姓 ] Official Music Video",
+     "duration": 360,
+     "lrc": {
+      "ref": "L:37100719",
+      "dur": 334.0
+     },
+     "sync": false
+    },
+    {
+     "title": "家家酒",
+     "artist": "家家",
+     "era": "10",
+     "video": "T-Xk_xirUlo",
+     "videoTitle": "JiaJia家家 [ 家家酒Playhouse ] Official Music Video - 三立華劇「極品絕配」片尾曲",
+     "duration": 288,
+     "lrc": {
+      "ref": "L:11613716",
+      "dur": 274.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我喜歡你",
+     "artist": "芒果醬",
+     "era": "20",
+     "video": "Q-Y-C_S5HFY",
+     "videoTitle": "芒果醬 Mango Jump〈我喜歡你 I'm Into You〉｜Official Music Video",
+     "duration": 220,
+     "lrc": {
+      "ref": "L:33904077",
+      "dur": 214.0
+     },
+     "sync": false
+    },
+    {
+     "title": "伊的身邊已經有別人",
+     "artist": "許富凱",
+     "era": "10",
+     "video": "zKeBFUgxdsI",
+     "videoTitle": "許富凱 X 血肉果汁機 『伊的身邊已經有別人2023』Official Music Video",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:7162467",
+      "dur": 228.0
+     },
+     "sync": false
+    },
+    {
+     "title": "愛情你比我想的閣較偉大",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "0rp3pP2Xwhs",
+     "videoTitle": "茄子蛋EggPlantEgg - 愛情你比我想的閣較偉大 (Official Music Video﻿)《當男人戀愛時》電影主題曲",
+     "duration": 271,
+     "lrc": {
+      "ref": "L:38877092",
+      "dur": 235.0
+     },
+     "sync": false
+    },
+    {
+     "title": "欲落未落",
+     "artist": "DIOR大穎",
+     "era": "20",
+     "video": "XyNHhf1cklQ",
+     "videoTitle": "DIOR大穎 - 欲落未落 Almost,But Still Here - (Official MV）",
+     "duration": 260,
+     "lrc": {
+      "ref": "L:39942877",
+      "dur": 255.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我以為我們會結婚",
+     "artist": "DIOR大穎",
+     "era": "20",
+     "video": "BHI6nAq6o-0",
+     "videoTitle": "DIOR大穎 & 郭家瑋TREVOR - 我以為我們會結婚 - （Official MV）",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:40701188",
+      "dur": 239.0
+     },
+     "sync": false
+    },
+    {
+     "title": "像晴天像雨天",
+     "artist": "汪蘇瀧",
+     "era": "20",
+     "video": "sT-wpjhYy-0",
+     "videoTitle": "『MV』 汪蘇瀧Silence Wang - 像晴天像雨天/Like Sunny Days, Like Rainy Days（電視劇《難哄The First Frost》 心動曲劇情版MV ）",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:21464291",
+      "dur": 237.0
+     },
+     "sync": false
+    },
+    {
+     "title": "再一次愛你",
+     "artist": "黃霆睿",
+     "era": "20",
+     "video": "TD8UR8QT2SE",
+     "videoTitle": "Ray 黃霆睿 [ 再一次愛你 Love You Once Again ] Official Music Video｜戲劇《新手上路》插曲",
+     "duration": 218,
+     "lrc": {
+      "ref": "L:40464684",
+      "dur": 215.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我對緣分小心翼翼",
+     "artist": "林俊傑",
+     "era": "20",
+     "video": "j8yO0LkqA7s",
+     "videoTitle": "林俊傑 JJ Lin《我對緣分小心翼翼 Careful with Fate》Official Music Video",
+     "duration": 273,
+     "lrc": {
+      "ref": "L:37921094",
+      "dur": 282.0
+     },
+     "sync": false
+    },
+    {
      "title": "看著我的眼睛說",
      "artist": "張遠",
      "era": "20",
@@ -133,75 +783,296 @@
      "duration": 261,
      "lrc": null,
      "sync": false
+    },
+    {
+     "title": "對等關係",
+     "artist": "李榮浩",
+     "era": "20",
+     "video": "mQUek1GYfvs",
+     "videoTitle": "李榮浩 Ronghao Li ft. 張惠妹 aMEI《對等關係》Official Music Video",
+     "duration": 331,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "人生的歌",
+     "artist": "黃乙玲",
+     "era": "00",
+     "video": "RYRYGxF3lvY",
+     "videoTitle": "黃乙玲 - 人生的歌(台) Official Music Video",
+     "duration": 393,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "雲中月圓",
+     "artist": "王識賢",
+     "era": "00",
+     "video": "ns_ju2JWyhw",
+     "videoTitle": "王識賢&孫淑媚《雲中月圓》官方MV",
+     "duration": 268,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "你講的話",
+     "artist": "江蕙",
+     "era": "10",
+     "video": "JnjkleTqF5k",
+     "videoTitle": "3xfilms_江蕙遠走高飛專輯 你講的話",
+     "duration": 251,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "我的貓會後空翻",
+     "artist": "陳華",
+     "era": "20",
+     "video": "exOumjmqCAU",
+     "videoTitle": "陳華Hua Chen【我的貓會後空翻 My Cat Does A Backflip】Official MV",
+     "duration": 199,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "蓋亞",
+     "artist": "FEniX",
+     "era": "20",
+     "video": "u2kp4HcbSPs",
+     "videoTitle": "FEniX《蓋亞 Gaia》Official Music Video",
+     "duration": 191,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "有一種遺憾叫我們",
+     "artist": "于冬然",
+     "era": "20",
+     "video": "rEGA0uLWnGg",
+     "videoTitle": "于冬然 - 有一種遺憾叫我們『一想到你未來餘生陪你的是別人，你怎知我的心臟有多疼，捨不得你又和你結不了婚。』【動態歌詞MV】",
+     "duration": 211,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "再見的時候",
+     "artist": "洪佩瑜",
+     "era": "20",
+     "video": "WkWkGrcyCzw",
+     "videoTitle": "洪佩瑜 Pei-Yu Hung〈再見的時候 Till We Meet Again〉Official Music Video",
+     "duration": 288,
+     "lrc": null,
+     "sync": false
     }
    ]
   },
   {
    "key": "show",
-   "label": "乘風2026 同款",
-   "tag": "姐姐們唱紅的那幾首，冠軍曾沛慈的歌也在",
-   "mark": "浪",
+   "label": "追劇主題曲",
+   "tag": "《兩京十五日》開播，戲劇歌衝上榜",
+   "mark": "劇",
    "universal": true,
    "items": [
     {
-     "title": "霍元甲",
-     "artist": "周杰倫",
-     "era": "00",
-     "video": "wr-6wwt8RXk",
-     "videoTitle": "周杰倫 Jay Chou【霍元甲 Fearless】-Official Music Video",
-     "duration": 278,
+     "title": "如果可以",
+     "artist": "韋禮安",
+     "era": "20",
+     "video": "8MG--WuNW1Y",
+     "videoTitle": "韋禮安 WeiBird《如果可以 Red Scarf》MV - 電影「月老」主題曲導演親剪音樂視角版",
+     "duration": 275,
      "lrc": {
-      "ref": "L:35060489",
-      "dur": 278.0
+      "ref": "L:28202239",
+      "dur": 275.0
      },
      "sync": true
     },
     {
-     "title": "心願便利貼",
-     "artist": "元若藍",
-     "era": "00",
-     "video": "aBbNkOIl59Y",
-     "videoTitle": "元若藍 Shorty Yuan & 吳忠明(大Q) Dr.Q【心願便利貼】台視、三立偶像劇「命中注定我愛你」片尾曲 Official Music Video",
-     "duration": 259,
+     "title": "沒有人像我一樣",
+     "artist": "宇宙人",
+     "era": "20",
+     "video": "dRSZhZT6r-Y",
+     "videoTitle": "Cosmos People 宇宙人 [ 沒有人像我一樣 No One Like You ] Official Music Video | 影集《欠妳的那場婚禮》主題曲",
+     "duration": 249,
      "lrc": {
-      "ref": "L:39875428",
-      "dur": 257.0
+      "ref": "L:40831281",
+      "dur": 247.0
      },
      "sync": true
     },
     {
-     "title": "一個人想著一個人",
-     "artist": "曾沛慈",
+     "title": "運轉人生",
+     "artist": "邱軍",
+     "era": "20",
+     "video": "x-OinY-8bxc",
+     "videoTitle": "邱軍Kui - ‘運轉人生 Life Goes On’ Official Music Video - 影集「華麗計程車行」插曲",
+     "duration": 209,
+     "lrc": {
+      "ref": "L:21496499",
+      "dur": 208.0
+     },
+     "sync": true
+    },
+    {
+     "title": "必巡",
+     "artist": "曾瑋中",
+     "era": "20",
+     "video": "X06y7ZuT7_Y",
+     "videoTitle": "曾瑋中『必巡』／Official Music Video／收錄在曾瑋中『總會有一工』專輯",
+     "duration": 267,
+     "lrc": {
+      "ref": "L:15573316",
+      "dur": 266.0
+     },
+     "sync": true
+    },
+    {
+     "title": "幸福在歌唱",
+     "artist": "A-Lin",
      "era": "10",
-     "video": "olODk6jhMhM",
-     "videoTitle": "曾沛慈 - 一個人想著一個人 [終極一班2 電視原聲帶] (Official HD 完整版 MV)",
-     "duration": 245,
+     "video": "jeRu6h4XbUU",
+     "videoTitle": "A-Lin《幸福在歌唱 Happiness Is Singing》Official Music Video - 電影《陽光女子合唱團》幸福版主題曲",
+     "duration": 280,
      "lrc": {
-      "ref": "L:10054104",
-      "dur": 244.0
+      "ref": "L:32365516",
+      "dur": 280.0
      },
      "sync": true
     },
     {
-     "title": "不過失去了一點點",
-     "artist": "曾沛慈",
-     "era": "10",
-     "video": "7dKOb-dKAyg",
-     "videoTitle": "曾沛慈 Pets Tseng - 不過失去了一點點 Just Lose It (Hurt so much) (官方版MV) - 八大綜合台戲劇「終極惡女」片尾曲",
-     "duration": 302,
+     "title": "棠棣賦",
+     "artist": "阿信",
+     "era": "20",
+     "video": "eW8LF0mJVXM",
+     "videoTitle": "五月天阿信 Ashin [ 棠棣賦 Blood Beyond Blood ] Official Music Video 黎明曙光版｜電視劇《兩京十五日》主題曲",
+     "duration": 207,
      "lrc": {
-      "ref": "L:12888735",
-      "dur": 303.0
+      "ref": "L:40864256",
+      "dur": 206.0
      },
      "sync": true
     },
     {
-     "title": "大藝術家",
-     "artist": "蔡依林",
-     "era": "10",
-     "video": "bWx-vtCSg0w",
-     "videoTitle": "蔡依林 Jolin Tsai - 大藝術家The Great Artist (華納official 高畫質HD官方完整版MV)",
+     "title": "別人的",
+     "artist": "徐若瑄",
+     "era": "20",
+     "video": "GyrpNE9Vgh8",
+     "videoTitle": "Vivian Hsu 徐若瑄《別人的 Yours Always》正式婚紗版 MV（《孤味》電影片尾曲）",
+     "duration": 301,
+     "lrc": {
+      "ref": "L:16527188",
+      "dur": 300.4
+     },
+     "sync": true
+    },
+    {
+     "title": "愛情你比我想的閣較偉大",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "0rp3pP2Xwhs",
+     "videoTitle": "茄子蛋EggPlantEgg - 愛情你比我想的閣較偉大 (Official Music Video﻿)《當男人戀愛時》電影主題曲",
      "duration": 271,
+     "lrc": {
+      "ref": "L:38877092",
+      "dur": 235.0
+     },
+     "sync": false
+    },
+    {
+     "title": "像晴天像雨天",
+     "artist": "汪蘇瀧",
+     "era": "20",
+     "video": "sT-wpjhYy-0",
+     "videoTitle": "『MV』 汪蘇瀧Silence Wang - 像晴天像雨天/Like Sunny Days, Like Rainy Days（電視劇《難哄The First Frost》 心動曲劇情版MV ）",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:21464291",
+      "dur": 237.0
+     },
+     "sync": false
+    },
+    {
+     "title": "再一次愛你",
+     "artist": "黃霆睿",
+     "era": "20",
+     "video": "TD8UR8QT2SE",
+     "videoTitle": "Ray 黃霆睿 [ 再一次愛你 Love You Once Again ] Official Music Video｜戲劇《新手上路》插曲",
+     "duration": 218,
+     "lrc": {
+      "ref": "L:40464684",
+      "dur": 215.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我對緣分小心翼翼",
+     "artist": "林俊傑",
+     "era": "20",
+     "video": "j8yO0LkqA7s",
+     "videoTitle": "林俊傑 JJ Lin《我對緣分小心翼翼 Careful with Fate》Official Music Video",
+     "duration": 273,
+     "lrc": {
+      "ref": "L:37921094",
+      "dur": 282.0
+     },
+     "sync": false
+    },
+    {
+     "title": "再見的時候",
+     "artist": "洪佩瑜",
+     "era": "20",
+     "video": "WkWkGrcyCzw",
+     "videoTitle": "洪佩瑜 Pei-Yu Hung〈再見的時候 Till We Meet Again〉Official Music Video",
+     "duration": 288,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "重啟",
+     "artist": "韋禮安",
+     "era": "20",
+     "video": "1k0jXV1VhVM",
+     "videoTitle": "韋禮安 WeiBird - \"重啟 Reborn\" Official Music Video - 原創影集《重生密碼》片頭曲",
+     "duration": 181,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "微醺的愛",
+     "artist": "王若琳",
+     "era": "20",
+     "video": "pS3it73PPs8",
+     "videoTitle": "Joanna Wang 王若琳《微醺的愛 Tipsy Love》Official Music Video - 影集《微醺大飯店1980s》插曲",
+     "duration": 186,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "折月亮",
+     "artist": "劉宇寧",
+     "era": "20",
+     "video": "NaUX-REyMh4",
+     "videoTitle": "折月亮(《折月亮》電視劇主題曲) - 劉宇寧『Zhe yue liang(《Zhe yue liang 》Dian shi juzhu ti qu) - Liu yu ning』",
+     "duration": 264,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "鹹酸苦汫",
+     "artist": "聖皓",
+     "era": "20",
+     "video": "8eOs7Zd-690",
+     "videoTitle": "麋先生 聖皓 MIXER Sheng Hao feat. 王識賢 Shih Hsien Wang [ 鹹酸苦汫 Tastes of Life ] Official Music Video",
+     "duration": 259,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "無言處",
+     "artist": "丁噹",
+     "era": "20",
+     "video": "09EaSP5fvLQ",
+     "videoTitle": "丁噹 Della [ 無言處 Unspoken ] Official Music Video｜電視劇《兩京十五日》寄意曲",
+     "duration": 284,
      "lrc": null,
      "sync": false
     }
@@ -810,6 +1681,19 @@
      "sync": true
     },
     {
+     "title": "霍元甲",
+     "artist": "周杰倫",
+     "era": "00",
+     "video": "wr-6wwt8RXk",
+     "videoTitle": "周杰倫 Jay Chou【霍元甲 Fearless】-Official Music Video",
+     "duration": 278,
+     "lrc": {
+      "ref": "L:35060489",
+      "dur": 278.0
+     },
+     "sync": true
+    },
+    {
      "title": "Mojito",
      "artist": "周杰倫",
      "era": "20",
@@ -1014,6 +1898,19 @@
      "lrc": {
       "ref": "L:18076463",
       "dur": 255.3
+     },
+     "sync": true
+    },
+    {
+     "title": "愛情的大壞蛋",
+     "artist": "美秀集團",
+     "era": "20",
+     "video": "mRma6NkHwWU",
+     "videoTitle": "美秀集團 Amazing Show－愛情的大壞蛋 Bastards of Love【Official Music Video】",
+     "duration": 253,
+     "lrc": {
+      "ref": "L:33599724",
+      "dur": 253.0
      },
      "sync": true
     },
@@ -2015,6 +2912,32 @@
      "sync": true
     },
     {
+     "title": "一個人想著一個人",
+     "artist": "曾沛慈",
+     "era": "10",
+     "video": "olODk6jhMhM",
+     "videoTitle": "曾沛慈 - 一個人想著一個人 [終極一班2 電視原聲帶] (Official HD 完整版 MV)",
+     "duration": 245,
+     "lrc": {
+      "ref": "L:10054104",
+      "dur": 244.0
+     },
+     "sync": true
+    },
+    {
+     "title": "不過失去了一點點",
+     "artist": "曾沛慈",
+     "era": "10",
+     "video": "7dKOb-dKAyg",
+     "videoTitle": "曾沛慈 Pets Tseng - 不過失去了一點點 Just Lose It (Hurt so much) (官方版MV) - 八大綜合台戲劇「終極惡女」片尾曲",
+     "duration": 302,
+     "lrc": {
+      "ref": "L:12888735",
+      "dur": 303.0
+     },
+     "sync": true
+    },
+    {
      "title": "彩虹",
      "artist": "周杰倫",
      "era": "00",
@@ -2730,6 +3653,188 @@
      "sync": true
     },
     {
+     "title": "不愛就不愛",
+     "artist": "艾薇",
+     "era": "20",
+     "video": "mpNKrWUhcy8",
+     "videoTitle": "艾薇Ivy〈不愛就不愛 Let Love Slip Away〉Official Music Video",
+     "duration": 209,
+     "lrc": {
+      "ref": "L:36304473",
+      "dur": 209.0
+     },
+     "sync": true
+    },
+    {
+     "title": "天后",
+     "artist": "陳勢安",
+     "era": "00",
+     "video": "ByjGY4XgZdM",
+     "videoTitle": "Andrew Tan 陳勢安 天后 台灣繁體版高清MV",
+     "duration": 287,
+     "lrc": {
+      "ref": "L:5141746",
+      "dur": 288.0
+     },
+     "sync": true
+    },
+    {
+     "title": "痴心絕對",
+     "artist": "李聖傑",
+     "era": "00",
+     "video": "7NIsBeVRAgk",
+     "videoTitle": "李聖傑 Sam Lee【痴心絕對 Devotion Love】Official Music Video",
+     "duration": 258,
+     "lrc": {
+      "ref": "L:20130387",
+      "dur": 259.0
+     },
+     "sync": true
+    },
+    {
+     "title": "雨愛",
+     "artist": "楊丞琳",
+     "era": "00",
+     "video": "oec9R5ypf-o",
+     "videoTitle": "楊丞琳 Rainie Yang - 雨愛",
+     "duration": 283,
+     "lrc": {
+      "ref": "L:33453676",
+      "dur": 283.0
+     },
+     "sync": true
+    },
+    {
+     "title": "淚橋",
+     "artist": "伍佰",
+     "era": "00",
+     "video": "x-pCAngjeOw",
+     "videoTitle": "[avex官方]伍佰 & China Blue 淚橋(MV完整版)",
+     "duration": 223,
+     "lrc": {
+      "ref": "L:34088603",
+      "dur": 223.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛請問怎麼走",
+     "artist": "A-Lin",
+     "era": "00",
+     "video": "av8RjbM3aQ0",
+     "videoTitle": "[avex官方] A-Lin 愛 請問怎麼走 (MV完整版)",
+     "duration": 271,
+     "lrc": {
+      "ref": "L:16979590",
+      "dur": 268.5
+     },
+     "sync": true
+    },
+    {
+     "title": "我不難過",
+     "artist": "孫燕姿",
+     "era": "00",
+     "video": "GDsyUtdS1YM",
+     "videoTitle": "孫燕姿 Sun Yan-Zi - 我不難過 I Am Fine (official 官方完整版MV)",
+     "duration": 326,
+     "lrc": {
+      "ref": "L:30591078",
+      "dur": 325.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛錯",
+     "artist": "王力宏",
+     "era": "00",
+     "video": "JdpNT5yRbwg",
+     "videoTitle": "王力宏 Leehom Wang - 愛錯",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:37303115",
+      "dur": 243.0
+     },
+     "sync": true
+    },
+    {
+     "title": "趁早",
+     "artist": "張宇",
+     "era": "90",
+     "video": "J93QkyQl9No",
+     "videoTitle": "張宇 Phil Chang - 趁早 As Early As Possible (官方完整版MV)",
+     "duration": 299,
+     "lrc": {
+      "ref": "L:34666313",
+      "dur": 299.0
+     },
+     "sync": true
+    },
+    {
+     "title": "淚海",
+     "artist": "許茹芸",
+     "era": "90",
+     "video": "NmikLTw19Mo",
+     "videoTitle": "【 官方高畫質 】許茹芸：淚海 MV / 1080P",
+     "duration": 313,
+     "lrc": {
+      "ref": "L:22550635",
+      "dur": 311.5
+     },
+     "sync": true
+    },
+    {
+     "title": "失戀無罪",
+     "artist": "A-Lin",
+     "era": "00",
+     "video": "lmFlqWPzl-E",
+     "videoTitle": "[avex官方] A-Lin 失戀無罪 (MV完整版)",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:32247669",
+      "dur": 243.0
+     },
+     "sync": true
+    },
+    {
+     "title": "心裡有針",
+     "artist": "蕭煌奇",
+     "era": "00",
+     "video": "gqpGr_QlUR0",
+     "videoTitle": "蕭煌奇-心裡有針，Xiao Huangchi- \"Needle in My Heart\"",
+     "duration": 313,
+     "lrc": {
+      "ref": "L:31586004",
+      "dur": 313.0
+     },
+     "sync": true
+    },
+    {
+     "title": "摯友",
+     "artist": "A-Lin",
+     "era": "20",
+     "video": "vGqpGFH3vh8",
+     "videoTitle": "A-Lin《摯友 Best Friend》Official Music Video",
+     "duration": 333,
+     "lrc": {
+      "ref": "L:35573139",
+      "dur": 333.0
+     },
+     "sync": true
+    },
+    {
+     "title": "字字句句",
+     "artist": "盧盧快閉嘴",
+     "era": "20",
+     "video": "N9XgnvGaZxk",
+     "videoTitle": "盧盧快閉嘴 - 字字句句『他字字未提喜歡你 你句句都是我願意』【Lyrics Video】",
+     "duration": 201,
+     "lrc": {
+      "ref": "L:18271795",
+      "dur": 201.0
+     },
+     "sync": true
+    },
+    {
      "title": "跳樓機",
      "artist": "LBI利比",
      "era": "20",
@@ -3250,6 +4355,58 @@
      "sync": false
     },
     {
+     "title": "家家酒",
+     "artist": "家家",
+     "era": "10",
+     "video": "T-Xk_xirUlo",
+     "videoTitle": "JiaJia家家 [ 家家酒Playhouse ] Official Music Video - 三立華劇「極品絕配」片尾曲",
+     "duration": 288,
+     "lrc": {
+      "ref": "L:11613716",
+      "dur": 274.0
+     },
+     "sync": false
+    },
+    {
+     "title": "伊的身邊已經有別人",
+     "artist": "許富凱",
+     "era": "10",
+     "video": "zKeBFUgxdsI",
+     "videoTitle": "許富凱 X 血肉果汁機 『伊的身邊已經有別人2023』Official Music Video",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:7162467",
+      "dur": 228.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我以為我們會結婚",
+     "artist": "DIOR大穎",
+     "era": "20",
+     "video": "BHI6nAq6o-0",
+     "videoTitle": "DIOR大穎 & 郭家瑋TREVOR - 我以為我們會結婚 - （Official MV）",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:40701188",
+      "dur": 239.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我會等",
+     "artist": "承桓",
+     "era": "20",
+     "video": "wukVNyIrtMc",
+     "videoTitle": "承桓 - 我會等『我會等枯樹生出芽 開出新的花，等著陽光刺破黑暗 第一縷朝霞。』【高音質|動態歌詞】♫ I will wait",
+     "duration": 204,
+     "lrc": {
+      "ref": "L:29775360",
+      "dur": 196.0
+     },
+     "sync": false
+    },
+    {
      "title": "看著我的眼睛說",
      "artist": "張遠",
      "era": "20",
@@ -3376,6 +4533,16 @@
      "video": "VEYVQmgWsIg",
      "videoTitle": "蕭敬騰 只能想念你 完整版MV -華納official HQ官方版MV",
      "duration": 264,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "有一種遺憾叫我們",
+     "artist": "于冬然",
+     "era": "20",
+     "video": "rEGA0uLWnGg",
+     "videoTitle": "于冬然 - 有一種遺憾叫我們『一想到你未來餘生陪你的是別人，你怎知我的心臟有多疼，捨不得你又和你結不了婚。』【動態歌詞MV】",
+     "duration": 211,
      "lrc": null,
      "sync": false
     }
@@ -3961,6 +5128,71 @@
      "sync": true
     },
     {
+     "title": "幸福在歌唱",
+     "artist": "A-Lin",
+     "era": "10",
+     "video": "jeRu6h4XbUU",
+     "videoTitle": "A-Lin《幸福在歌唱 Happiness Is Singing》Official Music Video - 電影《陽光女子合唱團》幸福版主題曲",
+     "duration": 280,
+     "lrc": {
+      "ref": "L:32365516",
+      "dur": 280.0
+     },
+     "sync": true
+    },
+    {
+     "title": "特別的人",
+     "artist": "方大同",
+     "era": "10",
+     "video": "IscPlLsh6iU",
+     "videoTitle": "Khalil Fong (方大同) - Special Person (特別的人) Official Music Video",
+     "duration": 261,
+     "lrc": {
+      "ref": "L:13708999",
+      "dur": 260.7
+     },
+     "sync": true
+    },
+    {
+     "title": "閣愛妳一擺",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "PJJhHihvDpo",
+     "videoTitle": "茄子蛋EggPlantEgg - 閣愛妳一擺 Love You One More Time (Official Music Video﻿)",
+     "duration": 308,
+     "lrc": {
+      "ref": "L:33836073",
+      "dur": 308.0
+     },
+     "sync": true
+    },
+    {
+     "title": "海嶼你",
+     "artist": "馬也Crabbit",
+     "era": "20",
+     "video": "bFsZW5AwiDI",
+     "videoTitle": "馬也_Crabbit - 海嶼你『這回憶的漩渦 快要把我吞沒，求你別離開我，因為我 欠你太多。』【動態歌詞MV】",
+     "duration": 297,
+     "lrc": {
+      "ref": "L:36684860",
+      "dur": 296.0
+     },
+     "sync": true
+    },
+    {
+     "title": "想和你看五月的晚霞",
+     "artist": "陳華",
+     "era": "20",
+     "video": "ljd9ISixsWo",
+     "videoTitle": "[MV] 陳華 HuaChen【想和你看五月的晚霞 Sunset In May】feat. LCY呂植宇 | Official Music Video",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:35901607",
+      "dur": 250.0
+     },
+     "sync": true
+    },
+    {
      "title": "戀愛ing",
      "artist": "五月天",
      "era": "00",
@@ -4100,6 +5332,45 @@
      "lrc": {
       "ref": "L:27043718",
       "dur": 286.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我喜歡你",
+     "artist": "芒果醬",
+     "era": "20",
+     "video": "Q-Y-C_S5HFY",
+     "videoTitle": "芒果醬 Mango Jump〈我喜歡你 I'm Into You〉｜Official Music Video",
+     "duration": 220,
+     "lrc": {
+      "ref": "L:33904077",
+      "dur": 214.0
+     },
+     "sync": false
+    },
+    {
+     "title": "愛情你比我想的閣較偉大",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "0rp3pP2Xwhs",
+     "videoTitle": "茄子蛋EggPlantEgg - 愛情你比我想的閣較偉大 (Official Music Video﻿)《當男人戀愛時》電影主題曲",
+     "duration": 271,
+     "lrc": {
+      "ref": "L:38877092",
+      "dur": 235.0
+     },
+     "sync": false
+    },
+    {
+     "title": "像晴天像雨天",
+     "artist": "汪蘇瀧",
+     "era": "20",
+     "video": "sT-wpjhYy-0",
+     "videoTitle": "『MV』 汪蘇瀧Silence Wang - 像晴天像雨天/Like Sunny Days, Like Rainy Days（電視劇《難哄The First Frost》 心動曲劇情版MV ）",
+     "duration": 243,
+     "lrc": {
+      "ref": "L:21464291",
+      "dur": 237.0
      },
      "sync": false
     },
@@ -4401,6 +5672,19 @@
      "sync": true
     },
     {
+     "title": "夢中的情話",
+     "artist": "江蕙",
+     "era": "00",
+     "video": "Zg3SEaYLq5Y",
+     "videoTitle": "江蕙 -夢中的情話 MENG CHUNG DE CHING HUA(Official Music Video)",
+     "duration": 287,
+     "lrc": {
+      "ref": "L:29260047",
+      "dur": 288.0
+     },
+     "sync": true
+    },
+    {
      "title": "有點甜",
      "artist": "汪蘇瀧",
      "era": "10",
@@ -4558,6 +5842,26 @@
      "video": "E3vktUZbDbU",
      "videoTitle": "王識賢 VS 陳亮吟-雪中紅 音質後製版MV",
      "duration": 241,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "對等關係",
+     "artist": "李榮浩",
+     "era": "20",
+     "video": "mQUek1GYfvs",
+     "videoTitle": "李榮浩 Ronghao Li ft. 張惠妹 aMEI《對等關係》Official Music Video",
+     "duration": 331,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "雲中月圓",
+     "artist": "王識賢",
+     "era": "00",
+     "video": "ns_ju2JWyhw",
+     "videoTitle": "王識賢&孫淑媚《雲中月圓》官方MV",
+     "duration": 268,
      "lrc": null,
      "sync": false
     }
@@ -4918,6 +6222,32 @@
      "lrc": {
       "ref": "L:32961888",
       "dur": 304.0
+     },
+     "sync": true
+    },
+    {
+     "title": "天后",
+     "artist": "陳勢安",
+     "era": "00",
+     "video": "ByjGY4XgZdM",
+     "videoTitle": "Andrew Tan 陳勢安 天后 台灣繁體版高清MV",
+     "duration": 287,
+     "lrc": {
+      "ref": "L:5141746",
+      "dur": 288.0
+     },
+     "sync": true
+    },
+    {
+     "title": "淚海",
+     "artist": "許茹芸",
+     "era": "90",
+     "video": "NmikLTw19Mo",
+     "videoTitle": "【 官方高畫質 】許茹芸：淚海 MV / 1080P",
+     "duration": 313,
+     "lrc": {
+      "ref": "L:22550635",
+      "dur": 311.5
      },
      "sync": true
     },
@@ -5604,6 +6934,19 @@
      "lrc": {
       "ref": "L:23016083",
       "dur": 176.0
+     },
+     "sync": true
+    },
+    {
+     "title": "我不難過",
+     "artist": "孫燕姿",
+     "era": "00",
+     "video": "GDsyUtdS1YM",
+     "videoTitle": "孫燕姿 Sun Yan-Zi - 我不難過 I Am Fine (official 官方完整版MV)",
+     "duration": 326,
+     "lrc": {
+      "ref": "L:30591078",
+      "dur": 325.0
      },
      "sync": true
     },
@@ -6577,6 +7920,110 @@
      "sync": true
     },
     {
+     "title": "閣愛妳一擺",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "PJJhHihvDpo",
+     "videoTitle": "茄子蛋EggPlantEgg - 閣愛妳一擺 Love You One More Time (Official Music Video﻿)",
+     "duration": 308,
+     "lrc": {
+      "ref": "L:33836073",
+      "dur": 308.0
+     },
+     "sync": true
+    },
+    {
+     "title": "浪流連",
+     "artist": "茄子蛋",
+     "era": "10",
+     "video": "3Y0Ut5ozaKs",
+     "videoTitle": "茄子蛋EggPlantEgg - 浪流連 Waves Wandering (Official Music Video)",
+     "duration": 375,
+     "lrc": {
+      "ref": "L:34783346",
+      "dur": 375.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛到無命不知驚",
+     "artist": "王識賢",
+     "era": "00",
+     "video": "_tYLXc7BKD8",
+     "videoTitle": "王識賢《愛到無命不知驚》官方MV│金曲獎歌曲",
+     "duration": 241,
+     "lrc": {
+      "ref": "L:25171871",
+      "dur": 242.0
+     },
+     "sync": true
+    },
+    {
+     "title": "做你的格",
+     "artist": "玖壹壹",
+     "era": "20",
+     "video": "sA9GwtXFKYg",
+     "videoTitle": "玖壹壹(Nine one one) - 做你的格 Be Your Brother 官方MV首播",
+     "duration": 188,
+     "lrc": {
+      "ref": "L:13905316",
+      "dur": 186.0
+     },
+     "sync": true
+    },
+    {
+     "title": "夢中的情話",
+     "artist": "江蕙",
+     "era": "00",
+     "video": "Zg3SEaYLq5Y",
+     "videoTitle": "江蕙 -夢中的情話 MENG CHUNG DE CHING HUA(Official Music Video)",
+     "duration": 287,
+     "lrc": {
+      "ref": "L:29260047",
+      "dur": 288.0
+     },
+     "sync": true
+    },
+    {
+     "title": "心裡有針",
+     "artist": "蕭煌奇",
+     "era": "00",
+     "video": "gqpGr_QlUR0",
+     "videoTitle": "蕭煌奇-心裡有針，Xiao Huangchi- \"Needle in My Heart\"",
+     "duration": 313,
+     "lrc": {
+      "ref": "L:31586004",
+      "dur": 313.0
+     },
+     "sync": true
+    },
+    {
+     "title": "上水的花",
+     "artist": "蕭煌奇",
+     "era": "10",
+     "video": "W4dOifzE6R4",
+     "videoTitle": "蕭煌奇 Ricky Xiao -上水的花 The Most Beautiful Flower (華納official 高畫質 HD 官方完整版MV)",
+     "duration": 334,
+     "lrc": {
+      "ref": "L:36127857",
+      "dur": 334.0
+     },
+     "sync": true
+    },
+    {
+     "title": "別人的",
+     "artist": "徐若瑄",
+     "era": "20",
+     "video": "GyrpNE9Vgh8",
+     "videoTitle": "Vivian Hsu 徐若瑄《別人的 Yours Always》正式婚紗版 MV（《孤味》電影片尾曲）",
+     "duration": 301,
+     "lrc": {
+      "ref": "L:16527188",
+      "dur": 300.4
+     },
+     "sync": true
+    },
+    {
      "title": "酒後的心聲",
      "artist": "江蕙",
      "era": "90",
@@ -6677,6 +8124,45 @@
      "lrc": {
       "ref": "L:27219852",
       "dur": 203.0
+     },
+     "sync": false
+    },
+    {
+     "title": "我喜歡你",
+     "artist": "芒果醬",
+     "era": "20",
+     "video": "Q-Y-C_S5HFY",
+     "videoTitle": "芒果醬 Mango Jump〈我喜歡你 I'm Into You〉｜Official Music Video",
+     "duration": 220,
+     "lrc": {
+      "ref": "L:33904077",
+      "dur": 214.0
+     },
+     "sync": false
+    },
+    {
+     "title": "伊的身邊已經有別人",
+     "artist": "許富凱",
+     "era": "10",
+     "video": "zKeBFUgxdsI",
+     "videoTitle": "許富凱 X 血肉果汁機 『伊的身邊已經有別人2023』Official Music Video",
+     "duration": 250,
+     "lrc": {
+      "ref": "L:7162467",
+      "dur": 228.0
+     },
+     "sync": false
+    },
+    {
+     "title": "愛情你比我想的閣較偉大",
+     "artist": "茄子蛋",
+     "era": "20",
+     "video": "0rp3pP2Xwhs",
+     "videoTitle": "茄子蛋EggPlantEgg - 愛情你比我想的閣較偉大 (Official Music Video﻿)《當男人戀愛時》電影主題曲",
+     "duration": 271,
+     "lrc": {
+      "ref": "L:38877092",
+      "dur": 235.0
      },
      "sync": false
     },
@@ -6896,6 +8382,56 @@
      "era": "00",
      "video": "gZQDOyqy5SM",
      "videoTitle": "郭惠芬CHARMINE KUIK I 今生只有你 I 原创新歌 I 官方MV全球大首播 (Official Video)",
+     "duration": 259,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "人生的歌",
+     "artist": "黃乙玲",
+     "era": "00",
+     "video": "RYRYGxF3lvY",
+     "videoTitle": "黃乙玲 - 人生的歌(台) Official Music Video",
+     "duration": 393,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "雲中月圓",
+     "artist": "王識賢",
+     "era": "00",
+     "video": "ns_ju2JWyhw",
+     "videoTitle": "王識賢&孫淑媚《雲中月圓》官方MV",
+     "duration": 268,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "你講的話",
+     "artist": "江蕙",
+     "era": "10",
+     "video": "JnjkleTqF5k",
+     "videoTitle": "3xfilms_江蕙遠走高飛專輯 你講的話",
+     "duration": 251,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "心花開",
+     "artist": "李千娜",
+     "era": "10",
+     "video": "Qd33i-OoOk4",
+     "videoTitle": "李千娜 Nana Lee – 心花開 (Official Music Video)",
+     "duration": 202,
+     "lrc": null,
+     "sync": false
+    },
+    {
+     "title": "鹹酸苦汫",
+     "artist": "聖皓",
+     "era": "20",
+     "video": "8eOs7Zd-690",
+     "videoTitle": "麋先生 聖皓 MIXER Sheng Hao feat. 王識賢 Shih Hsien Wang [ 鹹酸苦汫 Tastes of Life ] Official Music Video",
      "duration": 259,
      "lrc": null,
      "sync": false

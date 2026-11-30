@@ -18,8 +18,8 @@ from charts import find_video, name_fit, title_fit
 HERE = os.path.dirname(os.path.abspath(__file__))
 # key, name, line under it, the one big character on its card, and whether the decade filter leaves it alone
 SCENES = [
-    ('now', '現在最常點', 'KTV 這陣子大家都在唱', '夯', True),
-    ('show', '乘風2026 同款', '姐姐們唱紅的那幾首，冠軍曾沛慈的歌也在', '浪', True),
+    ('now', '現在最常點', '好樂迪點播榜、KKBOX 榜上這週的歌', '夯', True),
+    ('show', '追劇主題曲', '《兩京十五日》開播，戲劇歌衝上榜', '劇', True),
     ('viral', '短影音洗腦', '滑到就會哼，停不下來', '洗', True),
     ('party', '嗨翻全場', '一開口全場跟著跳', '嗨', False),
     ('funny', '搞笑亂唱', '走音也沒關係，好笑最重要', '笑', False),

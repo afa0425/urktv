@@ -5,7 +5,7 @@
 癡情玫瑰花|UNDER LOVER|10|party,funny
 姊妹|張惠妹|90|party
 我還年輕 我還年輕|老王樂隊|10|party
-浪子回頭|茄子蛋|10|party,taiwanese
+浪子回頭|茄子蛋|10|party,taiwanese,now
 將軍令|五月天|10|party
 三天三夜|張惠妹|90|party
 戀愛ing|五月天|00|party,love
@@ -50,7 +50,7 @@
 好心分手|盧巧音|00|heartbreak,duet
 愛情轉移|陳奕迅|00|heartbreak
 記得|張惠妹|00|heartbreak
-我懷念的|孫燕姿|00|heartbreak
+我懷念的|孫燕姿|00|heartbreak,now
 安靜|周杰倫|00|heartbreak
 修煉愛情|林俊傑|10|heartbreak
 她說|林俊傑|10|heartbreak
@@ -64,9 +64,9 @@
 好久不見|陳奕迅|00|heartbreak
 刻在我心底的名字|盧廣仲|20|heartbreak
 想見你想見你想見你|八三夭|10|heartbreak
-嘉賓|張遠|20|heartbreak
+嘉賓|張遠|20|heartbreak,now
 在加納共和國離婚|菲道爾|20|heartbreak,duet
-如果可以|韋禮安|20|heartbreak,love
+如果可以|韋禮安|20|heartbreak,love,now,show
 看著我的眼睛說|張遠|20|heartbreak,now
 擱淺|周杰倫|00|heartbreak,now
 離開我的依賴|王艷薇|20|heartbreak,now
@@ -91,7 +91,7 @@
 每天愛你多一些|張學友|90|love
 戀人未滿|S.H.E|00|love
 慢慢喜歡你|莫文蔚|10|love
-沒有人像我一樣|宇宙人|20|love,now
+沒有人像我一樣|宇宙人|20|love,now,show
 太陽與地球|盧廣仲|20|love,now
 屋頂|周杰倫|00|duet
 廣島之戀|莫文蔚|90|duet
@@ -107,7 +107,7 @@
 明明白白我的心|成龍|90|duet
 雙人枕頭|王識賢|90|duet,taiwanese
 我不夠愛你|劉德華|00|duet
-不該|周杰倫|10|duet
+不該|周杰倫|10|duet,now
 手心的薔薇|林俊傑|10|duet
 涼涼|張碧晨|10|duet
 美麗的神話|成龍|00|duet
@@ -136,7 +136,7 @@ K歌之王|陳奕迅|00|high
 情非得已|庾澄慶|00|easy,love
 那些年|胡夏|10|easy
 旅行的意義|陳綺貞|00|easy
-晴天|周杰倫|00|easy
+晴天|周杰倫|00|easy,now
 小情歌|蘇打綠|00|easy
 勇氣|梁靜茹|00|easy
 朋友|周華健|90|easy,team
@@ -164,7 +164,7 @@ K歌之王|陳奕迅|00|high
 掌聲響起|鳳飛飛|80|team
 舞女|陳小雲|80|taiwanese,party
 惜別的海岸|江蕙|80|taiwanese
-愛情限時批|伍佰|90|taiwanese,duet
+愛情限時批|伍佰|90|taiwanese,duet,now
 浪人情歌|伍佰|90|heartbreak
 挪威的森林|伍佰|90|heartbreak
 突然的自我|伍佰|00|team
@@ -185,9 +185,9 @@ K歌之王|陳奕迅|00|high
 蝸牛|周杰倫|00|team,easy
 隱形的翅膀|張韶涵|00|team,easy
 最初的夢想|范瑋琪|00|team
-運轉人生|邱軍|20|taiwanese,now
-必巡|曾瑋中|20|taiwanese
-綿綿無絕期|黃奇斌|20|taiwanese
+運轉人生|邱軍|20|taiwanese,now,show
+必巡|曾瑋中|20|taiwanese,now,show
+綿綿無絕期|黃奇斌|20|taiwanese,now
 身騎白馬|徐佳瑩|00|taiwanese,high
 車站|張秀卿|90|taiwanese
 流浪到淡水|金門王|90|taiwanese,party
@@ -210,11 +210,11 @@ Let It Go|Idina Menzel|10|kids
 熱愛105°C的你|阿肆|20|viral
 APT.|ROSÉ|20|viral,party
 Golden|HUNTR/X|20|viral,high
-霍元甲|周杰倫|00|show
-大藝術家|蔡依林|10|show,party
-心願便利貼|元若藍|00|show,duet
-一個人想著一個人|曾沛慈|10|show
-不過失去了一點點|曾沛慈|10|show
+霍元甲|周杰倫|00|party
+大藝術家|蔡依林|10|party
+心願便利貼|元若藍|00|duet
+一個人想著一個人|曾沛慈|10|now,heartbreak
+不過失去了一點點|曾沛慈|10|heartbreak
 # ---- 11/29 第二批（擴充每個情境）----
 聽媽媽的話|周杰倫|00|easy,team
 七里香|周杰倫|00|love,easy
@@ -254,7 +254,7 @@ Mojito|周杰倫|20|party,love
 愛笑的眼睛|林俊傑|00|heartbreak
 當你|林俊傑|10|heartbreak,duet
 學不會|林俊傑|10|heartbreak
-倒帶|蔡依林|00|heartbreak
+倒帶|蔡依林|00|heartbreak,now
 說愛你|蔡依林|00|love,party
 看我72變|蔡依林|00|party
 我知道你很難過|蔡依林|00|heartbreak
@@ -327,7 +327,7 @@ Super Star|S.H.E|00|party
 怎麼了|周興哲|10|heartbreak
 愛情教會我們的事|周興哲|10|heartbreak
 永不失聯的愛|周興哲|10|love
-慢冷|梁靜茹|10|heartbreak
+慢冷|梁靜茹|10|heartbreak,now
 會呼吸的痛|梁靜茹|00|heartbreak
 情歌|梁靜茹|00|heartbreak
 可惜不是你|梁靜茹|00|heartbreak
@@ -348,7 +348,7 @@ Super Star|S.H.E|00|party
 解脫|張惠妹|90|high
 人質|張惠妹|00|heartbreak
 如果你也聽說|張惠妹|00|heartbreak
-連名帶姓|張惠妹|10|heartbreak
+連名帶姓|張惠妹|10|heartbreak,now
 身後|張惠妹|10|heartbreak
 血腥愛情故事|張惠妹|10|high
 我最親愛的|張惠妹|10|heartbreak
@@ -416,7 +416,7 @@ Melody|陶喆|00|heartbreak
 天意|劉德華|90|heartbreak
 愛你一萬年|劉德華|00|love
 來生緣|劉德華|90|heartbreak
-傷心酒店|江蕙|90|taiwanese,duet
+傷心酒店|江蕙|90|taiwanese,duet,now
 甲你攬牢牢|江蕙|00|taiwanese,love
 落雨聲|江蕙|00|taiwanese
 紅線|江蕙|00|taiwanese
@@ -458,3 +458,63 @@ Melody|陶喆|00|heartbreak
 小丸子|櫻桃小丸子|90|kids
 多啦A夢|陳慧琳|00|kids
 數碼寶貝 Butter-Fly|和田光司|90|kids
+# 2026-11-30 加入：好樂迪國語點播榜（11/17–11/23）
+對等關係|李榮浩|20|duet,now
+不愛就不愛|艾薇|20|heartbreak,now
+天后|陳勢安|00|heartbreak,high,now
+痴心絕對|李聖傑|00|heartbreak,now
+雨愛|楊丞琳|00|heartbreak,now
+淚橋|伍佰|00|heartbreak,now
+愛請問怎麼走|A-Lin|00|heartbreak,now
+我不難過|孫燕姿|00|heartbreak,easy,now
+愛錯|王力宏|00|heartbreak,now
+家家酒|家家|10|heartbreak,now
+愛情的大壞蛋|美秀集團|20|party,now
+趁早|張宇|90|heartbreak,now
+淚海|許茹芸|90|heartbreak,high,now
+幸福在歌唱|A-Lin|10|love,show,now
+失戀無罪|A-Lin|00|heartbreak,now
+特別的人|方大同|10|love,now
+# 2026-11-30 加入：好樂迪台語點播榜（11/17–11/23）、KKBOX 台語週榜（11/26）
+若無你我欲去佗位|黃奇斌|20|taiwanese,heartbreak,now
+人生的歌|黃乙玲|00|taiwanese,now
+雲中月圓|王識賢|00|taiwanese,duet,now
+閣愛妳一擺|茄子蛋|20|taiwanese,love,now
+浪流連|茄子蛋|10|taiwanese,now
+愛到無命不知驚|王識賢|00|taiwanese,now
+我喜歡你|芒果醬|20|taiwanese,love,now
+做你的格|玖壹壹|20|taiwanese,now
+夢中的情話|江蕙|00|taiwanese,duet,now
+你講的話|江蕙|10|taiwanese,now
+伊的身邊已經有別人|許富凱|10|taiwanese,heartbreak,now
+愛情你比我想的閣較偉大|茄子蛋|20|taiwanese,love,show,now
+心裡有針|蕭煌奇|00|taiwanese,heartbreak,now
+上水的花|蕭煌奇|10|taiwanese,now
+無字的情批|黃乙玲|90|taiwanese,now
+心花開|李千娜|10|taiwanese
+# 2026-11-30 加入：KKBOX 華語日榜（11/29）、週榜（11/26）
+欲落未落|DIOR大穎|20|now
+我以為我們會結婚|DIOR大穎|20|heartbreak,now
+海嶼你|馬也Crabbit|20|love,now
+我的貓會後空翻|陳華|20|now
+一萬零一次沉溺|李佳薇|20|now
+蓋亞|FEniX|20|now
+摯友|A-Lin|20|heartbreak,now
+有一種遺憾叫我們|于冬然|20|heartbreak,now
+離開的一路上|理想混蛋|20|heartbreak,now
+字字句句|盧盧快閉嘴|20|heartbreak,now
+想和你看五月的晚霞|陳華|20|love,now
+我會等|承桓|20|heartbreak
+# 2026-11-30 加入：榜上的戲劇、電影主題曲（KKBOX 榜單歌名裡標明的劇名）
+棠棣賦|阿信|20|show,now
+像晴天像雨天|汪蘇瀧|20|show,love,now
+再一次愛你|黃霆睿|20|show,now
+再見的時候|洪佩瑜|20|show,now
+我對緣分小心翼翼|林俊傑|20|show,now
+重啟|韋禮安|20|show
+微醺的愛|王若琳|20|show
+寶貝 Goodnight|琳誼|20|show
+折月亮|劉宇寧|20|show
+鹹酸苦汫|聖皓|20|show,taiwanese
+別人的|徐若瑄|20|show,taiwanese
+無言處|丁噹|20|show
