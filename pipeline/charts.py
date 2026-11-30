@@ -146,6 +146,75 @@ def pick(results: list[dict], title: str, artist: str, track: float = 0) -> dict
     return best if score >= 2 else None
 
 
+try:  # KTV lyric libraries file songs under Simplified names
+    from opencc import OpenCC
+    _T2S, _S2T = OpenCC('t2s'), OpenCC('s2t')
+    t2s, s2t = _T2S.convert, _S2T.convert
+except Exception:
+    t2s = s2t = lambda x: x
+
+KRC_BAD = re.compile(r'live|现场|現場|伴奏|dj|remix|片段|铃声|鈴聲', re.I)
+
+
+def krc_near(title: str, artist: str, dur: float) -> dict | None:
+    """The KTV lyric file (every character timed) for this song whose recording is closest to `dur` seconds."""
+    if not artist or not dur:
+        return None
+    try:
+        url = 'https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword={}&duration={}&hash='.format(urllib.parse.quote(t2s(f'{artist} - {title}')), int(dur * 1000))
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+        cands = json.load(urllib.request.urlopen(req, timeout=20)).get('candidates') or []
+    except Exception:
+        return None
+    best, off = None, 1e9
+    for c in cands:
+        song, who, d = s2t(c.get('song') or ''), s2t(c.get('singer') or ''), (c.get('duration') or 0) / 1000
+        if KRC_BAD.search(c.get('song') or '') or not title_fit(title, re.sub(r'[(（].*?[)）]', ' ', song)):
+            continue
+        if max(name_fit(artist, who), name_fit(who, artist)) < 0.6:
+            continue
+        if not (dur * 0.6 <= d <= dur * 1.25):
+            continue
+        if abs(d - dur) < off:
+            best, off = c, abs(d - dur)
+    if not best:
+        return None
+    return {'ref': f"K:{best['id']}:{best['accesskey']}", 'dur': round(best['duration'] / 1000, 1)}
+
+
+def pair_video(ytdlp: str, title: str, artist: str) -> tuple[dict | None, dict | None]:
+    """
+    The video AND the KTV lyric file for a song, chosen together: among this song's videos, one whose
+    length equals a lyric file's recording wins (then the lyric timing is right for everybody, with
+    nothing left to guess on anybody's computer).
+    """
+    cjk = ''.join(re.findall(r'[\u3400-\u9fff]+', title))
+    best = (None, None, -99.0)
+    for q in dict.fromkeys([f'{artist} {title} MV', f'{artist} {title}', f'{artist} {cjk}' if cjk and cjk != title else '']):
+        if not q:
+            continue
+        try:
+            res = search(ytdlp, q)
+        except Exception as e:
+            print('  search failed:', title, e)
+            continue
+        ranked = sorted(((rate(r, title, artist, 0), r) for r in res), key=lambda x: -x[0])
+        for sc, r in ranked[:4]:
+            if sc < 2:
+                break
+            k = krc_near(title, artist, r.get('duration') or 0)
+            time.sleep(0.4)
+            # only an official upload by the singer can win on length: lyric libraries hold files of
+            # every odd length (fan edits, sped-up cuts), and a fan video that happens to fit one is not the song
+            if k and abs(k['dur'] - (r.get('duration') or 0)) <= 2.0 and sc >= 5 and GOOD.search(r.get('title') or '') and not SOFT.search(r.get('title') or ''):
+                sc += 3
+            if sc > best[2]:
+                best = (r, k, sc)
+        if best[0] is not None and best[1] is not None and abs(best[1]['dur'] - (best[0].get('duration') or 0)) <= 2.0:
+            break
+    return best[0], best[1]
+
+
 def find_video(ytdlp: str, title: str, artist: str, track: float = 0) -> dict | None:
     # several wordings: '… MV' sometimes finds nothing, the bare name with the artist usually does
     cjk = ''.join(re.findall(r'[\u3400-\u9fff]+', title))
@@ -214,10 +283,29 @@ def build_list(key: str, label: str, cat: int, period: str, kind: str, top: int,
             'duration': v.get('duration') if v else None,
             # the year the song came out (KKBOX's own date)
             'year': time.gmtime(s['release_date']).tm_year if s.get('release_date') else None,
+            # the KTV lyric file (every character timed) closest in length to this video: the same for everybody
+            'lrc': krc_near(title, artist, v.get('duration') or 0) if v else None,
         })
         print(f"  {key} #{items[-1]['rank']:>2} {title} - {artist} -> {items[-1]['video'] or '(no MV found)'}", flush=True)
         time.sleep(0.3)
     return {'key': key, 'label': label, 'items': items}, data.get('date', '')
+
+
+def pin_lyrics(path: str) -> None:
+    """Give every song of an existing chart file its KTV lyric file (no video is changed)."""
+    c = json.load(open(path, encoding='utf-8'))
+    n = 0
+    for l in c['lists']:
+        for it in l['items']:
+            if not it.get('video') or it.get('lrc'):
+                continue
+            it['lrc'] = krc_near(it['title'], '' if it['artist'] == 'Various Artists' else it['artist'], it.get('duration') or 0)
+            n += bool(it['lrc'])
+            time.sleep(0.4)
+    json.dump(c, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    tot = sum(1 for l in c['lists'] for it in l['items'] if it.get('video'))
+    fit = sum(1 for l in c['lists'] for it in l['items'] if it.get('lrc') and abs(it['lrc']['dur'] - (it.get('duration') or 0)) <= 2.5)
+    print('pinned', n, 'new;', sum(1 for l in c['lists'] for it in l['items'] if it.get('lrc')), 'of', tot, 'songs have KTV lyrics;', fit, 'as long as their video')
 
 
 def add_extra(path: str, ytdlp: str, top: int) -> None:
@@ -235,9 +323,12 @@ def main() -> None:
     ap.add_argument('--out', default='public/charts.json')
     ap.add_argument('--yt-dlp', default='yt-dlp')
     ap.add_argument('--fill-missing', action='store_true', help='only look again for songs with no video')
+    ap.add_argument('--pin', action='store_true', help='only add the KTV lyric file to every song of the existing file')
     ap.add_argument('--extra', action='store_true', help='only build the extra lists (today, new releases) into the existing file')
     ap.add_argument('--recheck', action='store_true', help='check every video of an existing chart file, replace the wrong ones')
     a = ap.parse_args()
+    if a.pin:
+        return pin_lyrics(a.out)
     if a.extra:
         return add_extra(a.out, a.yt_dlp, a.top)
     if a.recheck:

@@ -14,6 +14,8 @@ interface ChartItem {
   cover: string;
   video: string;
   duration: number | null;
+  /** the KTV lyric file chosen for this video when the list was built */
+  lrc?: { ref: string; dur: number } | null;
 }
 interface Charts {
   updated: string;
@@ -109,7 +111,7 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
   const singChart = (i: ChartItem) => {
     const c = prepared.get(norm(i.title));
     if (c) onSing({ id: 'cat:' + c.slug, title: `${c.title} · ${c.artist}` });
-    else if (i.video) onSing({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined });
+    else if (i.video) onSing({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
   };
 
 
@@ -366,7 +368,7 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
                       aria-label={t('home.add')}
                       title={t('home.add')}
                       onClick={() => {
-                        enqueue({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined });
+                        enqueue({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
                         setMsg({ text: `${t('home.added')}：${i.title}` });
                       }}
                     >

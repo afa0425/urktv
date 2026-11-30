@@ -170,7 +170,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   useEffect(() => {
     if (backing) {
       const key = localStorage.getItem('urktv.hq') === '1' ? 'inst_hq3' : 'mid';
-      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: MODEL_BASE + MODELS[key].file, model: key, ortBase: ORT_BASE });
+      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: new URLSearchParams(location.search).get('midurl') || MODEL_BASE + MODELS[key].file, model: key, ortBase: ORT_BASE });
     }
   }, [backing]);
   const [backingFailed, setBackingFailed] = useState(false);
@@ -226,7 +226,13 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     const go = () =>
       // a song from the scenes comes with its lyric file already chosen; anything else is searched for
       // KTV lyrics (every character timed) first; then the file chosen in advance for a scene song; then the search
-      (hint ? findKrc(nameFormsOf(hint.artist), nameFormsOf(hint.name), transport.current?.duration() || 0).catch(() => null) : Promise.resolve(null))
+      // (a song from our lists comes with its KTV lyric file already chosen for this very video: everybody
+      // gets the same file, nothing is searched or guessed on the singer's computer)
+      (song.lrcRef?.startsWith('K:')
+        ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}（KTV 逐字）` : title, song.lrcDur ?? 0).catch(() => null)
+        : Promise.resolve(null)
+      )
+        .then((pin) => pin ?? (hint ? findKrc(nameFormsOf(hint.artist), nameFormsOf(hint.name), transport.current?.duration() || 0).catch(() => null) : null))
         .then((ktv) => ktv ?? (song.lrcRef ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}` : title, song.lrcDur ?? 0) : null))
         .then((pinned) => pinned ?? findLyrics(song.mv || title, transport.current?.duration() || 0, hint))
         .then((hit) => {
@@ -1130,10 +1136,12 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const liveModel = () => (hqOn() ? 'inst_hq3' : 'mid');
   const startMsg = () => {
     const md = MODELS[liveModel()];
+    // tests: a model that answers at once stands in for a fast computer (?midurl=…)
+    const testUrl = new URLSearchParams(location.search).get('midurl');
     // the video and its length: the backing worked out here is kept on this computer per video
     const vid = ytCat ? live.current.layered?.video?.id : song.id;
     const tr0 = transport.current;
-    return { type: 'start', lead: LEAD, vocal: vocalRef.current, mode: engineMode(), modelUrl: MODEL_BASE + md.file, ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: MODEL_BASE + MODELS.mid.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
+    return { type: 'start', lead: LEAD, vocal: vocalRef.current, mode: engineMode(), modelUrl: testUrl || MODEL_BASE + md.file, ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: MODEL_BASE + MODELS.mid.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
   };
   /** How far ahead the lead player should run, and how much backing to have before (re)starting. */
   const plan = (_left: number) => {

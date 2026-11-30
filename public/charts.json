@@ -15,7 +15,8 @@
      "video": "YacpC7sUXMM",
      "videoTitle": "Jess Lee 李佳薇〈strangers 甲乙丙丁〉Official Lyric Video",
      "duration": 211,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 2,
@@ -26,7 +27,11 @@
      "video": "XyNHhf1cklQ",
      "videoTitle": "DIOR大穎 - 欲落未落 Almost,But Still Here - (Official MV）",
      "duration": 260,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:847881259:13699CA8F688A1274C2984951BDBEE15",
+      "dur": 255.0
+     }
     },
     {
      "rank": 3,
@@ -37,7 +42,11 @@
      "video": "CSbknnbfSpo",
      "videoTitle": "五月天阿信 Ashin [ 棠棣賦 Blood Beyond Blood ] Official Music Video｜電視劇《兩京十五日》主題曲 / 片頭曲",
      "duration": 226,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:852792787:FA44BCE64B3354BBAA2210D810DB7072",
+      "dur": 221.0
+     }
     },
     {
      "rank": 4,
@@ -48,7 +57,8 @@
      "video": "aGlVMnvsSio",
      "videoTitle": "馬也_Crabbit - 海嶼你『我不知為何 瘋狂對你執著 我們之間的故事還不多』【動態歌詞MV】",
      "duration": 296,
-     "year": 2022
+     "year": 2022,
+     "lrc": null
     },
     {
      "rank": 5,
@@ -59,7 +69,8 @@
      "video": "exOumjmqCAU",
      "videoTitle": "陳華Hua Chen【我的貓會後空翻 My Cat Does A Backflip】Official MV",
      "duration": 199,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 6,
@@ -70,7 +81,11 @@
      "video": "kL6L5zgWYik",
      "videoTitle": "李佳薇 - 一萬零一次沉溺『愛上你 是命是病 是明知得不到的回應，是痛卻讓人上癮 是痂是你來過的痕跡。』【動態歌詞MV】",
      "duration": 191,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:844903184:70BBA49C3C2E8037ABD587E5BB973E29",
+      "dur": 190.8
+     }
     },
     {
      "rank": 7,
@@ -81,7 +96,11 @@
      "video": "dRSZhZT6r-Y",
      "videoTitle": "Cosmos People 宇宙人 [ 沒有人像我一樣 No One Like You ] Official Music Video | 影集《欠妳的那場婚禮》主題曲",
      "duration": 249,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:681003783:6CFD7DBA3A227D9628389F0E40AEFFF7",
+      "dur": 246.0
+     }
     },
     {
      "rank": 8,
@@ -92,7 +111,8 @@
      "video": "p13tH7Etlzc",
      "videoTitle": "王艷薇 Evangeline -【離開我的依賴 Leaving】｜Official MV",
      "duration": 242,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 9,
@@ -103,7 +123,11 @@
      "video": "BHI6nAq6o-0",
      "videoTitle": "DIOR大穎 & 郭家瑋TREVOR - 我以為我們會結婚 - （Official MV）",
      "duration": 250,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:856367817:E821062A1E2787458B2A755BD01972A7",
+      "dur": 238.0
+     }
     },
     {
      "rank": 10,
@@ -114,7 +138,11 @@
      "video": "IkZFVOcahnQ",
      "videoTitle": "張遠 - 看著我的眼睛說『來 你看著我的眼睛說 你從沒愛過我，再看著我的眼睛說 你一點都不難過。』【高音質|動態歌詞】♫",
      "duration": 261,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:523081155:5C9149A5DBC5D9A9384DC8A063AF62E2",
+      "dur": 267.0
+     }
     },
     {
      "rank": 11,
@@ -125,7 +153,11 @@
      "video": "jeRu6h4XbUU",
      "videoTitle": "A-Lin《幸福在歌唱 Happiness Is Singing》Official Music Video - 電影《陽光女子合唱團》幸福版主題曲",
      "duration": 280,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:521912351:B992BC2DC2026B21D35D6A48AEF3CC2C",
+      "dur": 279.0
+     }
     },
     {
      "rank": 12,
@@ -136,7 +168,11 @@
      "video": "YJfHuATJYsQ",
      "videoTitle": "周杰倫 Jay Chou【擱淺 Step Aside】-Official Music Video",
      "duration": 269,
-     "year": 2004
+     "year": 2004,
+     "lrc": {
+      "ref": "K:461643059:521BBE5EE658D283D9057339DBEB4C9E",
+      "dur": 262.0
+     }
     },
     {
      "rank": 13,
@@ -147,7 +183,8 @@
      "video": "HegSBovl24I",
      "videoTitle": "利比《跳楼机》(官方歌词MV)｜LBI - Jumping Machine (Official Lyric Video)",
      "duration": 202,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 14,
@@ -158,7 +195,8 @@
      "video": "PJDLeQVH_00",
      "videoTitle": "汪蘇瀧 - 像晴天像雨天 (電視劇《難哄》心動曲) 『好喜歡你 像春天的花朵盛開在夏夜裡，像微風吹過雨後泥土的香氣，像迷途的旅人到達了目的地，像飛舞蝴蝶被絢爛色彩吸引。』【動態歌詞MV】",
      "duration": 237,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 15,
@@ -169,7 +207,11 @@
      "video": "i5YRIjxyJP8",
      "videoTitle": "盧廣仲 Crowd Lu【太陽與地球 Sun & Earth】Official Video",
      "duration": 263,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:469937368:B533FC3853D4FE84E99D2BE95FAABD39",
+      "dur": 262.0
+     }
     },
     {
      "rank": 16,
@@ -180,7 +222,11 @@
      "video": "DYptgVvkVLQ",
      "videoTitle": "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video",
      "duration": 319,
-     "year": 2003
+     "year": 2003,
+     "lrc": {
+      "ref": "K:854124555:897E42DDFDC841FBCDA72833AF4F72FE",
+      "dur": 269.6
+     }
     },
     {
      "rank": 17,
@@ -191,7 +237,11 @@
      "video": "8MG--WuNW1Y",
      "videoTitle": "韋禮安 WeiBird《如果可以 Red Scarf》MV - 電影「月老」主題曲導演親剪音樂視角版",
      "duration": 275,
-     "year": 2021
+     "year": 2021,
+     "lrc": {
+      "ref": "K:447565292:F4049C54E3D172F03AB441B6ECAC6C8F",
+      "dur": 274.6
+     }
     },
     {
      "rank": 18,
@@ -213,7 +263,11 @@
      "video": "u2kp4HcbSPs",
      "videoTitle": "FEniX《蓋亞 Gaia》Official Music Video",
      "duration": 191,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:851706120:D7C3F6E0F23B60AB2DDFA75746B21418",
+      "dur": 177.0
+     }
     },
     {
      "rank": 20,
@@ -224,7 +278,8 @@
      "video": "TD8UR8QT2SE",
      "videoTitle": "Ray 黃霆睿 [ 再一次愛你 Love You Once Again ] Official Music Video｜戲劇《新手上路》插曲",
      "duration": 218,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     }
    ]
   },
@@ -241,7 +296,11 @@
      "video": "X06y7ZuT7_Y",
      "videoTitle": "曾瑋中『必巡』／Official Music Video／收錄在曾瑋中『總會有一工』專輯",
      "duration": 267,
-     "year": 2022
+     "year": 2022,
+     "lrc": {
+      "ref": "K:192178339:88DB3DA6F2434FD2BC934387B5459ADC",
+      "dur": 266.4
+     }
     },
     {
      "rank": 2,
@@ -252,7 +311,11 @@
      "video": "JnjkleTqF5k",
      "videoTitle": "3xfilms_江蕙遠走高飛專輯 你講的話",
      "duration": 251,
-     "year": 2013
+     "year": 2013,
+     "lrc": {
+      "ref": "K:28180838:79EAEB218BA539DC7EFA4837120543EC",
+      "dur": 251.0
+     }
     },
     {
      "rank": 3,
@@ -263,7 +326,11 @@
      "video": "x-OinY-8bxc",
      "videoTitle": "邱軍Kui - ‘運轉人生 Life Goes On’ Official Music Video - 影集「華麗計程車行」插曲",
      "duration": 209,
-     "year": 2024
+     "year": 2024,
+     "lrc": {
+      "ref": "K:196475494:C2A08CB812FDEE8107F3CC62149B9432",
+      "dur": 208.3
+     }
     },
     {
      "rank": 4,
@@ -274,7 +341,8 @@
      "video": "p-R9UqYCcYI",
      "videoTitle": "2020小英總統競選歌曲《自信勇敢 咱的名》MV上線！ ── 滅火器Fire Ex.",
      "duration": 254,
-     "year": 2019
+     "year": 2019,
+     "lrc": null
     },
     {
      "rank": 5,
@@ -285,7 +353,8 @@
      "video": "tkwD6DLp62k",
      "videoTitle": "玖壹壹(Nine one one) 洋蔥 Onion - 我甘願重新愛過 Feat.狗柏 I’m willing to love again 官方MV首播",
      "duration": 266,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 6,
@@ -296,7 +365,11 @@
      "video": "sQDBYHhCvps",
      "videoTitle": "黃奇斌 Ng KiPin - 綿綿無絕期 Never Ending｜Official Music Video",
      "duration": 267,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:715302433:C0AD0F6FD35757B9361CC39C481BD6B5",
+      "dur": 252.0
+     }
     },
     {
      "rank": 7,
@@ -307,7 +380,8 @@
      "video": "H4dBBOBWEOs",
      "videoTitle": "蕭秉治 Xiao Bing Chih [ 我愛你一句話 That One “I Love You\" ] feat.玖壹壹 洋蔥 Official Music Video",
      "duration": 275,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 8,
@@ -318,7 +392,11 @@
      "video": "RYRYGxF3lvY",
      "videoTitle": "黃乙玲 - 人生的歌(台) Official Music Video",
      "duration": 393,
-     "year": 2005
+     "year": 2005,
+     "lrc": {
+      "ref": "K:22355507:00B097A508E428D5CEDB8F828382D172",
+      "dur": 392.0
+     }
     },
     {
      "rank": 9,
@@ -329,7 +407,11 @@
      "video": "gqpGr_QlUR0",
      "videoTitle": "蕭煌奇-心裡有針，Xiao Huangchi- \"Needle in My Heart\"",
      "duration": 313,
-     "year": 2009
+     "year": 2009,
+     "lrc": {
+      "ref": "K:16664774:1D97E92F4CD170D31C4C4BA62B29EAF6",
+      "dur": 313.0
+     }
     },
     {
      "rank": 10,
@@ -340,7 +422,11 @@
      "video": "Zg3SEaYLq5Y",
      "videoTitle": "江蕙 -夢中的情話 MENG CHUNG DE CHING HUA(Official Music Video)",
      "duration": 287,
-     "year": 2002
+     "year": 2002,
+     "lrc": {
+      "ref": "K:26074941:A552D9FB8F9B790D4AB65DC0428A3EB1",
+      "dur": 288.0
+     }
     },
     {
      "rank": 11,
@@ -351,7 +437,11 @@
      "video": "z_OHuXPrTBs",
      "videoTitle": "黃奇斌 Ng KiPin - 咱到遮就為止 We Go as Far as Here｜Official Music Video",
      "duration": 266,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:771854238:E01FD4FA1E91DCB27CBA402778093BD2",
+      "dur": 257.0
+     }
     },
     {
      "rank": 12,
@@ -362,7 +452,11 @@
      "video": "WPjSTi8GcFk",
      "videoTitle": "【ＭＶ】同島一命 島嶼天光版",
      "duration": 282,
-     "year": 2014
+     "year": 2014,
+     "lrc": {
+      "ref": "K:109086584:010CCFD5ADD44C9EE51AB53E42B30684",
+      "dur": 294.0
+     }
     },
     {
      "rank": 13,
@@ -373,7 +467,11 @@
      "video": "lVjGxpH2tT0",
      "videoTitle": "許富凱 Fu Kai Hsu〈講袂出喙的情話  Words Left Unsaid〉Official Music Video",
      "duration": 230,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:583113096:B817C01606BBD52A8F39237DFDEC2A60",
+      "dur": 222.0
+     }
     },
     {
      "rank": 14,
@@ -384,7 +482,11 @@
      "video": "Qd33i-OoOk4",
      "videoTitle": "李千娜 Nana Lee – 心花開 (Official Music Video)",
      "duration": 202,
-     "year": 2013
+     "year": 2013,
+     "lrc": {
+      "ref": "K:448912247:689820308BFD2AF1E43AFDFD3FBBC27F",
+      "dur": 201.2
+     }
     },
     {
      "rank": 15,
@@ -395,7 +497,11 @@
      "video": "kbMdUA-SQI8",
      "videoTitle": "許富凱《棉照被》官方 MV",
      "duration": 257,
-     "year": 2015
+     "year": 2015,
+     "lrc": {
+      "ref": "K:115210073:BCF660E6D1DC0163528727071918D329",
+      "dur": 262.9
+     }
     },
     {
      "rank": 16,
@@ -406,7 +512,11 @@
      "video": "_tYLXc7BKD8",
      "videoTitle": "王識賢《愛到無命不知驚》官方MV│金曲獎歌曲",
      "duration": 241,
-     "year": 2001
+     "year": 2001,
+     "lrc": {
+      "ref": "K:26086236:3F25B35031C5D296084CCD0F464BBF0C",
+      "dur": 241.0
+     }
     },
     {
      "rank": 17,
@@ -428,7 +538,11 @@
      "video": "_ZQNq2KeN2A",
      "videoTitle": "黃乙玲-愛到才知痛 音質後製版MV",
      "duration": 276,
-     "year": 1997
+     "year": 1997,
+     "lrc": {
+      "ref": "K:170619619:F23451B1E255A2A12420A2FD8B8F8557",
+      "dur": 281.9
+     }
     },
     {
      "rank": 19,
@@ -439,7 +553,8 @@
      "video": "I9ubijMNO3U",
      "videoTitle": "蕭煌奇 Ricky Hsiao〈寫一條歌，寫你我爾爾〉Feat. 茄子蛋 Official MV",
      "duration": 324,
-     "year": 2021
+     "year": 2021,
+     "lrc": null
     },
     {
      "rank": 20,
@@ -450,7 +565,8 @@
      "video": "BFAuO-mrhcA",
      "videoTitle": "玖壹壹(Nine one one) 春風  - 有你有我 (Feat.王識賢) You and me 官方MV首播",
      "duration": 276,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     }
    ]
   },
@@ -467,7 +583,11 @@
      "video": "4OqXWzekVw4",
      "videoTitle": "G.E.M. 鄧紫棋 - 喜歡你 Official MV [HD]",
      "duration": 270,
-     "year": 2014
+     "year": 2014,
+     "lrc": {
+      "ref": "K:783326397:B1F621246204AE9771E73DA9911D4D5A",
+      "dur": 298.3
+     }
     },
     {
      "rank": 2,
@@ -478,7 +598,11 @@
      "video": "eGfUFEirM9E",
      "videoTitle": "我年輕過 - 劉德華",
      "duration": 273,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:852999952:0DD8825960868F71F1274E2FA7328A84",
+      "dur": 270.0
+     }
     },
     {
      "rank": 3,
@@ -489,7 +613,11 @@
      "video": "KiuZpRnDhj8",
      "videoTitle": "Beyond《海阔天空》MV",
      "duration": 285,
-     "year": 1992
+     "year": 1992,
+     "lrc": {
+      "ref": "K:202438121:610BFB7A930E81775E5FDE56887A132C",
+      "dur": 317.2
+     }
     },
     {
      "rank": 4,
@@ -500,7 +628,11 @@
      "video": "QHUNwcYPOWM",
      "videoTitle": "陳奕迅Eason Chan - 浮誇Fu Kua  MV",
      "duration": 296,
-     "year": 2008
+     "year": 2008,
+     "lrc": {
+      "ref": "K:859069705:579DC03D8037E60AF01DB0F4B076E6D4",
+      "dur": 283.0
+     }
     },
     {
      "rank": 5,
@@ -511,7 +643,11 @@
      "video": "19pyJo0mP34",
      "videoTitle": "王菲 Faye Wong - 季候風 Monsoon (Official Music Video)",
      "duration": 277,
-     "year": 2002
+     "year": 2002,
+     "lrc": {
+      "ref": "K:843015421:AA8BB6E688B9FDBDCAD45E4CAD26A4F9",
+      "dur": 277.0
+     }
     },
     {
      "rank": 6,
@@ -522,7 +658,8 @@
      "video": "OJr2R1fxw9Q",
      "videoTitle": "Beyond - 《光輝歲月(1991)》MV",
      "duration": 303,
-     "year": 2008
+     "year": 2008,
+     "lrc": null
     },
     {
      "rank": 7,
@@ -533,7 +670,11 @@
      "video": "oOsLdNtVol0",
      "videoTitle": "Amsden 黃俊榮 《你離開，我失控 You Left, I Fell Apart》Concept Visual Video",
      "duration": 265,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:838647736:0E0E43DD8B432A0594FEF07C65C2D07F",
+      "dur": 226.0
+     }
     },
     {
      "rank": 8,
@@ -544,7 +685,11 @@
      "video": "8MLaEChngb0",
      "videoTitle": "陳奕迅 - 富士山下『原諒我不再送花，傷口應要結疤，花瓣鋪滿心裡墳場才害怕，如若你非我不嫁，彼此終必火化一生一世等一天需要代價』『動態歌詞MV』",
      "duration": 260,
-     "year": 2008
+     "year": 2008,
+     "lrc": {
+      "ref": "K:859342389:221E63A7780FC4323E08948912DDBDF8",
+      "dur": 259.2
+     }
     },
     {
      "rank": 9,
@@ -555,7 +700,11 @@
      "video": "oUQ41c4gjsg",
      "videoTitle": "鄭中基 Ronald Cheng -《無賴》Official MV (國：怪胎)",
      "duration": 239,
-     "year": 2005
+     "year": 2005,
+     "lrc": {
+      "ref": "K:859158306:639592B2E4C29431541F67B972325858",
+      "dur": 243.0
+     }
     },
     {
      "rank": 10,
@@ -566,7 +715,8 @@
      "video": "H-4bbMt_7mk",
      "videoTitle": "暗裡著迷（1993）MV  劉德華 粵語演唱（ 畫面：愛人同志  暗戰）",
      "duration": 234,
-     "year": 2014
+     "year": 2014,
+     "lrc": null
     },
     {
      "rank": 11,
@@ -577,7 +727,11 @@
      "video": "HcSE3cQH-Ic",
      "videoTitle": "張國榮 Leslie Cheung【追 Chase】Official Music Video",
      "duration": 320,
-     "year": 2007
+     "year": 2007,
+     "lrc": {
+      "ref": "K:748758537:8E70A0541CA551E814AF0F2BAFB74B95",
+      "dur": 323.0
+     }
     },
     {
      "rank": 12,
@@ -588,7 +742,11 @@
      "video": "CtRQVrhg1HY",
      "videoTitle": "Beyond - 真的爱你 (MV)",
      "duration": 285,
-     "year": 1988
+     "year": 1988,
+     "lrc": {
+      "ref": "K:860713734:5B4F3399606CC396D12B5A8313D86B10",
+      "dur": 279.4
+     }
     },
     {
      "rank": 13,
@@ -599,7 +757,11 @@
      "video": "2I0QiX5kl18",
      "videoTitle": "無間道 (國)－劉德華／梁朝偉",
      "duration": 209,
-     "year": 2014
+     "year": 2014,
+     "lrc": {
+      "ref": "K:775953663:668C3B134B64FF5DD4EB5B1A835CDD66",
+      "dur": 213.6
+     }
     },
     {
      "rank": 14,
@@ -610,7 +772,11 @@
      "video": "tZKFGmks6hA",
      "videoTitle": "謝霆鋒 Nicholas Tse《活著VIVA》[Official MV]",
      "duration": 239,
-     "year": 2000
+     "year": 2000,
+     "lrc": {
+      "ref": "K:352777569:2462653F6CD521AAC0D7F20B1798B3F3",
+      "dur": 241.2
+     }
     },
     {
      "rank": 15,
@@ -621,7 +787,11 @@
      "video": "YpY9WUQyMuM",
      "videoTitle": "鄭伊健 - 極速mv",
      "duration": 228,
-     "year": 2009
+     "year": 2009,
+     "lrc": {
+      "ref": "K:385109782:5777A5D3BBCB5F2BCE1F373B21F07ED6",
+      "dur": 227.5
+     }
     },
     {
      "rank": 16,
@@ -632,7 +802,11 @@
      "video": "HGmTVMZR0hE",
      "videoTitle": "林子祥 George Lam -《敢愛敢做》Official Audio｜花街70號 全碟聽 1/12",
      "duration": 301,
-     "year": 1990
+     "year": 1990,
+     "lrc": {
+      "ref": "K:859146105:1D819C4FB003ACE61C3A15CC4860C99E",
+      "dur": 302.6
+     }
     },
     {
      "rank": 17,
@@ -643,7 +817,8 @@
      "video": "YacpC7sUXMM",
      "videoTitle": "Jess Lee 李佳薇〈strangers 甲乙丙丁〉Official Lyric Video",
      "duration": 211,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 18,
@@ -654,7 +829,11 @@
      "video": "pUHY8k6_i2Q",
      "videoTitle": "陳奕迅 Eason Chan - 陀飛輪 (Unoffiicial MV)",
      "duration": 279,
-     "year": 2009
+     "year": 2009,
+     "lrc": {
+      "ref": "K:859121868:8815A42948A7344AEFB97C7FC2B117CB",
+      "dur": 278.2
+     }
     },
     {
      "rank": 19,
@@ -665,7 +844,11 @@
      "video": "m3pDdxQ9yb0",
      "videoTitle": "MV-王菲-曖昧",
      "duration": 281,
-     "year": 2002
+     "year": 2002,
+     "lrc": {
+      "ref": "K:33057631:1EBA4254FCA6A8C6AAA618AF30E2B8D7",
+      "dur": 281.0
+     }
     },
     {
      "rank": 20,
@@ -676,7 +859,11 @@
      "video": "xiyPfNFWirY",
      "videoTitle": "《閨蜜》電影主題曲MV 一起老去  - 薛凱琪,陳意涵,楊子姗",
      "duration": 232,
-     "year": 2014
+     "year": 2014,
+     "lrc": {
+      "ref": "K:249160784:6451CD75237CF9094A4A35576EF46274",
+      "dur": 225.1
+     }
     }
    ]
   },
@@ -693,7 +880,11 @@
      "video": "uYU0qjdsMsw",
      "videoTitle": "【MV日繁中字】 米津玄師  - Lemon🍋",
      "duration": 275,
-     "year": 2020
+     "year": 2020,
+     "lrc": {
+      "ref": "K:859110125:D2ACCB00A645AAEFD0E621BB1D21EAA6",
+      "dur": 275.3
+     }
     },
     {
      "rank": 2,
@@ -704,7 +895,8 @@
      "video": "nW3K67wHFkE",
      "videoTitle": "BTS (防弾少年団) 'LET GO' MV",
      "duration": 374,
-     "year": 2018
+     "year": 2018,
+     "lrc": null
     },
     {
      "rank": 3,
@@ -715,7 +907,8 @@
      "video": "LmZD-TU96q4",
      "videoTitle": "Kenshi Yonezu - IRIS OUT",
      "duration": 154,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 4,
@@ -726,7 +919,11 @@
      "video": "GcpsTmDO9k0",
      "videoTitle": "Hiakru Utada 「First Love」Music Video(4K UPGRADE )",
      "duration": 256,
-     "year": 1999
+     "year": 1999,
+     "lrc": {
+      "ref": "K:125656526:9506A432843CD189B4404FF6F6B1C7A2",
+      "dur": 257.3
+     }
     },
     {
      "rank": 5,
@@ -737,7 +934,8 @@
      "video": "eaUpme4jalE",
      "videoTitle": "BTS 'Lights' Official MV",
      "duration": 327,
-     "year": 2019
+     "year": 2019,
+     "lrc": null
     },
     {
      "rank": 6,
@@ -748,7 +946,8 @@
      "video": "OuRhMf6SEv8",
      "videoTitle": "BTS (방탄소년단/防彈少年團) Don't Leave Me Full Ver. FMV",
      "duration": 225,
-     "year": 2018
+     "year": 2018,
+     "lrc": null
     },
     {
      "rank": 7,
@@ -759,7 +958,11 @@
      "video": "Dx_fKPBPYUI",
      "videoTitle": "米津玄師 - LOSER , Kenshi Yonezu",
      "duration": 243,
-     "year": 2016
+     "year": 2016,
+     "lrc": {
+      "ref": "K:198512684:D07FEFCC57758F4765C1FF1827DECFC2",
+      "dur": 243.0
+     }
     },
     {
      "rank": 8,
@@ -770,7 +973,8 @@
      "video": "E8N8CAihLT0",
      "videoTitle": "Kenshi Yonezu, Hikaru Utada “JANE DOE” ×  \"Chainsaw Man – The Movie: Reze Arc\" Special Video",
      "duration": 237,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 9,
@@ -781,7 +985,8 @@
      "video": "KEHKN8EyjkE",
      "videoTitle": "BTS (방탄소년단) 'Crystal Snow' Official MV",
      "duration": 323,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 10,
@@ -792,7 +997,8 @@
      "video": "M2cckDmNLMI",
      "videoTitle": "米津玄師 Kenshi Yonezu - KICKBACK",
      "duration": 228,
-     "year": 2022
+     "year": 2022,
+     "lrc": null
     },
     {
      "rank": 11,
@@ -803,7 +1009,8 @@
      "video": "8iuLXODzL04",
      "videoTitle": "YOASOBI「たぶん」Official Music  Video",
      "duration": 264,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 12,
@@ -814,7 +1021,8 @@
      "video": "TTG6nxwdhyA",
      "videoTitle": "BTS 'FOR YOU' Official MV",
      "duration": 307,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 13,
@@ -825,7 +1033,8 @@
      "video": "WPswif_pfH0",
      "videoTitle": "灰色と青 MV 米津玄師 (+菅田将暉)",
      "duration": 343,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 14,
@@ -836,7 +1045,8 @@
      "video": "7OX7dIRReSA",
      "videoTitle": "BTS (防弾少年団) '血、汗、涙 -Japanese Ver.-' Official MV",
      "duration": 253,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 15,
@@ -847,7 +1057,8 @@
      "video": "1Eu7GIRLhZI",
      "videoTitle": "YOASOBI '群青 (Gunjo)' Fan-made MV | Painting Morning Shibuya in Ultramarine",
      "duration": 249,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 16,
@@ -858,7 +1069,8 @@
      "video": "5DNqESedFMk",
      "videoTitle": "米津玄師 - さよーならまたいつか！「虎に翼」OPタイトルバック・フル　Kenshi Yonezu - Sayonara, Mata Itsuka !",
      "duration": 202,
-     "year": 2024
+     "year": 2024,
+     "lrc": null
     },
     {
      "rank": 17,
@@ -869,7 +1081,8 @@
      "video": "kJ56IFIF95E",
      "videoTitle": "YESUNG 예성 '咲き誇る時を待つのは／Sakihokoru Toki o Matsu no wa' MV",
      "duration": 256,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 18,
@@ -880,7 +1093,8 @@
      "video": "-tKVN2mAKRI",
      "videoTitle": "DAOKO × 米津玄師『打上花火』MUSIC VIDEO",
      "duration": 293,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 19,
@@ -891,7 +1105,8 @@
      "video": "1BXgyMQFq9c",
      "videoTitle": "【中字MV】BTS (防彈少年團) 'Stay Gold'",
      "duration": 256,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 20,
@@ -902,7 +1117,11 @@
      "video": "UFQEttrn6CQ",
      "videoTitle": "米津玄師 - 感電   Kenshi Yonezu - KANDEN",
      "duration": 293,
-     "year": 2020
+     "year": 2020,
+     "lrc": {
+      "ref": "K:49692561:B04C221902EBC4E878CDB92DAE6C69D5",
+      "dur": 293.0
+     }
     }
    ]
   },
@@ -919,7 +1138,8 @@
      "video": "Vqg68lbfHEk",
      "videoTitle": "[英繁中字] BTS防彈少年團 - 'Dynamite' MV",
      "duration": 201,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 2,
@@ -930,7 +1150,8 @@
      "video": "b4iVv91Z6lY",
      "videoTitle": "BTS (방탄소년단) ‘SWIM’ Official MV",
      "duration": 245,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 3,
@@ -941,7 +1162,8 @@
      "video": "WMweEpGlu_U",
      "videoTitle": "BTS (방탄소년단) 'Butter' Official MV",
      "duration": 183,
-     "year": 2021
+     "year": 2021,
+     "lrc": null
     },
     {
      "rank": 4,
@@ -952,7 +1174,11 @@
      "video": "LtdvULNjM5k",
      "videoTitle": "The Weeknd, Faye Wong - HONG KONG (Official Audio)",
      "duration": 218,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:843230187:A59A013CAF055F0D02D5BEF10C564D9A",
+      "dur": 217.0
+     }
     },
     {
      "rank": 5,
@@ -963,7 +1189,8 @@
      "video": "Pksr9T8m_aA",
      "videoTitle": "JISOO - ADDICTED (Official MV)",
      "duration": 180,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 6,
@@ -974,7 +1201,11 @@
      "video": "ekr2nIex040",
      "videoTitle": "ROSÉ & Bruno Mars - APT. (Official Music Video)",
      "duration": 174,
-     "year": 2024
+     "year": 2024,
+     "lrc": {
+      "ref": "K:512403000:2189301AD0BCC979038E00E744BE2D38",
+      "dur": 178.0
+     }
     },
     {
      "rank": 7,
@@ -985,7 +1216,8 @@
      "video": "CuklIb9d3fI",
      "videoTitle": "BTS (방탄소년단) 'Permission to Dance' Official MV",
      "duration": 300,
-     "year": 2021
+     "year": 2021,
+     "lrc": null
     },
     {
      "rank": 8,
@@ -996,7 +1228,8 @@
      "video": "GEk4jHwfFTA",
      "videoTitle": "BTS (방탄소년단) ‘NORMAL’ Official MV",
      "duration": 207,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 9,
@@ -1007,7 +1240,8 @@
      "video": "iPxnYZVtjiY",
      "videoTitle": "BTS (방탄소년단) 'Like Animals' MV",
      "duration": 192,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 10,
@@ -1018,7 +1252,11 @@
      "video": "ftDNJhhJ22k",
      "videoTitle": "XG - DEPENDS (Official Music Video)",
      "duration": 214,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:844326905:DFC3FA2DD5A9C3D6F553F07FA8DA3920",
+      "dur": 185.0
+     }
     },
     {
      "rank": 11,
@@ -1029,7 +1267,11 @@
      "video": "pGELQ6g-fMA",
      "videoTitle": "Dua Lipa - Training Season (Official Visualiser)",
      "duration": 210,
-     "year": 2024
+     "year": 2024,
+     "lrc": {
+      "ref": "K:784347617:9E7EE776B8B0E647681979AC65F7EE24",
+      "dur": 213.0
+     }
     },
     {
      "rank": 12,
@@ -1040,7 +1282,8 @@
      "video": "Kw3935PH01E",
      "videoTitle": "Shakira - Zoo (From \"Zootopia 2\") Official Music Video",
      "duration": 198,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 13,
@@ -1051,7 +1294,11 @@
      "video": "_IT83Y_HcAw",
      "videoTitle": "JENNIE - Less than a Lover (Official Video)",
      "duration": 219,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:784356997:E5EA2B37E8C930D663097C67EC86F6AF",
+      "dur": 145.0
+     }
     },
     {
      "rank": 14,
@@ -1062,7 +1309,11 @@
      "video": "LHxXaY7NR3w",
      "videoTitle": "Taylor Swift - Love Story - Official Music Video (HQ)",
      "duration": 236,
-     "year": 2009
+     "year": 2009,
+     "lrc": {
+      "ref": "K:860740876:5A28DE5FB243A4ECEE1492ABB219F7E6",
+      "dur": 236.0
+     }
     },
     {
      "rank": 15,
@@ -1073,7 +1324,8 @@
      "video": "k78gOa3lCsc",
      "videoTitle": "The Chainsmokers & Coldplay Something Just Like This Animated Music Video",
      "duration": 243,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 16,
@@ -1084,7 +1336,11 @@
      "video": "kTJczUoc26U",
      "videoTitle": "The Kid LAROI, Justin Bieber - STAY (Official Video)",
      "duration": 158,
-     "year": 2021
+     "year": 2021,
+     "lrc": {
+      "ref": "K:368248795:1FC89BAF7EF5C415ADE990F83DE3B5CC",
+      "dur": 156.4
+     }
     },
     {
      "rank": 17,
@@ -1095,7 +1351,11 @@
      "video": "M8fO5lQpfrc",
      "videoTitle": "LISA - Leave With Me (Featured in Always Lalisa) (Official Music Video)",
      "duration": 183,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:854032102:0CBAF9F2DC84DBDA91337D023DC9A7AE",
+      "dur": 184.0
+     }
     },
     {
      "rank": 18,
@@ -1106,7 +1366,11 @@
      "video": "JSFG-IE8n_c",
      "videoTitle": "JENNIE - like JENNIE (Official Video)",
      "duration": 183,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:550676411:C71CDCB42E13BB287D6F3F3C0DF75743",
+      "dur": 180.0
+     }
     },
     {
      "rank": 19,
@@ -1117,7 +1381,11 @@
      "video": "_dK2tDK9grQ",
      "videoTitle": "Ed Sheeran - Shape Of You [Official Lyric Video]",
      "duration": 235,
-     "year": 2017
+     "year": 2017,
+     "lrc": {
+      "ref": "K:859392433:38B38076E1643F068D4EA361E6478594",
+      "dur": 233.7
+     }
     },
     {
      "rank": 20,
@@ -1128,7 +1396,11 @@
      "video": "-5ZXrO_lYSA",
      "videoTitle": "LISA - Tarantino (Official Music Video)",
      "duration": 217,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:833796372:A7D95B52796871DC892918DD3A235609",
+      "dur": 171.0
+     }
     }
    ]
   },
@@ -1145,7 +1417,11 @@
      "video": "NPqtL1dtrlA",
      "videoTitle": "[MV] BESTie(베스티) _ Love Options(연애의 조건)",
      "duration": 196,
-     "year": 2013
+     "year": 2013,
+     "lrc": {
+      "ref": "K:841072529:7751C812E72CEE03E69CD525B2EE562E",
+      "dur": 194.1
+     }
     },
     {
      "rank": 2,
@@ -1156,7 +1432,11 @@
      "video": "G_ej20-QWng",
      "videoTitle": "A2O LITE 'NEON' INFINITE Music Video",
      "duration": 233,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:839555287:E772D5059CDE256D5F7B2225A7A0B55A",
+      "dur": 175.0
+     }
     },
     {
      "rank": 3,
@@ -1167,7 +1447,11 @@
      "video": "FzyPu2vZhms",
      "videoTitle": "[Fan-made MV] 기립 (GiiiRIP) - 빅뱅 BIGBANG",
      "duration": 159,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:856837960:11308414285E044DDFAA4EF237CCCB19",
+      "dur": 164.0
+     }
     },
     {
      "rank": 4,
@@ -1178,7 +1462,11 @@
      "video": "Qe8fa4b5xNU",
      "videoTitle": "화사 (HWASA) - 'Good Goodbye' MV",
      "duration": 226,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:487217840:B2AD974EA6B2F806C8D08CF16711E485",
+      "dur": 223.0
+     }
     },
     {
      "rank": 5,
@@ -1189,7 +1477,11 @@
      "video": "p67W66bny94",
      "videoTitle": "ATEEZ(에이티즈) - 'BAD (Japanese Ver.)' Official MV",
      "duration": 161,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:854792989:3767A2A3A593DFF4FABB7EE80DE9D904",
+      "dur": 155.0
+     }
     },
     {
      "rank": 6,
@@ -1200,7 +1492,8 @@
      "video": "7mDDM0eBWR0",
      "videoTitle": "소연 (SOYEON) '퇴사할게여 (Narr. 기안84)' Official Music Video",
      "duration": 212,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 7,
@@ -1211,7 +1504,8 @@
      "video": "pBuZEGYXA6E",
      "videoTitle": "BTS (방탄소년단) 'IDOL' Official MV",
      "duration": 232,
-     "year": 2018
+     "year": 2018,
+     "lrc": null
     },
     {
      "rank": 8,
@@ -1222,7 +1516,8 @@
      "video": "79zUQrOXvCI",
      "videoTitle": "【MV繁中字】BTS (防彈少年團/방탄소년단)  - Boy With Luv (작은 것들을 위한 시) feat. Halsey  [Chinese Sub]",
      "duration": 253,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 9,
@@ -1233,7 +1528,8 @@
      "video": "V2V9-9VhYJo",
      "videoTitle": "ILLIT (아일릿) '체포하겠어 (You’re Under Arrest)’ Official MV",
      "duration": 190,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 10,
@@ -1244,7 +1540,8 @@
      "video": "7C2z4GqqS5E",
      "videoTitle": "BTS (방탄소년단) 'FAKE LOVE' Official MV",
      "duration": 319,
-     "year": 2018
+     "year": 2018,
+     "lrc": null
     },
     {
      "rank": 11,
@@ -1255,7 +1552,11 @@
      "video": "yebNIHKAC4A",
      "videoTitle": "“Golden” Official Lyric Video | KPop Demon Hunters | Sony Animation",
      "duration": 199,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:524183098:299FA544CC7E22D8F14108AEA4FD4B7F",
+      "dur": 189.0
+     }
     },
     {
      "rank": 12,
@@ -1266,7 +1567,11 @@
      "video": "oC6brLXQe4I",
      "videoTitle": "BABYMONSTER - 'DESERVE' M/V",
      "duration": 215,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:837826285:61776A60E18DB46192C2ED1CCEED5A27",
+      "dur": 189.0
+     }
     },
     {
      "rank": 13,
@@ -1277,7 +1582,8 @@
      "video": "3PHs-o5JPHM",
      "videoTitle": "BTS (방탄소년단) ‘Body to Body’ MV",
      "duration": 233,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 14,
@@ -1288,7 +1594,8 @@
      "video": "xEeFrLSkMm8",
      "videoTitle": "BTS (방탄소년단) '봄날 (Spring Day)' Official MV",
      "duration": 329,
-     "year": 2017
+     "year": 2017,
+     "lrc": null
     },
     {
      "rank": 15,
@@ -1299,7 +1606,11 @@
      "video": "iqQWCYMlMw0",
      "videoTitle": "ATEEZ(에이티즈) - 'Drip' Official MV",
      "duration": 191,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:856642327:E1231F15C576C8057CBB0ABC6104206C",
+      "dur": 181.0
+     }
     },
     {
      "rank": 16,
@@ -1310,7 +1621,8 @@
      "video": "_gyultVTesk",
      "videoTitle": "BTS (방탄소년단) '2.0' Official MV",
      "duration": 235,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 17,
@@ -1321,7 +1633,8 @@
      "video": "diBO0gMuTXo",
      "videoTitle": "BTS (방탄소년단) 'Hooligan' Official MV",
      "duration": 244,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 18,
@@ -1332,7 +1645,11 @@
      "video": "81GZcRFVqKg",
      "videoTitle": "01. Looks Can Kill",
      "duration": 196,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:843493822:848963DC7E38FB6DE4EF97FD90397349",
+      "dur": 174.0
+     }
     },
     {
      "rank": 19,
@@ -1343,7 +1660,8 @@
      "video": "x3eqqoZPV_E",
      "videoTitle": "BABYMONSTER - '춤 (CHOOM)' M/V",
      "duration": 205,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 20,
@@ -1354,7 +1672,8 @@
      "video": "yzaY4ZlXFqA",
      "videoTitle": "BTS (방탄소년단) 'Run BTS (달려라 방탄)' MV",
      "duration": 211,
-     "year": 2022
+     "year": 2022,
+     "lrc": null
     }
    ]
   },
@@ -1371,7 +1690,8 @@
      "video": "YacpC7sUXMM",
      "videoTitle": "Jess Lee 李佳薇〈strangers 甲乙丙丁〉Official Lyric Video",
      "duration": 211,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 2,
@@ -1382,7 +1702,11 @@
      "video": "BHI6nAq6o-0",
      "videoTitle": "DIOR大穎 & 郭家瑋TREVOR - 我以為我們會結婚 - （Official MV）",
      "duration": 250,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:856367817:E821062A1E2787458B2A755BD01972A7",
+      "dur": 238.0
+     }
     },
     {
      "rank": 3,
@@ -1393,7 +1717,8 @@
      "video": "aGlVMnvsSio",
      "videoTitle": "馬也_Crabbit - 海嶼你『我不知為何 瘋狂對你執著 我們之間的故事還不多』【動態歌詞MV】",
      "duration": 296,
-     "year": 2022
+     "year": 2022,
+     "lrc": null
     },
     {
      "rank": 4,
@@ -1404,7 +1729,8 @@
      "video": "exOumjmqCAU",
      "videoTitle": "陳華Hua Chen【我的貓會後空翻 My Cat Does A Backflip】Official MV",
      "duration": 199,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 5,
@@ -1415,7 +1741,11 @@
      "video": "dRSZhZT6r-Y",
      "videoTitle": "Cosmos People 宇宙人 [ 沒有人像我一樣 No One Like You ] Official Music Video | 影集《欠妳的那場婚禮》主題曲",
      "duration": 249,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:681003783:6CFD7DBA3A227D9628389F0E40AEFFF7",
+      "dur": 246.0
+     }
     },
     {
      "rank": 6,
@@ -1426,7 +1756,11 @@
      "video": "XyNHhf1cklQ",
      "videoTitle": "DIOR大穎 - 欲落未落 Almost,But Still Here - (Official MV）",
      "duration": 260,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:847881259:13699CA8F688A1274C2984951BDBEE15",
+      "dur": 255.0
+     }
     },
     {
      "rank": 7,
@@ -1437,7 +1771,8 @@
      "video": "p13tH7Etlzc",
      "videoTitle": "王艷薇 Evangeline -【離開我的依賴 Leaving】｜Official MV",
      "duration": 242,
-     "year": 2020
+     "year": 2020,
+     "lrc": null
     },
     {
      "rank": 8,
@@ -1448,7 +1783,11 @@
      "video": "CSbknnbfSpo",
      "videoTitle": "五月天阿信 Ashin [ 棠棣賦 Blood Beyond Blood ] Official Music Video｜電視劇《兩京十五日》主題曲 / 片頭曲",
      "duration": 226,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:852792787:FA44BCE64B3354BBAA2210D810DB7072",
+      "dur": 221.0
+     }
     },
     {
      "rank": 9,
@@ -1459,7 +1798,11 @@
      "video": "kL6L5zgWYik",
      "videoTitle": "李佳薇 - 一萬零一次沉溺『愛上你 是命是病 是明知得不到的回應，是痛卻讓人上癮 是痂是你來過的痕跡。』【動態歌詞MV】",
      "duration": 191,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:844903184:70BBA49C3C2E8037ABD587E5BB973E29",
+      "dur": 190.8
+     }
     },
     {
      "rank": 10,
@@ -1470,7 +1813,11 @@
      "video": "jeRu6h4XbUU",
      "videoTitle": "A-Lin《幸福在歌唱 Happiness Is Singing》Official Music Video - 電影《陽光女子合唱團》幸福版主題曲",
      "duration": 280,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:521912351:B992BC2DC2026B21D35D6A48AEF3CC2C",
+      "dur": 279.0
+     }
     },
     {
      "rank": 11,
@@ -1481,7 +1828,11 @@
      "video": "IkZFVOcahnQ",
      "videoTitle": "張遠 - 看著我的眼睛說『來 你看著我的眼睛說 你從沒愛過我，再看著我的眼睛說 你一點都不難過。』【高音質|動態歌詞】♫",
      "duration": 261,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:523081155:5C9149A5DBC5D9A9384DC8A063AF62E2",
+      "dur": 267.0
+     }
     },
     {
      "rank": 12,
@@ -1503,7 +1854,11 @@
      "video": "YJfHuATJYsQ",
      "videoTitle": "周杰倫 Jay Chou【擱淺 Step Aside】-Official Music Video",
      "duration": 269,
-     "year": 2004
+     "year": 2004,
+     "lrc": {
+      "ref": "K:461643059:521BBE5EE658D283D9057339DBEB4C9E",
+      "dur": 262.0
+     }
     },
     {
      "rank": 14,
@@ -1514,7 +1869,11 @@
      "video": "i5YRIjxyJP8",
      "videoTitle": "盧廣仲 Crowd Lu【太陽與地球 Sun & Earth】Official Video",
      "duration": 263,
-     "year": 2025
+     "year": 2025,
+     "lrc": {
+      "ref": "K:469937368:B533FC3853D4FE84E99D2BE95FAABD39",
+      "dur": 262.0
+     }
     },
     {
      "rank": 15,
@@ -1525,7 +1884,11 @@
      "video": "DYptgVvkVLQ",
      "videoTitle": "周杰倫 Jay Chou【晴天 Sunny Day】-Official Music Video",
      "duration": 319,
-     "year": 2003
+     "year": 2003,
+     "lrc": {
+      "ref": "K:854124555:897E42DDFDC841FBCDA72833AF4F72FE",
+      "dur": 269.6
+     }
     },
     {
      "rank": 16,
@@ -1536,7 +1899,8 @@
      "video": "HegSBovl24I",
      "videoTitle": "利比《跳楼机》(官方歌词MV)｜LBI - Jumping Machine (Official Lyric Video)",
      "duration": 202,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 17,
@@ -1547,7 +1911,11 @@
      "video": "8MG--WuNW1Y",
      "videoTitle": "韋禮安 WeiBird《如果可以 Red Scarf》MV - 電影「月老」主題曲導演親剪音樂視角版",
      "duration": 275,
-     "year": 2021
+     "year": 2021,
+     "lrc": {
+      "ref": "K:447565292:F4049C54E3D172F03AB441B6ECAC6C8F",
+      "dur": 274.6
+     }
     },
     {
      "rank": 18,
@@ -1569,7 +1937,8 @@
      "video": "PJDLeQVH_00",
      "videoTitle": "汪蘇瀧 - 像晴天像雨天 (電視劇《難哄》心動曲) 『好喜歡你 像春天的花朵盛開在夏夜裡，像微風吹過雨後泥土的香氣，像迷途的旅人到達了目的地，像飛舞蝴蝶被絢爛色彩吸引。』【動態歌詞MV】",
      "duration": 237,
-     "year": 2025
+     "year": 2025,
+     "lrc": null
     },
     {
      "rank": 20,
@@ -1597,7 +1966,11 @@
      "video": "CSbknnbfSpo",
      "videoTitle": "五月天阿信 Ashin [ 棠棣賦 Blood Beyond Blood ] Official Music Video｜電視劇《兩京十五日》主題曲 / 片頭曲",
      "duration": 226,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:852792787:FA44BCE64B3354BBAA2210D810DB7072",
+      "dur": 221.0
+     }
     },
     {
      "rank": 2,
@@ -1608,7 +1981,8 @@
      "video": "exOumjmqCAU",
      "videoTitle": "陳華Hua Chen【我的貓會後空翻 My Cat Does A Backflip】Official MV",
      "duration": 199,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 3,
@@ -1616,10 +1990,14 @@
      "title": "一萬零一次沉溺",
      "artist": "李佳薇",
      "cover": "https://i.kfs.io/album/tw/301029390,0v1/fit/160x160.jpg",
-     "video": "ugXtK2gGef4",
-     "videoTitle": "李佳薇《一萬零一次沉溺》官方動態歌詞版MV｜騰訊音樂發行頻道",
+     "video": "kL6L5zgWYik",
+     "videoTitle": "李佳薇 - 一萬零一次沉溺『愛上你 是命是病 是明知得不到的回應，是痛卻讓人上癮 是痂是你來過的痕跡。』【動態歌詞MV】",
      "duration": 191,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:844903184:70BBA49C3C2E8037ABD587E5BB973E29",
+      "dur": 190.8
+     }
     },
     {
      "rank": 4,
@@ -1630,7 +2008,11 @@
      "video": "BHI6nAq6o-0",
      "videoTitle": "DIOR大穎 & 郭家瑋TREVOR - 我以為我們會結婚 - （Official MV）",
      "duration": 250,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:856367817:E821062A1E2787458B2A755BD01972A7",
+      "dur": 238.0
+     }
     },
     {
      "rank": 5,
@@ -1641,7 +2023,11 @@
      "video": "u2kp4HcbSPs",
      "videoTitle": "FEniX《蓋亞 Gaia》Official Music Video",
      "duration": 191,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:851706120:D7C3F6E0F23B60AB2DDFA75746B21418",
+      "dur": 177.0
+     }
     },
     {
      "rank": 6,
@@ -1652,7 +2038,8 @@
      "video": "TD8UR8QT2SE",
      "videoTitle": "Ray 黃霆睿 [ 再一次愛你 Love You Once Again ] Official Music Video｜戲劇《新手上路》插曲",
      "duration": 218,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 7,
@@ -1696,7 +2083,11 @@
      "video": "K6HPUjne_SY",
      "videoTitle": "TRASH《只剩後悔在等待 I don’t belong here》Official Music Video",
      "duration": 289,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:844096625:3A952466EE557125D9E14E1247F09F26",
+      "dur": 281.0
+     }
     },
     {
      "rank": 11,
@@ -1718,7 +2109,11 @@
      "video": "T8mFYiN3QP4",
      "videoTitle": "林煥鈞 Rex - '一對一 (One on One)' Official Music Video",
      "duration": 187,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:848715787:ABCBB9B89C7E82CDF893F9559264FC8F",
+      "dur": 189.0
+     }
     },
     {
      "rank": 13,
@@ -1729,7 +2124,11 @@
      "video": "YkwfNNuzafQ",
      "videoTitle": "AuZTIN 吳昱廷【怎說 what U say】Official Music Video(4K)",
      "duration": 229,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:838572969:4C816CF9899BC80EE3DE5C6C13BF5093",
+      "dur": 230.0
+     }
     },
     {
      "rank": 14,
@@ -1740,7 +2139,11 @@
      "video": "lSsSjjnVQxE",
      "videoTitle": "[avex官方]小宇 過渡期(MV完整版)",
      "duration": 280,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:136641307:DA661E3E1B1AFD2C19E755FBC6F3DA9B",
+      "dur": 275.7
+     }
     },
     {
      "rank": 15,
@@ -1751,7 +2154,8 @@
      "video": "fHkkob_mws8",
      "videoTitle": "陳華 - 可是 I miss you Lyrics《忽略思緒的徘徊 原來我會懼怕希望離開 讀懂信念也只是塵埃》",
      "duration": 214,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 16,
@@ -1762,7 +2166,11 @@
      "video": "awDO-ifW8Uk",
      "videoTitle": "頑童MJ116【大桌子 Congratulations】Official Music Video(4K)",
      "duration": 206,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:856450153:FC7D1DD2DFE39267510781CCE1E238DC",
+      "dur": 205.0
+     }
     },
     {
      "rank": 17,
@@ -1773,7 +2181,11 @@
      "video": "QHDn8_HDc_g",
      "videoTitle": "請記得，抱抱那個忘了喊痛的自己❤️  吳克群╳畢夏《抱抱你自己》 送給努力生活的每個人",
      "duration": 183,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:843482886:D89DEE250231E93EE7D3443E3ED6B156",
+      "dur": 184.0
+     }
     },
     {
      "rank": 18,
@@ -1784,7 +2196,8 @@
      "video": "1k0jXV1VhVM",
      "videoTitle": "韋禮安 WeiBird - \"重啟 Reborn\" Official Music Video - 原創影集《重生密碼》片頭曲",
      "duration": 181,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 19,
@@ -1795,7 +2208,8 @@
      "video": "I9LDJl7SfIw",
      "videoTitle": "美秀集團 Amazing Show－等無 (Tán-Bô) Waitless 【Official Music Video】",
      "duration": 302,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 20,
@@ -1806,7 +2220,8 @@
      "video": "DL_b_kbI3DA",
      "videoTitle": "🎧 單曲《放生》",
      "duration": 231,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     }
    ]
   },
@@ -1823,7 +2238,8 @@
      "video": "H4dBBOBWEOs",
      "videoTitle": "蕭秉治 Xiao Bing Chih [ 我愛你一句話 That One “I Love You\" ] feat.玖壹壹 洋蔥 Official Music Video",
      "duration": 275,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 2,
@@ -1834,7 +2250,8 @@
      "video": "drqG1CubjFE",
      "videoTitle": "【MV首播】翁立友 vs 林琇琪 - 一見鍾情 (官方完整版MV) HD【三立八點檔『 針線緣』金曲片頭 / 三立『 戲說台灣』片尾曲 】",
      "duration": 258,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 3,
@@ -1845,7 +2262,11 @@
      "video": "V_XyRk_zqP4",
      "videoTitle": "琳誼 Ring [ 憨膽 Dear Myself ] Official Music Video",
      "duration": 241,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:837977881:2CD65EBC8D730240C1FC2B9478188B95",
+      "dur": 244.0
+     }
     },
     {
      "rank": 4,
@@ -1856,7 +2277,11 @@
      "video": "x8uWmmqFF7E",
      "videoTitle": "【MV首播】翁立友 - 長恨曲 (官方完整版MV)【民視八點檔『 豆腐媽媽』片尾曲 】",
      "duration": 269,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:852995181:1B780F9FC54A35EB8D76471547B2DA9F",
+      "dur": 268.0
+     }
     },
     {
      "rank": 5,
@@ -1867,7 +2292,8 @@
      "video": "5kRZn_jkb6s",
      "videoTitle": "草屯囝仔 Caotun Boyz - 天光以前 Before Daylight (Official Music Video)",
      "duration": 208,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 6,
@@ -1878,7 +2304,11 @@
      "video": "mPT8QEMEkjs",
      "videoTitle": "【MV首播】謝宜君 - 愛甲心無留 (官方完整版MV)【三立八點檔『針線緣』片尾曲 】",
      "duration": 237,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:837306665:42575FADDB1A763D06082C26E4D7D043",
+      "dur": 241.0
+     }
     },
     {
      "rank": 7,
@@ -1900,7 +2330,11 @@
      "video": "Okxnx9pO3ko",
      "videoTitle": "#丁姵均 「#緣份只是借過的名」 | Official Music Video | 台視八點檔「寶島西米樂」片尾曲 | 收錄在 2026『 #彩色人生』專輯",
      "duration": 270,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:843477911:1F74E3B3851DAD8552E5C4B780EC6EA4",
+      "dur": 269.0
+     }
     },
     {
      "rank": 9,
@@ -1911,7 +2345,8 @@
      "video": "tJ2f0oCWAMQ",
      "videoTitle": "吳申梅 Gigi Wu 《陪你到老 Puê lí kàu lâu 》Official Music Video",
      "duration": 264,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 10,
@@ -1922,7 +2357,8 @@
      "video": "OojNssJe4A4",
      "videoTitle": "【MV首播】陳隨意 vs 謝宜君 - 郎有情妹有意 (官方完整版MV)【三立『戲說台灣 』片尾曲 】",
      "duration": 254,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 11,
@@ -1933,7 +2369,8 @@
      "video": "QHit7my3o68",
      "videoTitle": "【MV首播】陳隨意 vs 謝宜君 - 三生有幸 (官方完整版MV)",
      "duration": 266,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 12,
@@ -1944,7 +2381,8 @@
      "video": "YkUevc0SDa8",
      "videoTitle": "【MV首播】陳隨意 - 陳桑 (官方完整版MV)【三立八點檔『針線緣』片頭曲 】",
      "duration": 313,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 13,
@@ -1955,7 +2393,11 @@
      "video": "FZXK-uz1EPY",
      "videoTitle": "Wingle陳謙文【離岸 Beyond the shore 】Official Music Video ｜三立戲劇《針線緣》指定曲",
      "duration": 240,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:816645694:AF4D869A5DAA93EF10F31B6FCFB3BFCC",
+      "dur": 243.0
+     }
     },
     {
      "rank": 14,
@@ -1977,7 +2419,8 @@
      "video": "7KLuezBBCMA",
      "videoTitle": "【MV首播】謝宜君 vs 柯俊傑 - 命運的演歌 (官方完整版MV)",
      "duration": 287,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 16,
@@ -1999,7 +2442,8 @@
      "video": "EXzQxCzDc6E",
      "videoTitle": "【MV首播】謝宜君 - 夜玫瑰 (官方完整版MV)",
      "duration": 211,
-     "year": 2026
+     "year": 2026,
+     "lrc": null
     },
     {
      "rank": 18,
@@ -2010,7 +2454,11 @@
      "video": "R8z-XwSdEtQ",
      "videoTitle": "袁小迪《為愛守孤單》官方MV (三立八點檔針線緣片頭曲)",
      "duration": 314,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:845029554:DDE17F7817990A29CD68E27EAFB6C21A",
+      "dur": 287.0
+     }
     },
     {
      "rank": 19,
@@ -2021,7 +2469,11 @@
      "video": "XlJNEblThZQ",
      "videoTitle": "【MV首播】翁立友 - 轉念 (官方完整版MV)",
      "duration": 290,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:848083394:51A5B86104B4DEA4AED35E3432A3DBB0",
+      "dur": 289.0
+     }
     },
     {
      "rank": 20,
@@ -2032,7 +2484,11 @@
      "video": "q9du_dWxLuU",
      "videoTitle": "【MV首播】翁立友 - 牽咧 (官方完整版MV)",
      "duration": 283,
-     "year": 2026
+     "year": 2026,
+     "lrc": {
+      "ref": "K:848081597:22063C5A97388D9279FB1E244B553E5B",
+      "dur": 282.0
+     }
     }
    ]
   }
