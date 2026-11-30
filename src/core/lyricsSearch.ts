@@ -20,6 +20,7 @@ export interface SongHint {
 
 const LATIN_GAP = /[㐀-鿿豈-﫿]+/g;
 /** A name as written in a chart ("甲乙丙丁Strangers", "DIOR 大穎"): whole, Chinese part, Latin part. */
+export const nameFormsOf = (s: string) => nameForms(s);
 function nameForms(s: string): string[] {
   const whole = s.replace(/[(（].*?[)）]/g, ' ').replace(/\s+/g, ' ').trim();
   const out = [whole];
@@ -197,7 +198,108 @@ function getJson<T>(url: string, alt?: string): Promise<T | null> {
 }
 const lrclib = (qs: string) => getJson<Cand[]>('https://lrclib.net/api/search?' + qs, '/api/lyrics/lrclib?' + qs);
 
+/** Traditional → Simplified, for asking libraries that file songs under Simplified names. */
+let toCn: ((s: string) => string) | null = null;
+async function simplified(text: string): Promise<string> {
+  if (!toCn) {
+    const { Converter } = await import('opencc-js/t2cn');
+    toCn = Converter({ from: 'tw', to: 'cn' });
+  }
+  return toCn!(text);
+}
+
+/** A credit or a title line of a KTV lyric file (they are timed like lyrics, but nobody sings them). */
+const KRC_CREDIT = /^.{0,24}[:：]|^\s*(词|曲|編曲|编曲|制作人|製作人|和声|和聲|录音|錄音|混音|母带|母帶|监制|監製|出品|发行|發行|OP|SP)\b|未经.*许可|著作权|版权|音乐人/i;
+
+/**
+ * KTV lyrics as text: credit lines out, Simplified → Traditional with every character keeping its own
+ * time (a line whose length changes in conversion is converted piece by piece instead).
+ */
+async function tidyKrc(krc: string, songName: string): Promise<string> {
+  await traditional('');
+  const out: string[] = [];
+  let seenLyric = false;
+  for (const row of krc.split(/\r?\n/)) {
+    const m = /^\s*(\[\d+,\d+\])(.*)$/.exec(row);
+    if (!m) continue;
+    const segs = [...m[2].matchAll(/(<\d+,\d+,-?\d+>)([^<]*)/g)].map((x) => ({ tag: x[1], text: x[2] }));
+    const text = segs.map((x) => x.text).join('');
+    if (!text.trim()) continue;
+    // the title line ("晴天 - 周杰伦") and the credits come before the first sung line
+    // notices ("未经授权不得翻唱") and whole-line remarks in brackets are not sung either
+    if (/未[经經].{0,6}(授[权權]|[许許]可)|不得翻唱|版[权權]所有/.test(text) || /^\s*[(（【].*[)）】]\s*$/.test(text)) continue;
+    if (!seenLyric && (KRC_CREDIT.test(text.trim()) || /\s[-–]\s/.test(text) || nameFit(songName, toTw!(text)) >= 0.99 || [...text.trim()].length <= 1)) continue;
+    if (KRC_CREDIT.test(text.trim()) && /[:：]/.test(text)) continue;
+    seenLyric = true;
+    const conv = toTw!(text);
+    if ([...conv].length === [...text].length) {
+      const cs = [...conv];
+      let i = 0;
+      for (const sg of segs) {
+        const n = [...sg.text].length;
+        sg.text = cs.slice(i, i + n).join('');
+        i += n;
+      }
+    } else for (const sg of segs) sg.text = toTw!(sg.text);
+    out.push(m[1] + segs.map((x) => x.tag + x.text).join(''));
+  }
+  return out.join('\n');
+}
+
+interface KrcCand {
+  id: string;
+  key: string;
+  artistName: string;
+  trackName: string;
+  duration: number;
+}
+
+/**
+ * KTV lyrics (every character timed) for a song whose singer and name are known: the cut whose
+ * recording is closest in length to the video. Null unless both the name and the singer match.
+ */
+export async function findKrc(artists: string[], songs: string[], videoDur: number): Promise<LrcHit | null> {
+  if (!artists.length || !songs.length) return null;
+  await traditional('');
+  const seen = new Map<string, KrcCand>();
+  for (const a of artists.slice(0, 2)) {
+    for (const sName of songs.slice(0, 2)) {
+      const q = await simplified(`${a} - ${sName}`);
+      const d = await getJson<{ songs: KrcCand[] }>(`/api/lyrics/krc/search?q=${encodeURIComponent(q)}&dur=${Math.round(videoDur)}`);
+      for (const c of d?.songs ?? []) seen.set(c.id, c);
+    }
+    if (seen.size) break;
+  }
+  const fit = [...seen.values()]
+    .map((c) => {
+      const track = toTw!(c.trackName).replace(/[(（].*?[)）]/g, ' ');
+      const who = toTw!(c.artistName);
+      const song = Math.max(...songs.map((x) => Math.max(nameFit(toTw!(x), track), nameFit(track, toTw!(x)) * 0.9)));
+      const artist = Math.max(...artists.map((x) => Math.max(nameFit(toTw!(x), who), nameFit(who, toTw!(x)))));
+      return { c, song, artist, off: videoDur > 0 && c.duration > 0 ? Math.abs(videoDur - c.duration) : 30 };
+    })
+    // (a clip of the song, a live cut or a remix is not the song; a file far shorter than the MV is a clip)
+    .filter((x) => x.song >= 0.75 && x.artist >= 0.6 && !/live|现场|現場|伴奏|dj|remix|片段|铃声|鈴聲/i.test(x.c.trackName))
+    .filter((x) => !(videoDur > 0) || (x.c.duration >= videoDur * 0.6 && x.c.duration <= videoDur * 1.25))
+    .sort((x, y) => x.off - y.off);
+  for (const { c } of fit.slice(0, 3)) {
+    const got = await getJson<{ krc: string }>(`/api/lyrics/krc/${c.id}/${c.key}`);
+    if (!got?.krc) continue;
+    const text = await tidyKrc(got.krc, songs[0]);
+    if (text.split('\n').length < 8) continue;
+    return { lrc: text, name: `${toTw!(c.artistName)} – ${toTw!(c.trackName)}（KTV 逐字）`, duration: c.duration || 0, count: fit.length, ref: `K:${c.id}:${c.key}` };
+  }
+  return null;
+}
+
 export async function findLyrics(videoTitle: string, videoDur = 0, hint?: SongHint, skip = 0): Promise<LrcHit | null> {
+  // first choice: KTV lyrics, every character timed (the other files only say when a line starts)
+  if (skip === 0) {
+    const p = parseTitle(videoTitle);
+    const known = hint && !/various artists|群星|合輯/i.test(hint.artist) ? nameForms(hint.artist) : [];
+    const k = await findKrc(hint ? [...new Set([...known, ...p.artists])] : p.artists, hint ? nameForms(hint.name) : p.songs, videoDur).catch(() => null);
+    if (k) return k;
+  }
   const hit = await search(videoTitle, videoDur, hint, skip);
   if (hit || !hint) return hit;
   // nothing under the chart's singer and name: the wider search by title, as for a pasted link
@@ -279,8 +381,14 @@ async function search(videoTitle: string, videoDur: number, hint: SongHint | und
 /** The lyric file a shared song sheet points at (see LrcHit.ref). */
 export async function lyricsByRef(ref: string, name: string, duration: number): Promise<LrcHit | null> {
   const id = ref.slice(2);
-  if (!/^\d+$/.test(id)) return null;
   let lrc = '';
+  if (ref.startsWith('K:')) {
+    const [, kid, key] = ref.split(':');
+    if (!/^\d+$/.test(kid) || !/^[0-9A-Fa-f]+$/.test(key ?? '')) return null;
+    const got = await getJson<{ krc: string }>(`/api/lyrics/krc/${kid}/${key}`);
+    const text = got?.krc ? await tidyKrc(got.krc, name.split(' – ').pop() ?? name) : '';
+    return text.split('\n').length >= 8 ? { lrc: text, name, duration, count: 1, ref } : null;
+  }
   if (ref.startsWith('L:')) lrc = (await getJson<Cand>('https://lrclib.net/api/get/' + id, '/api/lyrics/lrclibid/' + id))?.syncedLyrics ?? '';
   else if (ref.startsWith('N:')) lrc = (await getJson<{ lrc: string }>('/api/lyrics/163/' + id))?.lrc ?? '';
   if ((lrc.match(/\[\d+:\d+/g) ?? []).length < 8) return null;

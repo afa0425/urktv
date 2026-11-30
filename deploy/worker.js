@@ -218,6 +218,40 @@ async function lyricsApi(req, url, path) {
       return json(await r.json());
     });
   }
+  // Kugou's KTV lyrics: every character has its own time (KRC). Searched by "singer - song" (Simplified)
+  // and the length of the recording, so the cut that is as long as the MV can be chosen.
+  if (path === 'lyrics/krc/search') {
+    const q = (url.searchParams.get('q') || '').slice(0, 100);
+    const dur = Math.max(0, Math.min(1200, Number(url.searchParams.get('dur')) || 0));
+    if (!q.trim()) return json({ songs: [] });
+    return cached(new Request(`${url.origin}/api/lyrics/krc/search?q=${encodeURIComponent(q)}&dur=${Math.round(dur)}`), async () => {
+      const r = await fetch(`https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword=${encodeURIComponent(q)}${dur ? '&duration=' + Math.round(dur * 1000) : ''}&hash=`, { headers: { 'User-Agent': NE_H['User-Agent'] } });
+      if (!r.ok) return json({ songs: [] }, 502);
+      const d = await r.json();
+      const songs = (d?.candidates || []).slice(0, 20).map((c) => ({ id: String(c.id), key: String(c.accesskey), artistName: c.singer || '', trackName: c.song || '', duration: Math.round((c.duration || 0) / 100) / 10 }));
+      return json({ songs });
+    });
+  }
+  const kg = /^lyrics\/krc\/(\d{1,12})\/([0-9A-Fa-f]{8,64})$/.exec(path);
+  if (kg) {
+    return cached(new Request(url.toString()), async () => {
+      const r = await fetch(`https://lyrics.kugou.com/download?ver=1&client=pc&id=${kg[1]}&accesskey=${kg[2]}&fmt=krc&charset=utf8`, { headers: { 'User-Agent': NE_H['User-Agent'] } });
+      if (!r.ok) return json({ krc: '' }, 502);
+      const d = await r.json();
+      if (!d?.content) return json({ krc: '' }, 404);
+      // base64 -> skip "krc1" -> XOR with the well-known key -> inflate
+      const bin = atob(d.content);
+      const KEY = [64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105];
+      const buf = new Uint8Array(Math.max(0, bin.length - 4));
+      for (let i = 4; i < bin.length; i++) buf[i - 4] = bin.charCodeAt(i) ^ KEY[(i - 4) % 16];
+      try {
+        const text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+        return json({ krc: text });
+      } catch {
+        return json({ krc: '' }, 502);
+      }
+    });
+  }
   const li = /^lyrics\/lrclibid\/(\d{1,12})$/.exec(path);
   if (li) {
     return cached(new Request(url.toString()), async () => {
@@ -241,7 +275,7 @@ async function lyricsApi(req, url, path) {
 // ---------- song sheets: what singers' own computers worked out for an MV, shared with everyone ----------
 // A sheet is data about a video, never sound: which public lyric file fits it and by how many seconds
 // it must be shifted, and the pitch of the sung melody (the gray bars). Worked out once, used by all.
-const REF = /^[LN]:\d{1,15}$/;
+const REF = /^(?:[LN]:\d{1,15}|K:\d{1,12}:[0-9A-Fa-f]{8,64})$/;
 const median = (a) => {
   const s = [...a].sort((x, y) => x - y);
   return s.length ? s[s.length >> 1] : 0;

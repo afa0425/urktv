@@ -30,7 +30,7 @@ export type ChartKind = 'ultrastar' | 'lrc';
 
 export function detectKind(raw: string): ChartKind | null {
   if (/^\s*#(TITLE|BPM|ARTIST)\s*:/im.test(raw) && /^[:*FRG]\s+-?\d+/m.test(raw)) return 'ultrastar';
-  if (/^\s*\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/m.test(raw)) return 'lrc';
+  if (/^\s*\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/m.test(raw) || /^\s*\[\d+,\d+\]</m.test(raw)) return 'lrc';
   return null;
 }
 
@@ -105,7 +105,21 @@ export function parseLrc(raw: string): Chart {
   let title: string | undefined;
   let artist: string | undefined;
   let offset = 0;
+  // KTV lyrics (KRC): "[start ms,length ms]<offset,length,0>字<…>字": every character has its own time
+  const krc: LyricLine[] = [];
   for (const row of raw.replace(/^﻿/, '').split(/\r?\n/)) {
+    const k = /^\s*\[(\d+),(\d+)\](.*)$/.exec(row);
+    if (k) {
+      const t0 = Number(k[1]) / 1000;
+      const parts: LyricLine['parts'] = [];
+      for (const m of k[3].matchAll(/<(\d+),(\d+),-?\d+>([^<]*)/g)) {
+        if (m[3] === '') continue;
+        parts.push({ start: t0 + Number(m[1]) / 1000, end: t0 + (Number(m[1]) + Number(m[2])) / 1000, text: m[3] });
+      }
+      const text = parts.map((p) => p.text).join('');
+      if (text.trim()) krc.push({ start: t0, end: t0 + Number(k[2]) / 1000, text: text.trim(), parts });
+      continue;
+    }
     const tag = /^\s*\[(ti|ar|offset)\s*:(.*)\]\s*$/i.exec(row);
     if (tag) {
       const key = tag[1].toLowerCase();
@@ -121,6 +135,10 @@ export function parseLrc(raw: string): Chart {
       const frac = s[3] ? Number('0.' + s[3]) : 0;
       out.push({ t: Number(s[1]) * 60 + Number(s[2]) + frac - offset, text });
     }
+  }
+  if (krc.length) {
+    krc.sort((x, y) => x.start - y.start);
+    return { title, artist, notes: [], lines: krc, hasPitch: false };
   }
   if (!out.length) throw new Error('no timed lines');
   out.sort((a, b) => a.t - b.t);

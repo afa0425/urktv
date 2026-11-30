@@ -37,6 +37,7 @@ ctx.audioWorklet
 /** Backing gets the loudness restore only as the voice goes away (with the voice in, it is the song). */
 function applyGains() {
   instGain.gain.setTargetAtTime(1 + (S.makeup - 1) * (1 - S.vocal), ctx.currentTime, 0.3);
+  cleanGain.gain.setTargetAtTime(1 + (S.makeupClean - 1) * (1 - S.vocal), ctx.currentTime, 0.3);
 }
 function setKey(semitones: number) {
   wantKey = semitones;
@@ -54,6 +55,7 @@ const S = {
   liteLoading: false,
   lf: 0, // light AI: next STFT frame to output
   makeup: 1, // backing loudness restore (1 = none)
+  makeupClean: 1, // the same for the clean model's backing (a song without its voice is quieter)
   ep: '', // what runs the high-quality model: webgpu or wasm (CPU)
   epTimes: {} as Record<string, number>,
   vocal: 0,
@@ -666,6 +668,15 @@ async function work() {
       const other = mix.map((m, c) => m.map((v, i) => v - prim[c][i]));
       const inst = cfg.primary === 'instrumental' ? prim : other;
       const voc = cfg.primary === 'instrumental' ? other : prim;
+      // how much quieter the backing is than the song here (smoothed): brought back up as the voice goes
+      let me = 0;
+      let be = 0;
+      for (let j = 0; j < outLen; j += 4) {
+        me += mix[0][j] * mix[0][j] + mix[1][j] * mix[1][j];
+        be += inst[0][j] * inst[0][j] + inst[1][j] * inst[1][j];
+      }
+      if (be > 1e-9 && me > 1e-9) S.makeupClean = S.makeupClean * 0.7 + 0.3 * Math.min(1.8, Math.max(1, 0.95 * Math.sqrt(me / be)));
+      applyGains();
       S.segs.push({ t: S.t0 + S.done / RATE, inst, voc, clean: true });
       pitchFeed(S.t0 + S.done / RATE, voc, inst, 2);
       K?.put(Math.round(S.t0 * RATE) + S.done, inst, voc);
@@ -1056,6 +1067,7 @@ chrome.runtime.onMessage.addListener((m: any, _s: unknown, reply: (x: unknown) =
     vocGain.gain.value = msg.vocal;
     S.vocal = msg.vocal;
     S.makeup = 1;
+    S.makeupClean = 1;
     void ctx.resume();
     reset(0);
     if (msg.mode === 'classic') S.using = 'classic';

@@ -17,7 +17,7 @@ import { NewVersion } from './NewVersion';
 import { Prep } from './Prep';
 import { cheer } from './cheers';
 import { playSfx, SFX, type SfxKind } from '../audio/sfx';
-import { findLyrics, lyricsByRef } from '../core/lyricsSearch';
+import { findKrc, findLyrics, lyricsByRef, nameFormsOf } from '../core/lyricsSearch';
 import { loadSheet, shareBars, shareLyricTiming, unpackBars, type Sheet } from '../core/sheet';
 import { loadPitch, savePitch } from '../core/songCache';
 import { drawDualLane, meanOffset, type DualState } from './dualLane';
@@ -35,7 +35,7 @@ interface Props {
 }
 
 /** Version of the lyrics search; lyrics saved by an older one are looked up again. */
-const LYRICS_V = 5;
+const LYRICS_V = 6;
 // ?debug: the lyrics search can be tried from the console
 if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (window as any).urktvFindLyrics = findLyrics;
 
@@ -225,7 +225,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     let off = false;
     const go = () =>
       // a song from the scenes comes with its lyric file already chosen; anything else is searched for
-      (song.lrcRef ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}` : title, song.lrcDur ?? 0) : Promise.resolve(null))
+      // KTV lyrics (every character timed) first; then the file chosen in advance for a scene song; then the search
+      (hint ? findKrc(nameFormsOf(hint.artist), nameFormsOf(hint.name), transport.current?.duration() || 0).catch(() => null) : Promise.resolve(null))
+        .then((ktv) => ktv ?? (song.lrcRef ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}` : title, song.lrcDur ?? 0) : null))
         .then((pinned) => pinned ?? findLyrics(song.mv || title, transport.current?.duration() || 0, hint))
         .then((hit) => {
         if (off) return;
@@ -327,6 +329,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         if (!(tr.duration() || tr.lead.duration()) && ++tries < 40) return;
         if (tries >= 40) return window.clearInterval(id);
         prerolled.current = true;
+        runSpeeds.current = [];
+        lastSpeed.current = 0;
         extRef.current.fellBack = knownSlow();
         setBasic(extRef.current.fellBack);
         extPost(startMsg());
@@ -336,7 +340,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       // the clean model's first runs show whether this computer can keep up with a song: if it
       // clearly cannot, the basic backing is chosen now, before the singer presses start
       const st = extRef.current.status;
-      if (st?.mode === 'ai' && (st.speed ?? 0) > 0 && st.speed! < 0.97 && !extRef.current.fellBack) useBasic(true);
+      if (st?.mode === 'ai') noteSpeed(st.speed);
+      if (st?.mode === 'ai' && clearlySlow() && !extRef.current.fellBack) useBasic(true);
       // far enough: the lead waits there for the singer
       if (!tr.started && tr.lead.time() >= PRE_MAX && tr.lead.playing()) tr.lead.pause();
     }, 250);
@@ -1100,13 +1105,23 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const engineMode = () => (extRef.current.fellBack ? 'lite' : 'ai');
   const slowSince = useRef(0);
   /** This computer was too slow for the clean model the last time (looked at again after a week). */
-  const knownSlow = () => Date.now() - Number(localStorage.getItem('urktv.midSlow') || 0) < 7 * 86400e3;
+  const knownSlow = () => Date.now() - Number(localStorage.getItem('urktv.midSlow2') || 0) < 86400e3;
+  /** Speeds the clean model reported, one per run: a single slow first run (a cold start) proves nothing. */
+  const runSpeeds = useRef<number[]>([]);
+  const lastSpeed = useRef(0);
+  const noteSpeed = (sp?: number) => {
+    if (!sp || sp === lastSpeed.current) return;
+    lastSpeed.current = sp;
+    runSpeeds.current.push(sp);
+  };
+  /** Three runs in a row slower than the song: this computer cannot run the clean model live. */
+  const clearlySlow = () => runSpeeds.current.length >= 3 && runSpeeds.current.slice(-3).every((x) => x < 0.97);
   const useBasic = (remember: boolean) => {
     if (extRef.current.fellBack) return;
     extRef.current.fellBack = true;
     // the high-quality model was the slow one: it is switched off, the standard model gets its chance next song
     if (hqOn()) localStorage.removeItem('urktv.hq');
-    else if (remember) localStorage.setItem('urktv.midSlow', String(Date.now()));
+    else if (remember) localStorage.setItem('urktv.midSlow2', String(Date.now()));
     setBasic(true);
     extPost({ ...startMsg(), type: 'setmode' });
   };
@@ -1180,7 +1195,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
           const waited = performance.now() - t0;
           // the clean model never got going on this computer: the basic one, so the song can start
           if (engineMode() === 'ai' && st?.mode !== 'ai' && waited > 30000) useBasic(false);
-          if (engineMode() === 'ai' && st?.mode === 'ai' && (st.speed ?? 0) > 0 && st.speed! < 0.97) useBasic(true);
+          if (st?.mode === 'ai') noteSpeed(st.speed);
+          if (engineMode() === 'ai' && st?.mode === 'ai' && clearlySlow()) useBasic(true);
           if (engineMode() === 'lite' && st?.mode !== 'lite' && waited < 45000) return false;
           if (engineMode() === 'ai' && st?.mode !== 'ai') return false;
           const pl = plan(tr.duration() || 300);
@@ -1755,6 +1771,22 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                               : t('ext.classic')}
                       {ext.status.buffered !== undefined && phase === 'live' ? ' · ' + t('ext.ahead', { s: Math.max(0, ext.status.buffered).toFixed(1) }) : ''}
                     </small>
+                  )}
+                  {basic && (
+                    <div className="notice warn small">
+                      這台電腦算乾淨伴奏比歌慢，現在用的是基本伴奏（聲音會比較悶）。
+                      <button
+                        className="btn small"
+                        onClick={() => {
+                          localStorage.removeItem('urktv.midSlow2');
+                          extRef.current.fellBack = false;
+                          setBasic(false);
+                          restart();
+                        }}
+                      >
+                        再試一次乾淨伴奏
+                      </button>
+                    </div>
                   )}
                   {(() => {
                     const h = (ext.status?.diag as any)?.hq as { have: number; dur: number; used: number; live?: number } | null | undefined;

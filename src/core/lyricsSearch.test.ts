@@ -47,8 +47,10 @@ describe('a song from the charts', () => {
       const hit = await findLyrics('擱淺 · 周杰倫', 240, { artist: '周杰倫', name: '擱淺' });
       expect(hit!.lrc).toContain('對0');
       expect(hit!.duration).toBe(238);
-      expect(calls[0]).toContain('track_name=擱淺');
-      expect(calls[0]).toContain('artist_name=周杰倫');
+      // the KTV lyrics are asked for first (Simplified, with the video's length); none here, so the lyric library is next
+      expect(calls[0]).toContain('/api/lyrics/krc/search?q=周杰伦 - 搁浅');
+      expect(calls.find((c) => c.includes('lrclib'))).toContain('track_name=擱淺');
+      expect(calls.find((c) => c.includes('lrclib'))).toContain('artist_name=周杰倫');
       // "these are the wrong lyrics": the next file, still this singer's
       const other = await findLyrics('擱淺 · 周杰倫', 240, { artist: '周杰倫', name: '擱淺' }, 1);
       expect(other!.lrc).toContain('現場0');
@@ -100,5 +102,18 @@ describe('nameFit', () => {
     const own = scoreCand({ artistName: 'Jay Chou', trackName: '擱淺', duration: 236, syncedLyrics: 'x' }, ['周杰倫', 'Jay Chou'], ['擱淺'], 269, true);
     expect(cover).toBeLessThan(2.2);
     expect(own).toBeGreaterThan(cover);
+  });
+});
+
+import { parseChart } from './chart';
+describe('KTV lyrics (KRC)', () => {
+  it('give every character its own time', () => {
+    const c = parseChart('[21500,3000]<0,400,0>故<400,400,0>事<800,600,0>的<1400,800,0>小<2200,800,0>黃\n[25000,2000]<0,1000,0>花<1000,1000,0>開', 'lrc');
+    expect(c.lines).toHaveLength(2);
+    expect(c.lines[0].text).toBe('故事的小黃');
+    expect(c.lines[0].start).toBeCloseTo(21.5, 5);
+    expect(c.lines[0].end).toBeCloseTo(24.5, 5);
+    expect(c.lines[0].parts[2]).toEqual({ start: 22.3, end: 22.9, text: '的' });
+    expect(c.lines[1].parts[1].end).toBeCloseTo(27, 5);
   });
 });
