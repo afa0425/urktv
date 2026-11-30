@@ -13,7 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from charts import find_video, name_fit, title_fit
+from charts import find_video, krc_near, name_fit, pair_video, title_fit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # key, name, line under it, the one big character on its card, and whether the decade filter leaves it alone
@@ -95,6 +95,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(HERE, '..', 'public', 'scenes.json'))
     ap.add_argument('--yt-dlp', default='yt-dlp')
+    ap.add_argument('--pair', action='store_true', help='for songs whose video fits no lyric file in length, look for a video that does')
     ap.add_argument('--fresh', action='store_true', help='match every video again (default: keep the videos already in the file)')
     a = ap.parse_args()
     known: dict[str, dict] = {}
@@ -106,24 +107,34 @@ def main() -> None:
     for b in book():
         who = '' if b['artist'] == '群星' else b['artist']
         k = known.get(b['title'] + '|' + b['artist'])
+        v = lrc = None
         if k and k.get('video'):
             v = {'id': k['video'], 'title': k.get('videoTitle', ''), 'duration': k.get('duration')}
-        else:
+            lrc = k.get('lrc')
+            # no KTV lyrics yet for the video we have: look for them
+            if who and not (lrc and str(lrc.get('ref', '')).startswith('K:')):
+                kk = krc_near(b['title'], who, v.get('duration') or 0)
+                time.sleep(0.4)
+                if kk:
+                    lrc = kk
+        fits = lambda: bool(v and lrc and v.get('duration') and abs(v['duration'] - lrc['dur']) <= 2.5)
+        # nothing yet, or a video whose length fits no lyric file: choose the video and the lyrics together
+        if who and (v is None or (a.pair and not fits())):
+            v2, k2 = pair_video(a.yt_dlp, b['title'], who)
+            if v2 and (v is None or (k2 and abs(k2['dur'] - (v2.get('duration') or 0)) <= 2.0)):
+                v, lrc = v2, k2 or (lrc if v is not None and v2['id'] == v['id'] else None)
+        if v is None:
             v = find_video(a.yt_dlp, b['title'], who, 0)
             time.sleep(0.3)
         if not v:
             print('NO VIDEO', b['title'], '-', b['artist'], flush=True)
             continue
-        # lyrics already matched stay (the public lyric library limits how often it may be asked)
-        if k and k.get('lrc'):
-            lrc = k['lrc']
-        else:
+        if not lrc:
             lrc = lyric_pick(b['title'], who, v.get('duration') or 0)
             time.sleep(0.9)
-        sync = bool(lrc and v.get('duration') and abs(v['duration'] - lrc['dur']) <= 2.5)
-        print(b['title'], '-', b['artist'], '->', v['id'], (v.get('title') or '')[:44], v.get('duration'), '| lyrics', lrc, 'sync' if sync else '', flush=True)
+        sync = fits()
+        print(b['title'], '-', b['artist'], '->', v['id'], (v.get('title') or '')[:40], v.get('duration'), '| lyrics', lrc, 'SYNC' if sync else '', flush=True)
         songs.append({**b, 'video': v['id'], 'videoTitle': v.get('title', ''), 'duration': v.get('duration'), 'lrc': lrc, 'sync': sync})
-        time.sleep(0.25)
     scenes = []
     for key, label, tag, mark, universal in SCENES:
         pick = [s for s in songs if (s['era'] in ('70', '80') if key == 'classic' else key in s['tags'])]
