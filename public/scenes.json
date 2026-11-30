@@ -1217,6 +1217,19 @@
      "sync": true
     },
     {
+     "title": "你的答案",
+     "artist": "阿冗",
+     "era": "10",
+     "video": "4O7FMHRd_Cg",
+     "videoTitle": "[MV] 你的答案/阿冗!",
+     "duration": 200,
+     "lrc": {
+      "ref": "K:470329963:B038FC9FC4CBEEAA3A0181486D5E4D3A",
+      "dur": 201.7
+     },
+     "sync": true
+    },
+    {
      "title": "白月光與硃砂痣",
      "artist": "大籽",
      "era": "20",
@@ -1412,19 +1425,6 @@
      "sync": false
     },
     {
-     "title": "你的答案",
-     "artist": "阿冗",
-     "era": "10",
-     "video": "E_4bt2Ci1Nk",
-     "videoTitle": "你的答案  阿冗【創作MV】",
-     "duration": 234,
-     "lrc": {
-      "ref": "K:351127485:F389E6F8E0F52293BB0A58ED1DF1134E",
-      "dur": 219.9
-     },
-     "sync": false
-    },
-    {
      "title": "世界這麼大還是遇見你",
      "artist": "程響",
      "era": "10",
@@ -1532,6 +1532,19 @@
      "sync": true
     },
     {
+     "title": "姊妹",
+     "artist": "張惠妹",
+     "era": "90",
+     "video": "OO60xtWjLRw",
+     "videoTitle": "張惠妹 A-Mei《姊妹》官方MV (Official Music Video)",
+     "duration": 264,
+     "lrc": {
+      "ref": "K:26069049:52CC0C9CB55AFF69C7C2A79368DFB7B5",
+      "dur": 264.0
+     },
+     "sync": true
+    },
+    {
      "title": "我還年輕 我還年輕",
      "artist": "老王樂隊",
      "era": "10",
@@ -1554,6 +1567,32 @@
      "lrc": {
       "ref": "K:353960556:E700DE34E7B52D1C8322D5EFCC7EE01B",
       "dur": 218.8
+     },
+     "sync": true
+    },
+    {
+     "title": "三天三夜",
+     "artist": "張惠妹",
+     "era": "90",
+     "video": "7XR7qp4UQpw",
+     "videoTitle": "張惠妹 A-Mei《三天三夜》Official Video (4K UPGRADE)",
+     "duration": 267,
+     "lrc": {
+      "ref": "K:112708180:E31BCA181705D19E1AACF546EAE66906",
+      "dur": 269.0
+     },
+     "sync": true
+    },
+    {
+     "title": "戀愛ing",
+     "artist": "五月天",
+     "era": "00",
+     "video": "481nbzUGuuE",
+     "videoTitle": "五月天-戀愛ing(官方完整版Comix)(HD)",
+     "duration": 170,
+     "lrc": {
+      "ref": "K:26657071:A384A60DE0B702D794193CC781219F0C",
+      "dur": 170.0
      },
      "sync": true
     },
@@ -1636,6 +1675,32 @@
      "sync": true
     },
     {
+     "title": "眉飛色舞",
+     "artist": "鄭秀文",
+     "era": "00",
+     "video": "wVZdkt38YO0",
+     "videoTitle": "鄭秀文 Sammi Cheng -《煞科》Official MV （國：眉飛色舞）",
+     "duration": 206,
+     "lrc": {
+      "ref": "K:26668640:CD6F161FD4015724EFE599486C0E3B24",
+      "dur": 206.1
+     },
+     "sync": true
+    },
+    {
+     "title": "愛的初體驗",
+     "artist": "張震嶽",
+     "era": "90",
+     "video": "4shwLyB7690",
+     "videoTitle": "張震嶽 A-Yue【愛の初體驗 Love's first taste】Official Music Video",
+     "duration": 246,
+     "lrc": {
+      "ref": "K:17248105:95CF5320A20C17653C24EDAEA122ECA6",
+      "dur": 246.0
+     },
+     "sync": true
+    },
+    {
      "title": "保庇",
      "artist": "王彩樺",
      "era": "10",
@@ -1669,8 +1734,8 @@
      "videoTitle": "任賢齊 Richie Jen【對面的女孩看過來 Look over here, girl】Official Music Video(4K)",
      "duration": 195,
      "lrc": {
-      "ref": "K:15157228:807CFE543F533B2CF4E727C0821382D0",
-      "dur": 195.4
+      "ref": "K:859376233:B1F80F13A2F2E25EA7D125531D96D074",
+      "dur": 193.9
      },
      "sync": true
     },
@@ -1723,6 +1788,19 @@
      "lrc": {
       "ref": "K:859428424:BB764072D9A0FE47FF9CD8C5AB018834",
       "dur": 215.7
+     },
+     "sync": true
+    },
+    {
+     "title": "Play我呸",
+     "artist": "蔡依林",
+     "era": "10",
+     "video": "-Sz06fzu2GE",
+     "videoTitle": "蔡依林 Jolin Tsai - PLAY我呸完整舞蹈版 Dance Ver.  (華納official 高畫質官方HD)",
+     "duration": 193,
+     "lrc": {
+      "ref": "K:530131095:D0C5A9D5C1DF82F2FEC1E1F0CF19F333",
+      "dur": 193.0
      },
      "sync": true
     },
@@ -1896,19 +1974,6 @@
      "sync": false
     },
     {
-     "title": "姊妹",
-     "artist": "張惠妹",
-     "era": "90",
-     "video": "TStnTNodCJI",
-     "videoTitle": "aMEI【 姊妹 2016 （平行宇宙版）】Official  MV",
-     "duration": 341,
-     "lrc": {
-      "ref": "K:310078134:3BBA6FAD8607C0BD09D7B40B6FD9B268",
-      "dur": 263.5
-     },
-     "sync": false
-    },
-    {
      "title": "浪子回頭",
      "artist": "茄子蛋",
      "era": "10",
@@ -1918,32 +1983,6 @@
      "lrc": {
       "ref": "K:843045092:A5C7A0DB3BC862DE82A98DAC274B083E",
       "dur": 277.4
-     },
-     "sync": false
-    },
-    {
-     "title": "三天三夜",
-     "artist": "張惠妹",
-     "era": "90",
-     "video": "NFHb0OwmE-0",
-     "videoTitle": "張惠妹 A-Mei《三天三夜》官方MV (Official Music Video)",
-     "duration": 265,
-     "lrc": {
-      "ref": "K:112708180:E31BCA181705D19E1AACF546EAE66906",
-      "dur": 269.0
-     },
-     "sync": false
-    },
-    {
-     "title": "戀愛ing",
-     "artist": "五月天",
-     "era": "00",
-     "video": "iSkRGgYSQfY",
-     "videoTitle": "五月天 Mayday【戀愛ING Love-ing】Official Music Video",
-     "duration": 176,
-     "lrc": {
-      "ref": "K:860778015:41281982CFC5DE3C254AEA8FC29A0260",
-      "dur": 169.4
      },
      "sync": false
     },
@@ -1996,19 +2035,6 @@
      "lrc": {
       "ref": "K:859393779:174ACB5A0048907E50BEA80BB4E86E10",
       "dur": 310.0
-     },
-     "sync": false
-    },
-    {
-     "title": "眉飛色舞",
-     "artist": "鄭秀文",
-     "era": "00",
-     "video": "nf0Ljc1lVQs",
-     "videoTitle": "鄭秀文Sammi Cheng -《眉飛色舞》Official MV （國）（粵：煞科)",
-     "duration": 207,
-     "lrc": {
-      "ref": "K:860718664:28FD2567EEF33CC7CE6EBA4A96AAA3F1",
-      "dur": 196.6
      },
      "sync": false
     },
@@ -2139,19 +2165,6 @@
      "lrc": {
       "ref": "K:56317779:86CFF6FE86EB4978FA2F74CBD4B3FBFC",
       "dur": 210.6
-     },
-     "sync": false
-    },
-    {
-     "title": "Play我呸",
-     "artist": "蔡依林",
-     "era": "10",
-     "video": "c86t8hoVw8E",
-     "videoTitle": "蔡依林 Jolin Tsai - PLAY我呸 (華納official 高畫質HD官方完整版MV)",
-     "duration": 201,
-     "lrc": {
-      "ref": "K:547235348:3175DE7E22F3FD8AB782EA261DCECDB5",
-      "dur": 196.1
      },
      "sync": false
     },
@@ -2436,8 +2449,21 @@
      "videoTitle": "任賢齊 Richie Jen【對面的女孩看過來 Look over here, girl】Official Music Video(4K)",
      "duration": 195,
      "lrc": {
-      "ref": "K:15157228:807CFE543F533B2CF4E727C0821382D0",
-      "dur": 195.4
+      "ref": "K:859376233:B1F80F13A2F2E25EA7D125531D96D074",
+      "dur": 193.9
+     },
+     "sync": true
+    },
+    {
+     "title": "Play我呸",
+     "artist": "蔡依林",
+     "era": "10",
+     "video": "-Sz06fzu2GE",
+     "videoTitle": "蔡依林 Jolin Tsai - PLAY我呸完整舞蹈版 Dance Ver.  (華納official 高畫質官方HD)",
+     "duration": 193,
+     "lrc": {
+      "ref": "K:530131095:D0C5A9D5C1DF82F2FEC1E1F0CF19F333",
+      "dur": 193.0
      },
      "sync": true
     },
@@ -2542,19 +2568,6 @@
      "lrc": {
       "ref": "K:475618021:F2A58F2906339ADF7020CDBF6C922A72",
       "dur": 256.8
-     },
-     "sync": false
-    },
-    {
-     "title": "Play我呸",
-     "artist": "蔡依林",
-     "era": "10",
-     "video": "c86t8hoVw8E",
-     "videoTitle": "蔡依林 Jolin Tsai - PLAY我呸 (華納official 高畫質HD官方完整版MV)",
-     "duration": 201,
-     "lrc": {
-      "ref": "K:547235348:3175DE7E22F3FD8AB782EA261DCECDB5",
-      "dur": 196.1
      },
      "sync": false
     },
@@ -2760,6 +2773,19 @@
      "lrc": {
       "ref": "L:22022923",
       "dur": 338.9
+     },
+     "sync": true
+    },
+    {
+     "title": "領悟",
+     "artist": "辛曉琪",
+     "era": "90",
+     "video": "nTXbAwMKgbY",
+     "videoTitle": "辛曉琪-領悟 (官方完整版Comix)(HD)",
+     "duration": 294,
+     "lrc": {
+      "ref": "K:26640312:631D73ED71FC470754C4D87ECB630EF7",
+      "dur": 294.0
      },
      "sync": true
     },
@@ -3163,6 +3189,19 @@
      "lrc": {
       "ref": "K:523584643:8707A0773737ADB38DDD3542FEDCB5E3",
       "dur": 253.0
+     },
+     "sync": true
+    },
+    {
+     "title": "我好想你",
+     "artist": "蘇打綠",
+     "era": "10",
+     "video": "Zs8TRQ4PTYk",
+     "videoTitle": "蘇打綠 sodagreen -【我好想你】Official Music Video",
+     "duration": 326,
+     "lrc": {
+      "ref": "K:250463275:514F39E3F30E8E7E29AF974E9EC5131C",
+      "dur": 326.0
      },
      "sync": true
     },
@@ -3778,19 +3817,6 @@
      "sync": false
     },
     {
-     "title": "領悟",
-     "artist": "辛曉琪",
-     "era": "90",
-     "video": "RhfUGpEp9to",
-     "videoTitle": "辛曉琪 Winnie Hsin【領悟 Understanding】Official Music Video",
-     "duration": 314,
-     "lrc": {
-      "ref": "K:732505110:144E924A3268ABD1211A06E4B8E15636",
-      "dur": 327.2
-     },
-     "sync": false
-    },
-    {
      "title": "夢醒時分",
      "artist": "陳淑樺",
      "era": "80",
@@ -4151,19 +4177,6 @@
      "lrc": {
       "ref": "K:859390818:DAA00C8FEE92AF0C80BAC68E4732E1BC",
       "dur": 272.3
-     },
-     "sync": false
-    },
-    {
-     "title": "我好想你",
-     "artist": "蘇打綠",
-     "era": "10",
-     "video": "P_pyfLArjQg",
-     "videoTitle": "蘇打綠 sodagreen - 【我好想你】「小時代」電影主題曲MV",
-     "duration": 327,
-     "lrc": {
-      "ref": "K:449066345:FC604298AF58E298D4F7FFFD595C0DA7",
-      "dur": 324.3
      },
      "sync": false
     },
@@ -4652,6 +4665,19 @@
    "universal": false,
    "items": [
     {
+     "title": "戀愛ing",
+     "artist": "五月天",
+     "era": "00",
+     "video": "481nbzUGuuE",
+     "videoTitle": "五月天-戀愛ing(官方完整版Comix)(HD)",
+     "duration": 170,
+     "lrc": {
+      "ref": "K:26657071:A384A60DE0B702D794193CC781219F0C",
+      "dur": 170.0
+     },
+     "sync": true
+    },
+    {
      "title": "如果可以",
      "artist": "韋禮安",
      "era": "20",
@@ -4691,6 +4717,19 @@
      "sync": true
     },
     {
+     "title": "私奔到月球",
+     "artist": "五月天",
+     "era": "00",
+     "video": "SKgQbzNRz7w",
+     "videoTitle": "[new MV]五月天Mayday+陳綺貞Cheer Chen--私奔到月球",
+     "duration": 231,
+     "lrc": {
+      "ref": "K:266349724:35B38DCCC84536CAEAB0879D90DB60DD",
+      "dur": 232.2
+     },
+     "sync": true
+    },
+    {
      "title": "甜甜的",
      "artist": "周杰倫",
      "era": "00",
@@ -4700,6 +4739,19 @@
      "lrc": {
       "ref": "K:357297788:11727D9321A241257357148F98413E0F",
       "dur": 243.0
+     },
+     "sync": true
+    },
+    {
+     "title": "愛很簡單",
+     "artist": "陶喆",
+     "era": "90",
+     "video": "CnDD6x5BXsY",
+     "videoTitle": "陶喆 David Tao - 愛，很簡單 I Love You 4K MV (Official 4K UltraHD Video)",
+     "duration": 262,
+     "lrc": {
+      "ref": "K:20880026:7F388FEBD5A423066B82ADDD06ECAE30",
+      "dur": 264.0
      },
      "sync": true
     },
@@ -5003,6 +5055,19 @@
      "sync": true
     },
     {
+     "title": "依然愛你",
+     "artist": "王力宏",
+     "era": "10",
+     "video": "kOSrOr52HeE",
+     "videoTitle": "依然爱你-王力宏 Wang Leehom [完整版]",
+     "duration": 247,
+     "lrc": {
+      "ref": "K:860701415:AA9BACD52D627A06D465E2BE8AE2D6C1",
+      "dur": 246.2
+     },
+     "sync": true
+    },
+    {
      "title": "愛你等於愛自己",
      "artist": "王力宏",
      "era": "10",
@@ -5094,19 +5159,6 @@
      "sync": true
     },
     {
-     "title": "戀愛ing",
-     "artist": "五月天",
-     "era": "00",
-     "video": "iSkRGgYSQfY",
-     "videoTitle": "五月天 Mayday【戀愛ING Love-ing】Official Music Video",
-     "duration": 176,
-     "lrc": {
-      "ref": "K:860778015:41281982CFC5DE3C254AEA8FC29A0260",
-      "dur": 169.4
-     },
-     "sync": false
-    },
-    {
      "title": "小幸運",
      "artist": "田馥甄",
      "era": "10",
@@ -5168,32 +5220,6 @@
      "lrc": {
       "ref": "K:280948700:2BD34E6550715B083CFD3DBBE3059BE6",
       "dur": 306.1
-     },
-     "sync": false
-    },
-    {
-     "title": "私奔到月球",
-     "artist": "五月天",
-     "era": "00",
-     "video": "oN85hANN4Fg",
-     "videoTitle": "陳綺貞 & 五月天 - 私奔到月球 MV HD 1080P",
-     "duration": 237,
-     "lrc": {
-      "ref": "K:266349724:35B38DCCC84536CAEAB0879D90DB60DD",
-      "dur": 232.2
-     },
-     "sync": false
-    },
-    {
-     "title": "愛很簡單",
-     "artist": "陶喆",
-     "era": "90",
-     "video": "s1nlIafxVYQ",
-     "videoTitle": "陶喆 David Tao - 愛，很簡單 I Love You (官方完整版MV)",
-     "duration": 261,
-     "lrc": {
-      "ref": "K:20880026:7F388FEBD5A423066B82ADDD06ECAE30",
-      "dur": 264.0
      },
      "sync": false
     },
@@ -5484,19 +5510,6 @@
      "sync": false
     },
     {
-     "title": "依然愛你",
-     "artist": "王力宏",
-     "era": "10",
-     "video": "wOquf7U4wxQ",
-     "videoTitle": "王力宏 Wang Leehom & 李治廷 Aarif Lee 「最好的地方」The Best Place《依然愛你》現場官攝 Official Video",
-     "duration": 338,
-     "lrc": {
-      "ref": "K:526086239:51E62F555EA893B0F4D81CDA20809F63",
-      "dur": 326.0
-     },
-     "sync": false
-    },
-    {
      "title": "小鎮姑娘",
      "artist": "陶喆",
      "era": "00",
@@ -5610,6 +5623,19 @@
      "sync": true
     },
     {
+     "title": "私奔到月球",
+     "artist": "五月天",
+     "era": "00",
+     "video": "SKgQbzNRz7w",
+     "videoTitle": "[new MV]五月天Mayday+陳綺貞Cheer Chen--私奔到月球",
+     "duration": 231,
+     "lrc": {
+      "ref": "K:266349724:35B38DCCC84536CAEAB0879D90DB60DD",
+      "dur": 232.2
+     },
+     "sync": true
+    },
+    {
      "title": "屋頂",
      "artist": "周杰倫",
      "era": "00",
@@ -5684,6 +5710,19 @@
      "lrc": {
       "ref": "L:17666168",
       "dur": 257.0
+     },
+     "sync": true
+    },
+    {
+     "title": "相思風雨中",
+     "artist": "張學友",
+     "era": "90",
+     "video": "qDZgUH_7gLU",
+     "videoTitle": "張學友 湯寶如《相思風雨中》Official MV",
+     "duration": 253,
+     "lrc": {
+      "ref": "K:15861189:2D60149DC6D01564859D5110F9AC4F6C",
+      "dur": 253.1
      },
      "sync": true
     },
@@ -5831,19 +5870,6 @@
      "sync": false
     },
     {
-     "title": "私奔到月球",
-     "artist": "五月天",
-     "era": "00",
-     "video": "oN85hANN4Fg",
-     "videoTitle": "陳綺貞 & 五月天 - 私奔到月球 MV HD 1080P",
-     "duration": 237,
-     "lrc": {
-      "ref": "K:266349724:35B38DCCC84536CAEAB0879D90DB60DD",
-      "dur": 232.2
-     },
-     "sync": false
-    },
-    {
      "title": "你是我心內的一首歌",
      "artist": "王力宏",
      "era": "00",
@@ -5879,19 +5905,6 @@
      "lrc": {
       "ref": "K:16654102:4C4C26AC8C0FA4EC672555CAD1475D4E",
       "dur": 230.1
-     },
-     "sync": false
-    },
-    {
-     "title": "相思風雨中",
-     "artist": "張學友",
-     "era": "90",
-     "video": "crwc9j8TIeE",
-     "videoTitle": "張學友, 湯寳如 - 相思風雨中 (Official Video)",
-     "duration": 260,
-     "lrc": {
-      "ref": "K:15861189:2D60149DC6D01564859D5110F9AC4F6C",
-      "dur": 253.1
      },
      "sync": false
     },
@@ -6192,6 +6205,19 @@
      "sync": true
     },
     {
+     "title": "海闊天空",
+     "artist": "Beyond",
+     "era": "90",
+     "video": "qu_FSptjRic",
+     "videoTitle": "BEYOND【海闊天空】Music Video (粵) (HD)",
+     "duration": 318,
+     "lrc": {
+      "ref": "K:202438121:610BFB7A930E81775E5FDE56887A132C",
+      "dur": 317.2
+     },
+     "sync": true
+    },
+    {
      "title": "我相信",
      "artist": "楊培安",
      "era": "00",
@@ -6396,19 +6422,6 @@
      "lrc": {
       "ref": "K:860710017:84EA2C0280D8FB8FCFB752A35F901B55",
       "dur": 222.4
-     },
-     "sync": false
-    },
-    {
-     "title": "海闊天空",
-     "artist": "Beyond",
-     "era": "90",
-     "video": "KiuZpRnDhj8",
-     "videoTitle": "Beyond《海阔天空》MV",
-     "duration": 285,
-     "lrc": {
-      "ref": "K:202438121:610BFB7A930E81775E5FDE56887A132C",
-      "dur": 317.2
      },
      "sync": false
     },
@@ -6679,6 +6692,19 @@
      "sync": true
     },
     {
+     "title": "小情歌",
+     "artist": "蘇打綠",
+     "era": "00",
+     "video": "1205I77ovXo",
+     "videoTitle": "蘇打綠 sodagreen【小情歌 Little Love Song】（蘇打綠版）Official Music Video",
+     "duration": 277,
+     "lrc": {
+      "ref": "K:492677256:A24BEABCABF86BB471F8B06D4868992B",
+      "dur": 276.0
+     },
+     "sync": true
+    },
+    {
      "title": "勇氣",
      "artist": "梁靜茹",
      "era": "00",
@@ -6731,6 +6757,19 @@
      "sync": true
     },
     {
+     "title": "城裡的月光",
+     "artist": "許美靜",
+     "era": "90",
+     "video": "Br1X13A35Oc",
+     "videoTitle": "許美靜 Mavis Hee - 城裡的月光 Moonlight In The City [4K Music Video] (60fps)",
+     "duration": 317,
+     "lrc": {
+      "ref": "K:860818891:53FA22FC651D964A8A488D168CCD6B76",
+      "dur": 316.4
+     },
+     "sync": true
+    },
+    {
      "title": "橄欖樹",
      "artist": "齊豫",
      "era": "70",
@@ -6753,6 +6792,19 @@
      "lrc": {
       "ref": "K:53340416:BDB7772E5EA2E7AA53CB9F06B3809FFD",
       "dur": 281.0
+     },
+     "sync": true
+    },
+    {
+     "title": "你啊你啊",
+     "artist": "魏如萱",
+     "era": "10",
+     "video": "M1tmYdeh6ZM",
+     "videoTitle": "魏如萱 waa wei [ 你啊你啊 ] 官方完整試聽版MV",
+     "duration": 326,
+     "lrc": {
+      "ref": "K:22008260:CD6CA74F32806B86287014B637A5DAEC",
+      "dur": 326.0
      },
      "sync": true
     },
@@ -6952,6 +7004,19 @@
      "sync": true
     },
     {
+     "title": "兜圈",
+     "artist": "林宥嘉",
+     "era": "10",
+     "video": "MiqXwP9bOzM",
+     "videoTitle": "林宥嘉 Yoga Lin [ 兜圈 ] - \"OUR STORY\" Version MV (NOT official music video)",
+     "duration": 246,
+     "lrc": {
+      "ref": "K:511866444:E65390FE1DCD62EA634677B4C54281F7",
+      "dur": 247.0
+     },
+     "sync": true
+    },
+    {
      "title": "小幸運",
      "artist": "田馥甄",
      "era": "10",
@@ -7004,19 +7069,6 @@
      "sync": false
     },
     {
-     "title": "小情歌",
-     "artist": "蘇打綠",
-     "era": "00",
-     "video": "in8NNzwFa-s",
-     "videoTitle": "蘇打綠 sodagreen -【小情歌】Official Music Video",
-     "duration": 280,
-     "lrc": {
-      "ref": "K:492677256:A24BEABCABF86BB471F8B06D4868992B",
-      "dur": 276.0
-     },
-     "sync": false
-    },
-    {
      "title": "朋友",
      "artist": "周華健",
      "era": "90",
@@ -7052,32 +7104,6 @@
      "lrc": {
       "ref": "K:860712001:AA1D9478955B3ED739AECB46CA58B2D8",
       "dur": 210.6
-     },
-     "sync": false
-    },
-    {
-     "title": "城裡的月光",
-     "artist": "許美靜",
-     "era": "90",
-     "video": "Ikjo91QACDI",
-     "videoTitle": "許美靜 - 城裡的月光 (Official Video)",
-     "duration": 311,
-     "lrc": {
-      "ref": "K:860818891:53FA22FC651D964A8A488D168CCD6B76",
-      "dur": 316.4
-     },
-     "sync": false
-    },
-    {
-     "title": "你啊你啊",
-     "artist": "魏如萱",
-     "era": "10",
-     "video": "saiJbqHBuew",
-     "videoTitle": "魏如萱 waa wei [ 你啊你啊 Only You ] Official Music Video",
-     "duration": 467,
-     "lrc": {
-      "ref": "K:536913554:84D0B9AA3BC5880BBD734ABC95E08384",
-      "dur": 324.7
      },
      "sync": false
     },
@@ -7264,19 +7290,6 @@
      "sync": false
     },
     {
-     "title": "兜圈",
-     "artist": "林宥嘉",
-     "era": "10",
-     "video": "Mqr-kjvXsk8",
-     "videoTitle": "林宥嘉 Yoga Lin [ 兜圈 ] Official Music Video (偶像劇｢必娶女人｣片尾曲)",
-     "duration": 243,
-     "lrc": {
-      "ref": "K:511866444:E65390FE1DCD62EA634677B4C54281F7",
-      "dur": 247.0
-     },
-     "sync": false
-    },
-    {
      "title": "我不難過",
      "artist": "孫燕姿",
      "era": "00",
@@ -7321,6 +7334,19 @@
      "lrc": {
       "ref": "K:21931967:3B9C496CD895EE8960DE16DA225183DF",
       "dur": 224.0
+     },
+     "sync": true
+    },
+    {
+     "title": "海闊天空",
+     "artist": "Beyond",
+     "era": "90",
+     "video": "qu_FSptjRic",
+     "videoTitle": "BEYOND【海闊天空】Music Video (粵) (HD)",
+     "duration": 318,
+     "lrc": {
+      "ref": "K:202438121:610BFB7A930E81775E5FDE56887A132C",
+      "dur": 317.2
      },
      "sync": true
     },
@@ -7507,6 +7533,19 @@
      "sync": true
     },
     {
+     "title": "你的答案",
+     "artist": "阿冗",
+     "era": "10",
+     "video": "4O7FMHRd_Cg",
+     "videoTitle": "[MV] 你的答案/阿冗!",
+     "duration": 200,
+     "lrc": {
+      "ref": "K:470329963:B038FC9FC4CBEEAA3A0181486D5E4D3A",
+      "dur": 201.7
+     },
+     "sync": true
+    },
+    {
      "title": "十年一刻",
      "artist": "蘇打綠",
      "era": "00",
@@ -7624,19 +7663,6 @@
      "sync": false
     },
     {
-     "title": "海闊天空",
-     "artist": "Beyond",
-     "era": "90",
-     "video": "KiuZpRnDhj8",
-     "videoTitle": "Beyond《海阔天空》MV",
-     "duration": 285,
-     "lrc": {
-      "ref": "K:202438121:610BFB7A930E81775E5FDE56887A132C",
-      "dur": 317.2
-     },
-     "sync": false
-    },
-    {
      "title": "乾杯",
      "artist": "五月天",
      "era": "10",
@@ -7737,19 +7763,6 @@
      "lrc": {
       "ref": "K:700356498:9BEFEF4C67B622A86897E8647375EB45",
       "dur": 179.4
-     },
-     "sync": false
-    },
-    {
-     "title": "你的答案",
-     "artist": "阿冗",
-     "era": "10",
-     "video": "E_4bt2Ci1Nk",
-     "videoTitle": "你的答案  阿冗【創作MV】",
-     "duration": 234,
-     "lrc": {
-      "ref": "K:351127485:F389E6F8E0F52293BB0A58ED1DF1134E",
-      "dur": 219.9
      },
      "sync": false
     },
@@ -8056,6 +8069,19 @@
      "sync": true
     },
     {
+     "title": "秋雨彼一暝",
+     "artist": "江蕙",
+     "era": "90",
+     "video": "R9u0j2W-PQ0",
+     "videoTitle": "江蕙 Jody Chiang - 秋雨彼一暝 (official官方完整版MV)",
+     "duration": 298,
+     "lrc": {
+      "ref": "K:28028045:7280D9540E7A2FF94BD232312EDA87E8",
+      "dur": 298.0
+     },
+     "sync": true
+    },
+    {
      "title": "海海人生",
      "artist": "陳盈潔",
      "era": "80",
@@ -8342,19 +8368,6 @@
      "sync": false
     },
     {
-     "title": "秋雨彼一暝",
-     "artist": "江蕙",
-     "era": "90",
-     "video": "MkLnGNrGYIs",
-     "videoTitle": "江蕙 Jody Chiang - 秋雨彼一暝 feat.伍思凱 (official官方完整版MV)",
-     "duration": 307,
-     "lrc": {
-      "ref": "K:139476477:C036679B5FBD2747EB35B80838A33DF2",
-      "dur": 300.1
-     },
-     "sync": false
-    },
-    {
      "title": "雪中紅",
      "artist": "王識賢",
      "era": "90",
@@ -8624,16 +8637,6 @@
      "sync": false
     },
     {
-     "title": "今生只為你",
-     "artist": "蔡小虎",
-     "era": "00",
-     "video": "gZQDOyqy5SM",
-     "videoTitle": "郭惠芬CHARMINE KUIK I 今生只有你 I 原创新歌 I 官方MV全球大首播 (Official Video)",
-     "duration": 259,
-     "lrc": null,
-     "sync": false
-    },
-    {
      "title": "鹹酸苦汫",
      "artist": "聖皓",
      "era": "20",
@@ -8666,6 +8669,19 @@
      "sync": true
     },
     {
+     "title": "豆豆龍",
+     "artist": "范曉萱",
+     "era": "90",
+     "video": "dtpIisuH6nA",
+     "videoTitle": "范曉萱-豆豆龍",
+     "duration": 245,
+     "lrc": {
+      "ref": "K:27329900:DD2F930D247A56597BF350A540474545",
+      "dur": 247.0
+     },
+     "sync": true
+    },
+    {
      "title": "魯冰花",
      "artist": "曾淑勤",
      "era": "80",
@@ -8686,7 +8702,7 @@
      "videoTitle": "Idina Menzel - Let It Go (from Frozen) (Official Video)",
      "duration": 226,
      "lrc": {
-      "ref": "K:859134959:539149BD9B01E240DEEFC84BFCF554AF",
+      "ref": "K:859134723:20D61D4B87A83A55021C6A7EECB6FED5",
       "dur": 224.7
      },
      "sync": true
@@ -8714,6 +8730,32 @@
      "lrc": {
       "ref": "K:339220674:23802FF248212BE4A99AD3F3F76B1F0A",
       "dur": 153.6
+     },
+     "sync": true
+    },
+    {
+     "title": "兩隻老虎",
+     "artist": "兒歌",
+     "era": "70",
+     "video": "Q2O3Ic-LQaA",
+     "videoTitle": "兩隻老虎🐯🐯 | 經典兒歌 | 兒童歌曲 | 寶寶啟蒙歌曲 | 幼兒學唱歌 | 貝樂虎",
+     "duration": 176,
+     "lrc": {
+      "ref": "K:26080697:97DD390691DEE311FE6FDAF30735F993",
+      "dur": 176.0
+     },
+     "sync": true
+    },
+    {
+     "title": "勇氣100%",
+     "artist": "光GENJI",
+     "era": "90",
+     "video": "JdcA8wrUXO4",
+     "videoTitle": "【カラオケ】勇気100% / 光GENJI",
+     "duration": 254,
+     "lrc": {
+      "ref": "K:13764491:1B1FF1B7AA0E7AAE27D453E67512909D",
+      "dur": 254.0
      },
      "sync": true
     },
@@ -8753,19 +8795,6 @@
      "lrc": {
       "ref": "K:258441036:28495CB4C25A09E048AA842CA3E97026",
       "dur": 187.3
-     },
-     "sync": false
-    },
-    {
-     "title": "豆豆龍",
-     "artist": "范曉萱",
-     "era": "90",
-     "video": "Av_xoTwCHIE",
-     "videoTitle": "范曉萱 『雲妖』宮崎駿 龍貓主題曲 豆豆龍 舞蹈完整版 簡單舞蹈 廣場舞 洗腦歌 幼兒律動 幼兒舞蹈 兒童舞蹈 兒童律動 動態歌詞 抖音TIKTOKDance【#波波星球泡泡哥哥bobopopo】",
-     "duration": 330,
-     "lrc": {
-      "ref": "K:18508233:D1C16B360CE8AF32B9412893D1EC32FE",
-      "dur": 286.8
      },
      "sync": false
     },
@@ -8822,16 +8851,6 @@
      "sync": false
     },
     {
-     "title": "兩隻老虎",
-     "artist": "兒歌",
-     "era": "70",
-     "video": "xKDl3v-p-9U",
-     "videoTitle": "兩隻老虎  兒歌 兒童歌曲  童謠",
-     "duration": 341,
-     "lrc": null,
-     "sync": false
-    },
-    {
      "title": "捏泥巴",
      "artist": "兒歌",
      "era": "80",
@@ -8878,16 +8897,6 @@
      "video": "ZcfzGa-pJl4",
      "videoTitle": "【妖怪手錶】MV 大集合！卡通歌組曲｜宇宙DANCE｜ 妖怪體操｜我的故鄉台灣｜YOYO｜兒歌｜唱跳｜律動",
      "duration": 1850,
-     "lrc": null,
-     "sync": false
-    },
-    {
-     "title": "勇氣100%",
-     "artist": "光GENJI",
-     "era": "90",
-     "video": "6jLgBdBNYCY",
-     "videoTitle": "[+81 DANCE STUDIO] 光GENJI - 勇気100％ / Performed by Johnnys' Jr.",
-     "duration": 122,
      "lrc": null,
      "sync": false
     },
@@ -9116,6 +9125,19 @@
      "sync": true
     },
     {
+     "title": "兩隻老虎",
+     "artist": "兒歌",
+     "era": "70",
+     "video": "Q2O3Ic-LQaA",
+     "videoTitle": "兩隻老虎🐯🐯 | 經典兒歌 | 兒童歌曲 | 寶寶啟蒙歌曲 | 幼兒學唱歌 | 貝樂虎",
+     "duration": 176,
+     "lrc": {
+      "ref": "K:26080697:97DD390691DEE311FE6FDAF30735F993",
+      "dur": 176.0
+     },
+     "sync": true
+    },
+    {
      "title": "我的未來不是夢",
      "artist": "張雨生",
      "era": "80",
@@ -9315,16 +9337,6 @@
      "video": "k16QXdVlK6Y",
      "videoTitle": "2005-01-02 舊情綿綿 洪一峰",
      "duration": 203,
-     "lrc": null,
-     "sync": false
-    },
-    {
-     "title": "兩隻老虎",
-     "artist": "兒歌",
-     "era": "70",
-     "video": "xKDl3v-p-9U",
-     "videoTitle": "兩隻老虎  兒歌 兒童歌曲  童謠",
-     "duration": 341,
      "lrc": null,
      "sync": false
     },

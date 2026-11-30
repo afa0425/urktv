@@ -9,10 +9,14 @@ usage: python pipeline/scenes.py [--out public/scenes.json] [--yt-dlp yt-dlp] [-
 import argparse
 import json
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
 
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (so it also runs with python -I)
 from charts import find_video, krc_near, name_fit, pair_video, title_fit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +38,8 @@ SCENES = [
     ('classic', '爸媽也會唱', '長輩一聽就接下去', '憶', True),
 ]
 ERAS = [('20', '20 年代'), ('10', '10 年代'), ('00', '00 年代'), ('90', '90 年代'), ('80', '80 年代'), ('70', '更早')]
+
+OFFICIAL = re.compile(r'official|官方', re.I)
 
 
 def book() -> list[dict]:
@@ -121,7 +127,9 @@ def main() -> None:
         # nothing yet, or a video whose length fits no lyric file: choose the video and the lyrics together
         if who and (v is None or (a.pair and not fits())):
             v2, k2 = pair_video(a.yt_dlp, b['title'], who)
-            if v2 and (v is None or (k2 and abs(k2['dur'] - (v2.get('duration') or 0)) <= 2.0)):
+            # an official upload is never given up for somebody's re-upload, however well its length fits
+            keep = v is not None and OFFICIAL.search(v.get('title') or '') and not (v2 and OFFICIAL.search(v2.get('title') or ''))
+            if v2 and not keep and (v is None or (k2 and abs(k2['dur'] - (v2.get('duration') or 0)) <= 2.0)):
                 v, lrc = v2, k2 or (lrc if v is not None and v2['id'] == v['id'] else None)
         if v is None:
             v = find_video(a.yt_dlp, b['title'], who, 0)
