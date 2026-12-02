@@ -77,7 +77,7 @@ const zh = {
   'ext.ahead': '伴奏已備好 {s} 秒',
   'ext.countdown': '正在準備伴奏，約 {n} 秒後開始（電腦越快等越短）…',
   'ext.lead': '原版',
-  'ext.failed': '擴充功能沒有收到聲音，先改播原版。請打開下面的診斷，複製結果貼給 Claude。',
+  'ext.failed': 'AI 伴奏這次沒接上，先播原版讓你唱。原因已自動回報，不用做任何事。',
   'stage.seek': '歌曲進度',
   'stage.skipIntro': '跳過前奏',
   'stage.lyricsFound': '歌詞：{name}（自動找到，對不上可用「歌詞早一點／晚一點」調整）',

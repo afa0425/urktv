@@ -1291,6 +1291,25 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
           // then it is remembered, and the next songs start at once)
           // (model loaded yet no backing in 8 s: this computer is too slow for it; still loading: maybe just the download)
           if (engineMode() === 'ai' && waited > START_WAIT) useBasic(st?.mode === 'ai');
+          // nothing usable from the extension at all after 12 s (it does not answer, cannot hear the video…):
+          // the MV plays with its own sound, so the singer is never left waiting; and we are told why
+          if (waited > START_WAIT + 4000 && !((st?.buffered ?? 0) >= 1)) {
+            try {
+              void fetch('/api/diag', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({
+                why: 'stuck', song: song.id, waitMs: Math.round(waited), present: extRef.current.present, ext: extRef.current.version,
+                status: st ? { state: st.state, mode: st.mode, buffered: st.buffered, speed: st.speed, message: (st as { message?: string }).message ?? null, diag: st.diag ?? null } : null,
+                lead: Math.round(tr.lead.time() * 10) / 10, leadPlaying: tr.lead.playing(), cores: navigator.hardwareConcurrency,
+              }) }).catch(() => {});
+            } catch {
+              /* diagnostics are never in the way */
+            }
+            started = true;
+            setPrep(null);
+            extPost({ type: 'stop' });
+            setBackingFailed(true);
+            tr.fallbackToOriginal();
+            return false;
+          }
           if (st?.mode === 'ai') noteSpeed(st.speed);
           if (engineMode() === 'ai' && st?.mode === 'ai' && clearlySlow()) useBasic(true);
           // (singing starts within seconds, whatever is still loading: never a long wait)
