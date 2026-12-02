@@ -9,17 +9,41 @@ async function ensureOffscreen() {
   if (!creating) {
     creating = chrome.offscreen
       .createDocument({ url: 'offscreen.html', reasons: [chrome.offscreen.Reason.AUDIO_PLAYBACK, chrome.offscreen.Reason.WORKERS], justification: 'Plays the backing track made from the video on this computer; runs the vocal-removal model in a worker.' })
-      .catch(() => {})
+      .catch((e) => engineTrouble('engine page could not open: ' + String(e?.message ?? e)))
       .finally(() => (creating = null));
   }
   await creating;
+}
+
+/** Something went wrong on our side: the page shows the original and reports it. */
+function engineTrouble(message: string) {
+  if (pageTab != null) chrome.tabs.sendMessage(pageTab, { to: 'page', msg: { type: 'status', state: 'error', message } }).catch(() => {});
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/**
+ * To the engine page. Chrome closes that page when it has been quiet for a while; a page just
+ * opened again needs a moment before it listens, and a message sent in that moment is lost (that
+ * lost "start" left the song waiting for ever). So: tried again until it is heard.
+ */
+async function toEngine(msg: unknown) {
+  for (let i = 0; i < 40; i++) {
+    try {
+      await chrome.runtime.sendMessage({ to: 'engine', msg });
+      return;
+    } catch (e: any) {
+      if (!/receiving end|establish connection/i.test(String(e?.message ?? e))) return;
+      await sleep(100);
+    }
+  }
+  engineTrouble('engine page does not answer');
 }
 
 chrome.runtime.onMessage.addListener((m: any, sender) => {
   if (m?.to === 'offscreen' && m.from === 'page') {
     const tab = sender.tab?.id;
     if (tab != null) pageTab = tab;
-    void ensureOffscreen().then(() => chrome.runtime.sendMessage({ to: 'engine', msg: m.msg }));
+    void ensureOffscreen().then(() => toEngine(m.msg));
     // the player frames only take the sound while a backing session runs
     if (tab != null && m.msg?.type === 'start') {
       // give the engine a moment, then arm the frames (the lead player is the unmuted one)

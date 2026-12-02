@@ -298,6 +298,10 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const firstFit = useRef(false);
   /** A start that got nothing from the extension was reported (once per song page). */
   const stuckSent = useRef(false);
+  /** Start said again to an engine that did not answer (per start press). */
+  const startResends = useRef(0);
+  const lastStartAt = useRef(0);
+  const lostResent = useRef(0);
   const lastRestart = useRef(0);
   const [hold, setHold] = useState<number | null>(null); // mid-song wait: progress 0-100
   // gray bars made live by the extension (songs without prepared bars)
@@ -385,6 +389,12 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       // the clean model's first runs show whether this computer can keep up with a song: if it
       // clearly cannot, the basic backing is chosen now, before the singer presses start
       const st = extRef.current.status;
+      // Chrome closed the engine's page while the singer looked at the song (it does that to quiet
+      // pages): the engine says it lost the song; it gets the start again
+      if (st?.state === 'lost' && performance.now() - lostResent.current > 1500) {
+        lostResent.current = performance.now();
+        extPost(startMsg());
+      }
       if (st?.mode === 'ai') noteSpeed(st.speed);
       if (st?.mode === 'ai' && clearlySlow() && !extRef.current.fellBack) useBasic(true);
       // far enough: the lead waits there for the singer
@@ -1264,6 +1274,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       }
       let started = false;
       const t0 = performance.now();
+      startResends.current = 0;
+      lastStartAt.current = 0;
       tr.startStaggered(
         () => {
           started = true;
@@ -1287,6 +1299,15 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         () => {
           const st = extRef.current.status;
           const waited = performance.now() - t0;
+          // the engine has said nothing since start was pressed (Chrome closed its page while it was
+          // idle, and the start sent when the song page opened went with it): say start again
+          const heardAt = (st as { at?: number } | null)?.at ?? 0;
+          // (an engine page Chrome opened again says so itself: "lost")
+          if ((st?.state === 'lost' || (heardAt < t0 && waited > 1500)) && waited - lastStartAt.current > 1500 && startResends.current < 6) {
+            startResends.current++;
+            lastStartAt.current = waited;
+            extPost(startMsg());
+          }
           // the clean model is not ready after a few seconds (first download, slow start): the song
           // starts now with the original singing along quietly; the next song has the model ready
           // (also when the model is there but this computer is too slow to have backing ready in time:
@@ -1299,7 +1320,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
             stuckSent.current = true;
             try {
               void fetch('/api/diag', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({
-                why: 'stuck', song: song.id, waitMs: Math.round(waited), present: extRef.current.present, ext: extRef.current.version, consent: ext.consent ?? null,
+                why: 'stuck', song: song.id, waitMs: Math.round(waited), present: extRef.current.present, ext: extRef.current.version, consent: ext.consent ?? null, tap: (ext as { tap?: string }).tap ?? null, resends: startResends.current,
                 status: st ? JSON.stringify(st).slice(0, 3000) : null, lead: Math.round(tr.lead.time() * 10) / 10, leadPlaying: tr.lead.playing(), main: Math.round(tr.main.time() * 10) / 10,
                 ua: navigator.userAgent.slice(0, 160), cores: navigator.hardwareConcurrency,
               }) }).catch(() => {});

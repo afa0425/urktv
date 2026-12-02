@@ -1,5 +1,6 @@
-// The extension stops answering right after start (its engine page closed): the song must still start
-// (the MV with its own sound) within about 12 s, and a "stuck" report is sent.
+// The extension's engine page is closed (Chrome closes quiet ones) before or right after start: the
+// engine says it lost the song, the page sends start again, and the AI backing starts (about 6 s).
+// If nothing at all came back, the MV would play with its own sound after 12 s and a "stuck" report go out.
 const { chromium } = require('playwright');
 (async () => {
   const ext = '/home/user/urktv/extension/dist';
@@ -15,10 +16,14 @@ const { chromium } = require('playwright');
   await p.locator('.h-search button').click();
   await p.waitForSelector('.lead-box');
   await p.waitForTimeout(1000);
+  // MODE=cold: the engine page is gone before start (Chrome closes it when idle): start must bring it back
+  // MODE=dead (default): it goes away right after start: the song must still start
+  const cold = process.env.MODE === 'cold';
+  if (cold) { await sw.evaluate(() => chrome.offscreen.closeDocument().catch(() => {})); await p.waitForTimeout(500); }
   const t0 = Date.now();
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(300);
-  await sw.evaluate(() => chrome.offscreen.closeDocument().catch(() => {}));
+  if (!cold) await sw.evaluate(() => chrome.offscreen.closeDocument().catch(() => {}));
   let at = 0;
   for (let i = 0; i < 100; i++) {
     await p.waitForTimeout(250);
