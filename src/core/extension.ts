@@ -22,6 +22,20 @@ export interface ExtState {
 }
 
 let state: ExtState = { present: false, consent: false };
+/** What the speech-alignment model heard (see core/alignFrames): handed to whoever listens. */
+export interface AlignMsg {
+  tag: string;
+  t0: number;
+  fps: number;
+  n: number;
+  k: number;
+  q: string;
+}
+const alignSubs = new Set<(m: AlignMsg) => void>();
+export const onAlign = (f: (m: AlignMsg) => void) => {
+  alignSubs.add(f);
+  return () => void alignSubs.delete(f);
+};
 const subs = new Set<() => void>();
 const set = (p: Partial<ExtState>) => {
   state = { ...state, ...p };
@@ -41,6 +55,7 @@ if (typeof window !== 'undefined') {
       if (m.state === 'fallback') set({ fellBack: true });
       set({ status: { state: m.state, mode: m.mode, speed: m.speed, buffered: m.buffered, message: m.message, diag: m.diag, at: performance.now() } as any });
     }
+    else if (m.type === 'align') alignSubs.forEach((f) => f(m));
   });
   // ask: the extension answers if it is installed
   setTimeout(() => extPost({ type: 'hello' }), 0);

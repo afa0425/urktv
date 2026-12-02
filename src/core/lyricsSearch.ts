@@ -203,7 +203,7 @@ const lrclib = (qs: string) => getJson<Cand[]>('https://lrclib.net/api/search?' 
 
 /** Traditional → Simplified, for asking libraries that file songs under Simplified names. */
 let toCn: ((s: string) => string) | null = null;
-async function simplified(text: string): Promise<string> {
+export async function simplified(text: string): Promise<string> {
   if (!toCn) {
     const { Converter } = await import('opencc-js/t2cn');
     toCn = Converter({ from: 'tw', to: 'cn' });

@@ -83,7 +83,7 @@ export class YouTubeTransport implements Transport {
 
   constructor(host: HTMLElement, videoId: string, ev: YouTubeEvents = {}) {
     if (FAKE_YT) {
-      this.fake(host, ev);
+      this.fake(host, ev, videoId);
       return;
     }
     const el = document.createElement('div');
@@ -117,10 +117,10 @@ export class YouTubeTransport implements Transport {
       .catch(() => ev.onError?.(-1));
   }
 
-  private fake(host: HTMLElement, ev: YouTubeEvents) {
+  private fake(host: HTMLElement, ev: YouTubeEvents, videoId = '') {
     const id = String(++fakeId);
     const f = document.createElement('iframe');
-    f.src = `http://127.0.0.1:4174/exttest-embed.html?muted=${ev.muted ? 1 : 0}&id=${id}`;
+    f.src = `http://127.0.0.1:4174/exttest-embed.html?muted=${ev.muted ? 1 : 0}&id=${id}&v=${encodeURIComponent(videoId)}`;
     f.allow = 'autoplay';
     f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
     host.appendChild(f);

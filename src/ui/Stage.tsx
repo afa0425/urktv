@@ -17,8 +17,11 @@ import { NewVersion } from './NewVersion';
 import { Prep } from './Prep';
 import { cheer } from './cheers';
 import { playSfx, SFX, type SfxKind } from '../audio/sfx';
-import { findKrc, findLyrics, hitClash, lyricsByRef, nameFormsOf, type LrcHit } from '../core/lyricsSearch';
+import { findKrc, findLyrics, hitClash, lyricsByRef, nameFormsOf, simplified, type LrcHit } from '../core/lyricsSearch';
 import { wantLang } from '../core/lang';
+import { AlignFrames, alignChars, alignPlan, type AlignChar } from '../core/alignFrames';
+import { parseTokens, type Vocab } from '../core/ctcAlign';
+import { onAlign } from '../core/extension';
 import { loadSheet, shareBars, shareLyricTiming, unpackBars, type Sheet } from '../core/sheet';
 import { loadPitch, savePitch } from '../core/songCache';
 import { drawDualLane, meanOffset, type DualState } from './dualLane';
@@ -43,6 +46,15 @@ if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (win
 
 /** The lead player runs at most this far (seconds) before the singer presses start. */
 const PRE_MAX = 14;
+/** The speech-alignment model's tokens (fetched once). */
+let vocabP: Promise<Vocab | null> | null = null;
+const loadVocab = () =>
+  (vocabP ??= fetch(MODEL_BASE + 'zh-align-tokens.txt')
+    .then((r) => (r.ok ? r.text() : Promise.reject()))
+    .then(parseTokens)
+    .catch(() => ((vocabP = null), null)));
+const ALIGN_MODEL = 'zh-align-ctc.int8.onnx';
+const verNum = (v?: string) => (v ?? '0').split('.').reduce((a, x) => a * 1000 + (Number(x) || 0), 0);
 /** Longest wait for the AI after start is pressed (ms): then the song starts anyway. */
 const START_WAIT = 8000;
 
@@ -154,18 +166,31 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
    *  separated vocal once the whole line has been heard (it is heard before the picture gets there). */
   const sungParts = useRef(new Map<number, { key: string; parts: { start: number; end: number; text: string }[] | null }>());
   const [partsVer, setPartsVer] = useState(0);
+  // the speech-alignment model's view of the vocal, the lyric characters it can place, and what it placed
+  const alignStore = useRef(new AlignFrames());
+  const alignPlanRef = useRef<{ tag: string; chars: AlignChar[][]; col: Map<number, number>; ids: number[] } | null>(null);
+  /** per line: its characters where the model heard them (media seconds) */
+  const faParts = useRef(new Map<number, { start: number; end: number; text: string }[]>());
+  const faDone = useRef(new Set<string>());
+  const faStats = useRef<{ verses: number; ok: number; dev: number[]; conf: number[] }>({ verses: 0, ok: 0, dev: [], conf: [] });
   const chart: Chart | null = useMemo(() => {
-    if (!baseChart || !warp || warp.length !== baseChart.lines.length) return baseChart;
+    const useWarp = !!warp && warp.length === baseChart?.lines.length;
+    if (!baseChart || (!useWarp && !faParts.current.size)) return baseChart;
     const lines = baseChart.lines.map((l, j) => {
-      const d = warp[j];
+      const d = useWarp ? warp![j] : 0;
       const start = l.start + d;
       // a line never runs into the next one
-      const next = j + 1 < baseChart.lines.length ? baseChart.lines[j + 1].start + warp[j + 1] : Infinity;
+      const next = j + 1 < baseChart.lines.length ? baseChart.lines[j + 1].start + (useWarp ? warp![j + 1] : 0) : Infinity;
       const end = Math.max(start + 0.3, Math.min(l.end + d, next));
       // KTV lyrics: every character keeps its own timing, the verse moved to where the original sings it.
       // Line-only lyrics: once the line is heard, character by character along the voice; before, whole
       const off0 = (saved?.offsetMs ?? 0) / 1000;
       const sp = sungParts.current.get(j)?.parts;
+      const fa = faParts.current.get(j);
+      if (fa?.length) {
+        const ps = fa.map((x) => ({ ...x, start: x.start - off0, end: x.end - off0 }));
+        return { ...l, start: ps[0].start, end: Math.max(ps[ps.length - 1].end, ps[0].start + 0.3), parts: ps };
+      }
       const parts = l.parts.length
         ? l.parts.map((x) => ({ ...x, start: x.start + d, end: x.end + d }))
         : sp
@@ -421,6 +446,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     latency: cfg.latencyMs / 1000,
     title,
   };
+  // tests (?debug): the lyrics as shown (media seconds = chart time + offset) and the alignment's numbers
+  if (typeof window !== 'undefined' && /[?&]debug\b/.test(location.search))
+    (window as any).urktvLyricState = () => ({ offset: live.current.offset, lines: live.current.chart?.lines.map((l) => l.parts.map((p) => [p.text, Math.round((p.start + live.current.offset) * 100) / 100])), fa: faStats.current, frames: alignStore.current.size, plan: !!alignPlanRef.current, warp: warpRef.current, heard: [liveNotes.current.heardFrom(), liveNotes.current.edge], vdur: transport.current?.duration(), eng: (extRef.current.status?.diag as { align?: unknown } | undefined)?.align, mode: extRef.current.status?.mode });
 
   useEffect(() => {
     const s = guide ? new GuideScorer(chart!, cfg.difficulty) : new FreeScorer();
@@ -598,6 +626,110 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
 
   // lyrics from the web follow the album, the MV often has an intro: line them up with where the
   // separated vocal actually sings (until you fix them by hand)
+  /**
+   * Verse by verse, the lyric characters placed where the speech-alignment model hears them in the
+   * separated vocal (forced alignment: the words are known, only where they are sung is found). A
+   * verse is taken only when the model is fairly sure and agrees with the verse's place found from
+   * the singing (within a second or so): otherwise the KTV file's own timing, moved, stays.
+   */
+  const placeVerses = (chart: Chart, per: number[]): boolean => {
+    const pl = alignPlanRef.current;
+    const st = alignStore.current;
+    if (!pl || !st.size || pl.tag !== st.tag) return false;
+    const L = chart.lines;
+    const endOf = (j: number) => {
+      const ps = L[j].parts;
+      return Math.max(L[j].end, ps.length ? ps[ps.length - 1].end : 0);
+    };
+    const blocks: number[][] = [];
+    L.forEach((l, j) => {
+      if (j > 0 && l.start - endOf(j - 1) < 3 && blocks.length) blocks[blocks.length - 1].push(j);
+      else blocks.push([j]);
+    });
+    let changed = false;
+    for (const b of blocks) {
+      const sh = per[b[0]];
+      const a = L[b[0]].start + sh - 2;
+      const z = endOf(b[b.length - 1]) + sh + 2;
+      const key = `${b[0]}:${sh.toFixed(1)}`;
+      if (faDone.current.has(key) || !st.covered(a, z)) continue;
+      faDone.current.add(key);
+      const chars = b.flatMap((j) => pl.chars[j] ?? []);
+      const total = b.reduce((n, j) => n + (L[j].parts.length || [...L[j].text].length), 0);
+      if (chars.length < 3) continue;
+      const r = alignChars(st, chars, pl.col, a, z);
+      faStats.current.verses++;
+      if (!r) continue;
+      // where the file (moved) says each character is
+      const expect = (c: AlignChar) => {
+        const l = L[c.line];
+        return (l.parts.length ? l.parts[c.part]?.start ?? l.start : c.part === 0 ? l.start : NaN) + sh;
+      };
+      const diffs = chars.map((c, i) => r.starts[i] - expect(c)).filter((d) => Number.isFinite(d)).sort((x, y) => x - y);
+      const found = r.starts.filter((x) => Number.isFinite(x)).length;
+      const med = diffs.length ? diffs[diffs.length >> 1] : 99;
+      const dev = diffs.length ? diffs.map((d) => Math.abs(d - med)).sort((x, y) => x - y)[diffs.length >> 1] : 99;
+      faStats.current.dev.push(Math.round(med * 100) / 100);
+      faStats.current.conf.push(Math.round(r.conf * 100) / 100);
+      if (r.conf < -3 || found < Math.max(3, total * 0.6) || Math.abs(med) > 1.5 || dev > 0.6) continue;
+      faStats.current.ok++;
+      // the placed characters; the others (Latin letters, signs) keep their file time with the verse's correction
+      for (const j of b) {
+        const l = L[j];
+        const ps = l.parts.length ? l.parts : [...l.text].map((t, i, all) => ({ start: l.start + ((l.end - l.start) * i) / all.length, end: l.start + ((l.end - l.start) * (i + 1)) / all.length, text: t }));
+        const at = new Map<number, number>();
+        chars.forEach((c, i) => c.line === j && Number.isFinite(r.starts[i]) && at.set(c.part, r.starts[i]));
+        const starts = ps.map((p, i) => at.get(i) ?? p.start + sh + med);
+        for (let i = 1; i < starts.length; i++) if (starts[i] < starts[i - 1]) starts[i] = starts[i - 1];
+        const out = ps.map((p, i) => {
+          const len = Math.max(0.08, p.end - p.start);
+          const nx = i + 1 < starts.length ? starts[i + 1] : Infinity;
+          return { start: starts[i], end: Math.max(starts[i] + 0.08, Math.min(starts[i] + len * 1.6, nx)), text: p.text };
+        });
+        faParts.current.set(j, out);
+        changed = true;
+      }
+    }
+    return changed;
+  };
+  // the speech-alignment model (extension 0.6.0 and later): which lyric characters it should listen for
+  const alignOn = backing && saved?.kind === 'lrc' && !!baseChart?.lines.length && verNum(ext.version) >= verNum('0.6.0');
+  useEffect(() => {
+    alignPlanRef.current = null;
+    faParts.current.clear();
+    faDone.current.clear();
+    faStats.current = { verses: 0, ok: 0, dev: [], conf: [] };
+    if (!alignOn || !baseChart) return;
+    let off = false;
+    void (async () => {
+      const v = await loadVocab();
+      if (!v || off) return;
+      const lines = baseChart.lines.map((l) => (l.parts.length ? l.parts.map((p) => p.text) : [...l.text]));
+      // the model writes Simplified Chinese: character by character (a separator keeps them apart)
+      const sim = (await simplified(lines.map((cs) => cs.join('\u0001')).join('\u0002'))).split('\u0002').map((x) => x.split('\u0001'));
+      if (off || sim.length !== lines.length) return;
+      const plan = alignPlan(sim.map((cs, i) => (cs.length === lines[i].length ? cs : [])), v);
+      if (plan.ids.length < 5) return;
+      const tag = `${song.id}:${saved?.ref ?? ''}:${plan.ids.length}`;
+      alignStore.current.reset(tag);
+      alignPlanRef.current = { tag, chars: plan.chars, ids: plan.ids, col: new Map(plan.ids.map((id, i) => [id, i + 1])) };
+      extPost({ type: 'align-ids', tag, ids: plan.ids, modelUrl: MODEL_BASE + ALIGN_MODEL, dur: transport.current?.duration() || 0 });
+    })();
+    return () => {
+      off = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alignOn, baseChart, song.id, saved?.ref]);
+  useEffect(() => onAlign((m) => alignStore.current.add(m)), []);
+  // the engine may have been opened again (Chrome closes quiet ones): it hears the request again now and then
+  useEffect(() => {
+    if (phase !== 'live') return;
+    const id = window.setInterval(() => {
+      const pl = alignPlanRef.current;
+      if (pl) extPost({ type: 'align-ids', tag: pl.tag, ids: pl.ids, modelUrl: MODEL_BASE + ALIGN_MODEL, dur: transport.current?.duration() || 0 });
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [phase]);
   useEffect(() => {
     if (phase !== 'live' || saved?.kind !== 'lrc' || !baseChart?.lines.length) return;
     const chart = baseChart; // (the file's own timing: what is found here is what moves it)
@@ -615,6 +747,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         typeof b === 'number' ? [-b, b] : b,
       );
       const next = per.map((o) => Math.round((o - off0) * 10) / 10);
+      if (placeVerses(chart, per)) setPartsVer((v) => v + 1);
       // lines heard to their end: where the voice is, character by character (worked out once per place)
       let fresh = false;
       chart.lines.forEach((l, j) => {
@@ -759,6 +892,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       lines: lines.slice(0, 30).map((l) => Math.round(l.start * 100) / 100),
       // how far each verse was moved from the whole-song shift (KTV lyrics over the original singer)
       warp: warpRef.current ? [...new Set(warpRef.current)].slice(0, 12) : null,
+      fa: alignPlanRef.current ? { ...faStats.current, frames: alignStore.current.size, eng: (st?.diag as { align?: unknown } | undefined)?.align ?? null } : null,
       heard: { from: Math.round(ln.heardFrom() * 10) / 10, edge: Math.round(ln.edge * 10) / 10, secs: Math.round(ln.heard()), first: ln.firstSinging(), onsets: ln.onsets(0.35, 60), notes: ln.all().length },
       align,
       ua: navigator.userAgent.slice(0, 160),

@@ -109,6 +109,7 @@ function pitchFeed(t: number, voc: Float32Array[], inst?: Float32Array[], q = 1,
   const n = voc[0].length >> 1;
   if (!n) return;
   const mono = down(voc);
+  alignFeed(t, mono);
   const im = inst ? down(inst) : new Float32Array(n);
   const end = P.t + P.buf.length / PR;
   if (!P.buf.length || Math.abs(t - end) > 0.05) {
@@ -143,6 +144,134 @@ function pitchFeed(t: number, voc: Float32Array[], inst?: Float32Array[], q = 1,
   P.ibuf = P.ibuf.slice(pos);
   P.t += pos / PR;
 }
+
+// ── Lyrics alignment: the separated vocal, at 16 kHz, in 1 s blocks; windows of 10 s (with 1 s of
+// context either side) go to the speech-alignment model once they are complete. ──
+const AR = 16000;
+const AW = 10;
+const A = {
+  url: '',
+  tag: '',
+  ids: null as Int32Array | null,
+  w: null as Worker | null,
+  ready: false,
+  loading: false,
+  busy: false,
+  failed: '',
+  dur: 0,
+  blocks: new Map<number, { x: Float32Array; m: Uint8Array; n: number }>(),
+  done: new Set<number>(),
+  runs: 0,
+  ms: 0,
+  fedAt: 0,
+  maxB: -1,
+  video: '',
+};
+function alignFeed(t: number, mono: Float32Array) {
+  // kept from the start of the song even before the page names the lyrics (they often arrive later)
+  if (A.blocks.size > 480) return; // (8 minutes: more is no song)
+  A.fedAt = performance.now();
+  A.maxB = Math.max(A.maxB, Math.floor((t + mono.length / PR) ));
+  const ratio = PR / AR;
+  const n = Math.floor(mono.length / ratio);
+  for (let i = 0; i < n; i++) {
+    const g = Math.floor(t * AR) + i;
+    if (g < 0) continue;
+    const src = i * ratio;
+    const i0 = src | 0;
+    const v = mono[i0] + ((mono[Math.min(i0 + 1, mono.length - 1)] ?? 0) - mono[i0]) * (src - i0);
+    const b = Math.floor(g / AR);
+    let blk = A.blocks.get(b);
+    if (!blk) A.blocks.set(b, (blk = { x: new Float32Array(AR), m: new Uint8Array(AR), n: 0 }));
+    const o = g - b * AR;
+    if (!blk.m[o]) {
+      blk.m[o] = 1;
+      blk.n++;
+    }
+    blk.x[o] = v;
+  }
+}
+async function alignLoad() {
+  if (A.ready || A.loading || !A.url) return;
+  A.loading = true;
+  try {
+    const bytes = await fetchModel(A.url);
+    const w = new Worker(chrome.runtime.getURL('alignworker.js'), { type: 'module' });
+    await new Promise<void>((ok, bad) => {
+      w.onmessage = (e) => (e.data.type === 'ready' ? ok() : bad(new Error(e.data.message)));
+      w.onerror = (e) => bad(new Error(e.message || 'align worker failed'));
+      w.postMessage({ type: 'init', bytes, wasmPaths: chrome.runtime.getURL('ort/') }, [bytes]);
+    });
+    A.w = w;
+    A.ready = true;
+  } catch (e: any) {
+    A.failed = String(e?.message ?? e);
+  } finally {
+    A.loading = false;
+  }
+}
+const b64 = (u: Uint8Array) => {
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+function alignTick() {
+  if (!A.ids || !A.ready || A.busy || !A.w) return;
+  // (the song's last second is only as long as what is left of the song)
+  // the song's end: its last second is only as long as what is left; no sound for a while = the end
+  const ended = A.maxB >= 0 && performance.now() - A.fedAt > 2500;
+  // (a second with small gaps in it is complete enough: the model hears around them)
+  // (a second the sound has gone 3 s past without filling was silence: nothing more comes for it)
+  const full = (b: number) => (ended && b >= A.maxB) || b < A.maxB - 3 || (A.blocks.get(b)?.n ?? 0) >= AR * (ended ? 0.4 : 0.8) * Math.max(0.05, Math.min(1, A.dur > 0 ? A.dur - b : 1));
+  const last = A.dur > 0 ? Math.ceil(A.dur) : ended ? A.maxB + 1 : Infinity;
+  // the earliest window not done whose audio is all here
+  let k = -1;
+  const keys = [...A.blocks.keys()].sort((x, y) => x - y);
+  for (const b of keys) {
+    const kk = Math.floor(b / AW);
+    if (A.done.has(kk)) continue;
+    const from = Math.max(0, kk * AW - 1);
+    const to = Math.min(last, kk * AW + AW + 1);
+    let ok = true;
+    for (let i = from; i < to; i++) if (!full(i)) ok = false;
+    if (ok) {
+      k = kk;
+      break;
+    }
+  }
+  if (k < 0) return;
+  const from = Math.max(0, k * AW - 1);
+  const to = Math.min(last, k * AW + AW + 1);
+  const audio = new Float32Array((to - from) * AR);
+  for (let i = from; i < to; i++) {
+    const blk = A.blocks.get(i);
+    if (blk) audio.set(blk.x, (i - from) * AR);
+  }
+  A.busy = true;
+  const tag = A.tag;
+  const ids = A.ids;
+  const t0 = performance.now();
+  const w = A.w;
+  w.onmessage = (e) => {
+    A.busy = false;
+    A.done.add(k);
+    if (e.data.type !== 'out' || tag !== A.tag) return;
+    A.runs++;
+    A.ms += performance.now() - t0;
+    const { T, K, q } = e.data as { T: number; K: number; q: Uint8Array };
+    // keep the frames of this window's own 10 s (the context either side is there only to help)
+    const f0 = Math.round((k * AW - from) * 25);
+    const f1 = Math.min(T, Math.round((k * AW + AW - from) * 25));
+    if (f1 <= f0) return;
+    toPage({ type: 'align', tag, t0: from + f0 / 25, fps: 25, n: f1 - f0, k: K, q: b64(q.subarray(f0 * K, f1 * K)) } as any);
+    // blocks no window needs any more (all windows before them done)
+    let low = 0;
+    while (A.done.has(low)) low++;
+    for (const b of [...A.blocks.keys()]) if (b < low * AW - 2) A.blocks.delete(b);
+  };
+  w.postMessage({ type: 'run', id: k, audio, ids }, [audio.buffer]);
+}
+setInterval(alignTick, 400);
 
 function P0() {
   return P;
@@ -976,7 +1105,7 @@ setInterval(() => {
     }
     toPage({
       type: 'status', state: S.loadingModel ? 'loading' : 'running', mode: S.using, speed: S.speed, buffered: ahead,
-      diag: { hq: K ? { have: Math.round(K.haveSecs()), dur: Math.round(K.dur), used: Math.round(KS.used), live: Math.round(KS.live), cost: Math.round(B.cost * 10) / 10, bg: Math.round(B.speed * 100) / 100, bgEp: B.ep, kept: Math.round(KS.savedHave) } : null, ep: S.ep, epTimes: S.epTimes, blocks: S.blocks, lastTap: S.lastTap, segments: S.segs.length, played: S.played, resets: S.resets, clock: S.clock.t, playing: S.clock.playing, ctx: ctx.state, err: S.lastError },
+      diag: { hq: K ? { have: Math.round(K.haveSecs()), dur: Math.round(K.dur), used: Math.round(KS.used), live: Math.round(KS.live), cost: Math.round(B.cost * 10) / 10, bg: Math.round(B.speed * 100) / 100, bgEp: B.ep, kept: Math.round(KS.savedHave) } : null, ep: S.ep, epTimes: S.epTimes, align: { ready: A.ready, failed: A.failed || null, runs: A.runs, ms: A.runs ? Math.round(A.ms / A.runs) : 0, done: [...A.done], blocks: A.blocks.size, maxB: A.maxB, fill: [...A.blocks.entries()].sort((x, y) => x[0] - y[0]).slice(0, 24).map(([, b]) => Math.round((b.n / AR) * 100)), ids: A.ids?.length ?? 0 }, blocks: S.blocks, lastTap: S.lastTap, segments: S.segs.length, played: S.played, resets: S.resets, clock: S.clock.t, playing: S.clock.playing, ctx: ctx.state, err: S.lastError },
     });
   }
 }, 250);
@@ -1046,6 +1175,14 @@ chrome.runtime.onMessage.addListener((m: any, _s: unknown, reply: (x: unknown) =
     void work();
   } else if (msg.type === 'start') {
     S.running = true;
+    // a new song: the last one's vocal goes (the same song started again keeps what was heard)
+    if ((msg as any).video !== A.video || !(msg as any).video) {
+      A.video = (msg as any).video ?? '';
+      A.blocks.clear();
+      A.done.clear();
+      A.maxB = -1;
+    }
+    A.dur = Number((msg as any).dur) || A.dur;
     P = newP();
     PB = newP();
     const sm = msg as any;
@@ -1100,6 +1237,16 @@ chrome.runtime.onMessage.addListener((m: any, _s: unknown, reply: (x: unknown) =
         })
         .catch((e) => toPage({ type: 'status', state: 'fallback', mode: 'classic', message: String(e?.message ?? e) }));
     }
+  } else if ((msg as any).type === 'align-ids') {
+    const am = msg as any;
+    if (am.tag !== A.tag) {
+      A.tag = am.tag;
+      A.done.clear();
+    }
+    A.ids = Int32Array.from([0, ...(am.ids as number[])]);
+    if (Number(am.dur) > 0) A.dur = Number(am.dur);
+    if (am.modelUrl) A.url = am.modelUrl;
+    void alignLoad();
   } else if ((msg as any).type === 'preload') {
     // a song page opened: get the light AI ready before the singer presses start
     if (!S.lite && !S.liteLoading && (msg as any).liteBase) {
