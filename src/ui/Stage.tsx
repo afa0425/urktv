@@ -296,6 +296,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const alignHist = useRef<number[]>([]);
   /** The first line was placed on the first singing heard (once per song). */
   const firstFit = useRef(false);
+  /** A start that got nothing from the extension was reported (once per song page). */
+  const stuckSent = useRef(false);
   const lastRestart = useRef(0);
   const [hold, setHold] = useState<number | null>(null); // mid-song wait: progress 0-100
   // gray bars made live by the extension (songs without prepared bars)
@@ -1291,6 +1293,25 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
           // then it is remembered, and the next songs start at once)
           // (model loaded yet no backing in 8 s: this computer is too slow for it; still loading: maybe just the download)
           if (engineMode() === 'ai' && waited > START_WAIT) useBasic(st?.mode === 'ai');
+          // nothing comes from the extension at all (no status, or it hears no sound): never stuck here —
+          // the MV plays with its own sound, and what the extension said goes to the diagnostics
+          if (waited > START_WAIT + 4000 && !stuckSent.current) {
+            stuckSent.current = true;
+            try {
+              void fetch('/api/diag', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({
+                why: 'stuck', song: song.id, waitMs: Math.round(waited), present: extRef.current.present, ext: extRef.current.version, consent: ext.consent ?? null,
+                status: st ? JSON.stringify(st).slice(0, 3000) : null, lead: Math.round(tr.lead.time() * 10) / 10, leadPlaying: tr.lead.playing(), main: Math.round(tr.main.time() * 10) / 10,
+                ua: navigator.userAgent.slice(0, 160), cores: navigator.hardwareConcurrency,
+              }) }).catch(() => {});
+            } catch {
+              /* diagnostics are never in the way */
+            }
+            tr.fallbackToOriginal();
+            extPost({ type: 'stop' });
+            setBackingFailed(true);
+            setPrep(null);
+            return false;
+          }
           // nothing usable from the extension at all after 12 s (it does not answer, cannot hear the video…):
           // the MV plays with its own sound, so the singer is never left waiting; and we are told why
           if (waited > START_WAIT + 4000 && !((st?.buffered ?? 0) >= 1)) {
@@ -1900,7 +1921,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                       {ext.status.buffered !== undefined && phase === 'live' ? ' · ' + t('ext.ahead', { s: Math.max(0, ext.status.buffered).toFixed(1) }) : ''}
                     </small>
                   )}
-                  {basic && (
+                  {basic && !backingFailed && (
                     <div className="notice warn small">
                       這台電腦算乾淨伴奏比歌慢，所以改成「原唱小聲陪唱」（不給悶悶的伴奏）。
                       <button
