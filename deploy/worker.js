@@ -472,10 +472,16 @@ export default {
       key = 'index.html';
       ({ value, metadata } = await env.SITE.getWithMetadata(key, { type: 'arrayBuffer', cacheTtl: 60 }));
     }
-    if (value === null) return new Response('Not found', { status: 404 });
+    // a big file (an AI model) is kept in parts of 20 MB: hand them out one after the other as one file
+    let parts = null;
+    if (value === null && key.includes('.')) {
+      const man = await env.SITE.get(key + '.parts.json', { type: 'json', cacheTtl: ttl });
+      if (man && man.parts > 0) parts = man;
+    }
+    if (value === null && !parts) return new Response('Not found', { status: 404 });
     const ext = key.split('.').pop().toLowerCase();
     const h = new Headers({ 'content-type': TYPES[ext] || 'application/octet-stream' });
-    h.set('cache-control', key.startsWith('assets/') ? 'private, max-age=31536000, immutable' : key.startsWith('models/') ? 'private, max-age=86400' : 'no-cache');
+    h.set('cache-control', key.startsWith('assets/') ? 'private, max-age=31536000, immutable' : key.startsWith('models/') ? 'private, max-age=2592000' : 'no-cache');
     h.set('x-robots-tag', 'noindex, nofollow');
     if (key === 'import.html' || key === 'bench.html') {
       // the import page runs cross-origin isolated (multi-threaded AI)
@@ -494,6 +500,20 @@ export default {
       h.set('content-range', `bytes ${start}-${end}/${size}`);
       h.set('accept-ranges', 'bytes');
       return new Response(value.slice(start, end + 1), { status: 206, headers: h });
+    }
+    if (parts) {
+      h.set('content-length', String(parts.size));
+      const name = key;
+      let i = 0;
+      const body = new ReadableStream({
+        async pull(ctrl) {
+          if (i >= parts.parts) return ctrl.close();
+          const piece = await env.SITE.get(`${name}.part${i++}`, { type: 'arrayBuffer', cacheTtl: ttl });
+          if (piece === null) return ctrl.error(new Error('missing part'));
+          ctrl.enqueue(new Uint8Array(piece));
+        },
+      });
+      return new Response(body, { headers: h });
     }
     return new Response(value, { headers: h });
   },

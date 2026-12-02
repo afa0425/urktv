@@ -118,3 +118,19 @@ if '--no-password' in sys.argv:
 call('POST', f'/workers/scripts/{NAME}/subdomain', {'enabled': True, 'previews_enabled': True})
 sub = call('GET', '/workers/subdomain')['result']['subdomain']
 print(f'URL https://{NAME}.{sub}.workers.dev/')
+
+# 5. the AI models must really come down whole (they are kept in parts; a broken Worker once served none)
+import time as _t
+import urllib.request as _u
+_t.sleep(3)
+for key, p in sorted(files):
+    if key.startswith('models/') and os.path.getsize(p) > 20 * 1024 * 1024:
+        try:
+            with _u.urlopen(_u.Request(f'https://{NAME}.{sub}.workers.dev/{key}', headers={'User-Agent': 'urktv-deploy'}), timeout=120) as r:
+                n = sum(len(c) for c in iter(lambda: r.read(1 << 20), b''))
+        except Exception as e:
+            n = f'error {e}'
+        ok = n == os.path.getsize(p)
+        print(('  ok  ' if ok else '  BROKEN ') + key, n)
+        if not ok:
+            sys.exit(f'model {key} does not download whole from the live site')
