@@ -12,6 +12,7 @@ import { runWorker } from '../separate/client';
 import { fromInt16, getLocal, isLocal } from '../separate/db';
 import { computeHighlights, isCatalog, loadCatalog, type Layered } from '../core/catalog';
 import { LiveNotes, offsetBounds } from '../core/liveNotes';
+import { followLines } from '../core/follow';
 import { ExtUpdate } from './ExtUpdate';
 import { NewVersion } from './NewVersion';
 import { Prep } from './Prep';
@@ -44,6 +45,8 @@ if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (win
 const PRE_MAX = 14;
 
 /** About how long a lyric line takes to sing (web lyrics only give when it starts). */
+/** How loud the original plays when it sings along on a computer too slow for a clean backing. */
+const QUIET = 0.45;
 const sungDur = (text: string) => Math.max(1, text.replace(/\s/g, '').length * 0.33 + 0.4);
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -120,7 +123,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const changeMusic = (v: number) => {
     setMusicVol(v);
     localStorage.setItem('urktv.music', String(v));
-    extPost({ type: 'volume', level: v } as any);
+    extPost({ type: 'volume', level: v * (extRef.current.fellBack ? QUIET : 1) } as any);
   };
   const comboRef = useRef(0);
   const howlRef = useRef(false);
@@ -130,7 +133,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 1700);
   };
 
-  const chart: Chart | null = useMemo(() => {
+  const baseChart: Chart | null = useMemo(() => {
     if (isDemo) return demoChart();
     if (own) return local ? { title: local.title, notes: local.notes, lines: local.lines, hasPitch: local.notes.length > 0 } : null;
     if (!saved) return null;
@@ -140,6 +143,22 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       return null;
     }
   }, [isDemo, own, local, saved?.raw, saved?.kind]);
+  /** Lyrics following the singer: how far each line is moved from the file's own timing (seconds),
+   *  for an MV that is not the recording the lyrics were timed to. Null: the file's timing as it is. */
+  const [warp, setWarp] = useState<number[] | null>(null);
+  const chart: Chart | null = useMemo(() => {
+    if (!baseChart || !warp || warp.length !== baseChart.lines.length) return baseChart;
+    const lines = baseChart.lines.map((l, j) => {
+      const d = warp[j];
+      const start = l.start + d;
+      // a line never runs into the next one
+      const next = j + 1 < baseChart.lines.length ? baseChart.lines[j + 1].start + warp[j + 1] : Infinity;
+      const end = Math.max(start + 0.3, Math.min(l.end + d, next));
+      // the file's word times belong to another recording: the line lights up whole
+      return { ...l, start, end, parts: [{ start, end: start + 0.3, text: l.text }] };
+    });
+    return { ...baseChart, lines };
+  }, [baseChart, warp]);
   const guide = !!chart?.hasPitch;
   // a catalog song without hosted audio plays its YouTube MV (with the original vocal), like KAREOKIE's web
   const hasAudio = !!local && local.inst.length > 0;
@@ -378,6 +397,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     lineJudge.current = { done: new Set(), stars: 0 };
     setStars(0);
     firstFit.current = false;
+    setWarp(null);
     setCombo(0);
   }, [chart, guide, cfg.difficulty, run]);
   useEffect(() => {
@@ -543,8 +563,21 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   // lyrics from the web follow the album, the MV often has an intro: line them up with where the
   // separated vocal actually sings (until you fix them by hand)
   useEffect(() => {
-    if (phase !== 'live' || saved?.kind !== 'lrc' || !chart?.lines.length) return;
+    if (phase !== 'live' || saved?.kind !== 'lrc' || !baseChart?.lines.length) return;
+    const chart = baseChart; // (the file's own timing: what is found here is what moves it)
+    /** each line goes to where the original singer starts it (see core/follow) */
+    const follow = () => {
+      const vd = transport.current?.duration() || 0;
+      const b = offsetBounds(vd, saved.dur ?? 0);
+      if (b === null || saved.mine || !liveNotes.current.has()) return setWarp((w) => (w ? null : w));
+      const off0 = (saved.offsetMs ?? 0) / 1000;
+      const ln = liveNotes.current;
+      const per = followLines(chart.lines, off0, ln.all(), [ln.heardFrom(), ln.edge], typeof b === 'number' ? [-b, b] : b);
+      const next = per.map((o) => Math.round((o - off0) * 10) / 10);
+      setWarp((w) => (w && w.length === next.length && w.every((x, i) => Math.abs(x - next[i]) < 0.15) ? w : next.some((x) => x !== 0) ? next : w ? null : w));
+    };
     const id = window.setInterval(() => {
+      follow();
       if (manualLyrics.current || saved.locked) return;
       const lines = chart.lines.filter((l) => l.text.trim()).map((l) => ({ start: l.start, end: Math.min(l.end, l.start + sungDur(l.text)) }));
       // the MV is as long as the recording the lyrics were timed to: they are right as they are
@@ -592,7 +625,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     }, 2000);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, saved?.kind, saved?.offsetMs, saved?.locked, chart]);
+  }, [phase, saved?.kind, saved?.offsetMs, saved?.locked, saved?.mine, baseChart]);
 
   /** The singer moves the lyrics earlier or later; they then stay where the singer put them. */
   const nudgeLyrics = (sec: number) => {
@@ -712,7 +745,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const changeVocal = (v: number) => {
     setVocal(v);
     if (transport.current instanceof LocalTransport) transport.current.setVocal(v);
-    if (transport.current instanceof DualTransport) extPost({ type: 'vocal', level: v });
+    if (transport.current instanceof DualTransport) extPost({ type: 'vocal', level: extRef.current.fellBack ? 1 : v });
   };
 
   /** Key change for your own song: re-pitch the backing and the guide vocal from the originals. */
@@ -782,9 +815,14 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     return () => window.removeEventListener('keydown', on);
   }, []);
   useEffect(() => {
-    if (phase === 'live' && backing && musicVol !== 1) extPost({ type: 'volume', level: musicVol } as any);
+    if (phase !== 'live' || !backing) return;
+    // a computer too slow for a clean backing: the original, quietly, sings along instead of a muffled one
+    if (basic) extPost({ type: 'vocal', level: 1 });
+    else extPost({ type: 'vocal', level: vocalRef.current });
+    if (musicVol !== 1 || basic) extPost({ type: 'volume', level: musicVol * (basic ? QUIET : 1) } as any);
+    else extPost({ type: 'volume', level: 1 } as any);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, backing]);
+  }, [phase, backing, basic]);
   const [howl, setHowl] = useState(false);
   // hearing yourself follows the settings while the mic runs
   useEffect(() => {
@@ -1141,7 +1179,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     // the video and its length: the backing worked out here is kept on this computer per video
     const vid = ytCat ? live.current.layered?.video?.id : song.id;
     const tr0 = transport.current;
-    return { type: 'start', lead: LEAD, vocal: vocalRef.current, mode: engineMode(), modelUrl: testUrl || MODEL_BASE + md.file, ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: MODEL_BASE + MODELS.mid.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
+    return { type: 'start', lead: LEAD, vocal: extRef.current.fellBack ? 1 : vocalRef.current, mode: engineMode(), modelUrl: testUrl || MODEL_BASE + md.file, ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: MODEL_BASE + MODELS.mid.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
   };
   /** How far ahead the lead player should run, and how much backing to have before (re)starting. */
   const plan = (_left: number) => {
@@ -1394,7 +1432,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
               <Prep
                 pct={hold}
                 label="伴奏跟上中"
-                sub={!basic && aiSpeed() > 0 && aiSpeed() < 1.1 ? '這台電腦算得比歌慢，可以改用基本伴奏' : undefined}
+                sub={!basic && aiSpeed() > 0 && aiSpeed() < 1.1 ? '這台電腦算得比歌慢，可以改成原唱小聲陪唱' : undefined}
                 onFast={!basic ? () => useBasic(true) : undefined}
               />
             )}
@@ -1782,7 +1820,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                   )}
                   {basic && (
                     <div className="notice warn small">
-                      這台電腦算乾淨伴奏比歌慢，現在用的是基本伴奏（聲音會比較悶）。
+                      這台電腦算乾淨伴奏比歌慢，所以改成「原唱小聲陪唱」（不給悶悶的伴奏）。
                       <button
                         className="btn small"
                         onClick={() => {
