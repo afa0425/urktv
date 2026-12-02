@@ -54,8 +54,9 @@ export function wantLang(videoTitle: string, known?: string | null): Lang | null
   // Japanese / Korean writing in the title, more of it than Chinese (a title that only adds a Korean
   // translation of a Chinese name is still a Chinese song)
   const han = (videoTitle.match(/[\u4e00-\u9fff]/g) ?? []).length;
-  if ((videoTitle.match(/[\u3040-\u30ff]/g) ?? []).length >= Math.max(2, han)) return 'ja';
-  if ((videoTitle.match(/[\uac00-\ud7af]/g) ?? []).length >= Math.max(2, han)) return 'ko';
+  // (a singer's name in katakana, "ジェイ・チョウ", is no Japanese song: hiragana is, or mostly katakana)
+  if ((videoTitle.match(/[\u3041-\u309f]/g) ?? []).length >= 2 || (videoTitle.match(/[\u30a1-\u30fa\u30fc]/g) ?? []).length > Math.max(2, han * 2)) return 'ja';
+  if ((videoTitle.match(/[\uac00-\ud7af]/g) ?? []).length > Math.max(2, han * 2)) return 'ko';
   return null;
 }
 

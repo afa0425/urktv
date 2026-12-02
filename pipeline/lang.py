@@ -58,9 +58,10 @@ def want_lang(video_title: str, known=None):
     # Korean translation of a Chinese name is still a Chinese song)
     t = video_title or ''
     han = len(re.findall(r'[\u4e00-\u9fff]', t))
-    if len(re.findall(r'[\u3040-\u30ff]', t)) >= max(2, han):
+    # (a singer's name in katakana, "ジェイ・チョウ", is no Japanese song: hiragana is, or mostly katakana)
+    if len(re.findall(r'[\u3041-\u309f]', t)) >= 2 or len(re.findall(r'[\u30a1-\u30fa\u30fc]', t)) > max(2, han * 2):
         return 'ja'
-    if len(re.findall(r'[\uac00-\ud7af]', t)) >= max(2, han):
+    if len(re.findall(r'[\uac00-\ud7af]', t)) > max(2, han * 2):
         return 'ko'
     return None
 

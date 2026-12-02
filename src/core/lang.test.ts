@@ -37,7 +37,8 @@ describe('song language', () => {
     expect(langClash('yue', 'Beyond – 海闊天空', yueFormal)).toBe(false);
   });
   it('a Japanese song never gets a Chinese cover', () => {
-    expect(wantLang('【カラオケ】勇気100% / 光GENJI')).toBe('ja');
+    expect(wantLang('【カラオケ】勇気100% / 光GENJI', 'ja')).toBe('ja');
+    expect(wantLang('あいみょん - マリーゴールド【OFFICIAL MUSIC VIDEO】')).toBe('ja');
     expect(langClash('ja', '光GENJI – 勇氣100%', zhText)).toBe(true);
     expect(langClash('ja', '光GENJI – 勇氣100%', jaText)).toBe(false);
   });
@@ -47,6 +48,10 @@ describe('song language', () => {
   });
   it('a Chinese title with a Korean translation is still Chinese', () => {
     expect(wantLang('八三夭 831【想見你想見你想見你 Miss You 3000】電視劇「想見你상견니」片尾曲')).toBe(null);
+  });
+  it("a singer's name in katakana does not make a Chinese song Japanese", () => {
+    expect(wantLang('周杰倫Jay Chou(ジェイ・チョウ)【等你下課Waiting For You】Official MV')).toBe(null);
+    expect(wantLang('鄧麗君 Teresa Teng テレサ・テン - 甜蜜蜜 (Official Music Video)')).toBe(null);
   });
   it('the song list knows best', () => {
     expect(wantLang('海闊天空 MV', 'yue')).toBe('yue');
