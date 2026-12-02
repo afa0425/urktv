@@ -44,6 +44,8 @@ if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (win
 
 /** The lead player runs at most this far (seconds) before the singer presses start. */
 const PRE_MAX = 14;
+/** Longest wait for the AI after start is pressed (ms): then the song starts anyway. */
+const START_WAIT = 8000;
 
 /** About how long a lyric line takes to sing (web lyrics only give when it starts). */
 /** How loud the original plays when it sings along on a computer too slow for a clean backing. */
@@ -1177,7 +1179,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
    * What the extension runs live: the clean (mid-weight) model. The basic one only where the clean
    * one cannot keep up with the song (a slow computer), or could not load.
    */
-  const engineMode = () => (extRef.current.fellBack ? 'lite' : 'ai');
+  // (the original singing along quietly needs no AI for its sound: the instant cut, which also gives the bars)
+  const engineMode = (): 'ai' | 'classic' => (extRef.current.fellBack ? 'classic' : 'ai');
   const slowSince = useRef(0);
   /** This computer was too slow for the clean model the last time (looked at again after a week). */
   const knownSlow = () => Date.now() - Number(localStorage.getItem('urktv.midSlow2') || 0) < 86400e3;
@@ -1214,8 +1217,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   };
   /** How far ahead the lead player should run, and how much backing to have before (re)starting. */
   const plan = (_left: number) => {
-    const st = extRef.current.status;
-    if (st?.mode === 'classic' && engineMode() === 'lite') return { ahead: 2, resume: 1.5 }; // nothing could load
+    // the original quietly: ready at once (the lead keeps the distance it has: shrinking it would pause it)
+    if (engineMode() === 'classic') return { ahead: leadGap.current, resume: 1 };
     return { ahead: leadGap.current, resume: 2 };
   };
 
@@ -1263,6 +1266,18 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         () => {
           started = true;
           setPrep(null);
+          // how long the start took on this computer, and why (the site's own diagnostics: no sound, no words)
+          try {
+            const st = extRef.current.status;
+            const dg = (st?.diag ?? {}) as Record<string, unknown>;
+            void fetch('/api/diag', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({
+              why: 'start', song: song.id, waitMs: Math.round(performance.now() - t0), mode: st?.mode, state: st?.state, speed: st?.speed,
+              basic: !!extRef.current.fellBack, ext: extRef.current.version, ep: dg.ep ?? null, epTimes: dg.epTimes ?? null,
+              cores: navigator.hardwareConcurrency, mem: (navigator as { deviceMemory?: number }).deviceMemory ?? null, preroll: prerolled.current,
+            }) }).catch(() => {});
+          } catch {
+            /* diagnostics are never in the way */
+          }
           // the distance the lead has now is the distance it keeps
           leadGap.current = Math.max(LITE_AHEAD, Math.min(PRE_MAX + 1, tr.lead.time() - tr.main.time()));
           tr.ahead = leadGap.current;
@@ -1270,11 +1285,15 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         () => {
           const st = extRef.current.status;
           const waited = performance.now() - t0;
-          // the clean model never got going on this computer: the basic one, so the song can start
-          if (engineMode() === 'ai' && st?.mode !== 'ai' && waited > 30000) useBasic(false);
+          // the clean model is not ready after a few seconds (first download, slow start): the song
+          // starts now with the original singing along quietly; the next song has the model ready
+          // (also when the model is there but this computer is too slow to have backing ready in time:
+          // then it is remembered, and the next songs start at once)
+          // (model loaded yet no backing in 8 s: this computer is too slow for it; still loading: maybe just the download)
+          if (engineMode() === 'ai' && waited > START_WAIT) useBasic(st?.mode === 'ai');
           if (st?.mode === 'ai') noteSpeed(st.speed);
           if (engineMode() === 'ai' && st?.mode === 'ai' && clearlySlow()) useBasic(true);
-          if (engineMode() === 'lite' && st?.mode !== 'lite' && waited < 45000) return false;
+          // (singing starts within seconds, whatever is still loading: never a long wait)
           if (engineMode() === 'ai' && st?.mode !== 'ai') return false;
           const pl = plan(tr.duration() || 300);
           // as soon as a little backing is ready
