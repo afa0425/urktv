@@ -147,7 +147,7 @@ export function drawDualLane(ctx: CanvasRenderingContext2D, w: number, h: number
   // one big lane (the original's notes, your voice riding on them) and a slim strip of your own
   // notes underneath, like the KTV apps people know
   const past = 2.2;
-  const wantFuture = i.knownTo === undefined ? 5.2 : Math.max(2.8, Math.min(5.2, i.knownTo - i.now - 0.2));
+  const wantFuture = i.knownTo === undefined ? 5.2 : Math.max(2.8, Math.min(6.5, i.knownTo - i.now - 0.2));
   s.future = s.future === undefined ? wantFuture : s.future + (wantFuture - s.future) * 0.03;
   const future = s.future;
   const span = 12;

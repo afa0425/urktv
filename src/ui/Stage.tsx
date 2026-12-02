@@ -18,7 +18,8 @@ import { NewVersion } from './NewVersion';
 import { Prep } from './Prep';
 import { cheer } from './cheers';
 import { playSfx, SFX, type SfxKind } from '../audio/sfx';
-import { findKrc, findLyrics, lyricsByRef, nameFormsOf } from '../core/lyricsSearch';
+import { findKrc, findLyrics, hitClash, lyricsByRef, nameFormsOf, type LrcHit } from '../core/lyricsSearch';
+import { wantLang } from '../core/lang';
 import { loadSheet, shareBars, shareLyricTiming, unpackBars, type Sheet } from '../core/sheet';
 import { loadPitch, savePitch } from '../core/songCache';
 import { drawDualLane, meanOffset, type DualState } from './dualLane';
@@ -36,7 +37,7 @@ interface Props {
 }
 
 /** Version of the lyrics search; lyrics saved by an older one are looked up again. */
-const LYRICS_V = 6;
+const LYRICS_V = 7;
 // ?debug: the lyrics search can be tried from the console
 if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (window as any).urktvFindLyrics = findLyrics;
 
@@ -209,6 +210,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   // would otherwise stay on this computer for good; only what the singer placed by hand since is kept)
   const staleAuto = saved?.kind === 'lrc' && !!saved.auto && saved.auto !== LYRICS_V && !saved.mine && !saved.name?.startsWith('manual');
   const hint = song.artist && song.name ? { artist: song.artist, name: song.name } : undefined;
+  /** The language this MV is sung in (our list, else its title): lyrics in another one are never used. */
+  const wantLyr = wantLang(song.mv || title, song.lang);
+  const sameLang = <T extends LrcHit | null>(h: T): T | null => (h && hitClash(h, wantLyr) ? null : h);
   const [lyricBusy, setLyricBusy] = useState(false);
   // a song from the charts is searched once, by its known singer and name (not again when the MV's title arrives)
   const lyricKey = hint ? `${hint.artist}|${hint.name}` : title;
@@ -241,6 +245,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       let off = false;
       void lyricsByRef(sl.ref, sl.name, sl.dur).then((hit) => {
         if (off) return;
+        // (a shared choice in another language than this MV: not used)
+        if (hit && hitClash(hit, wantLyr)) hit = null;
         if (hit) charts.set((c) => ({ ...c, [song.id]: fromHit(hit, { offsetMs, locked: true, shared: true }) }));
         else setSheet({ ...sheet!, lyr: null }); // that file is gone: look for lyrics the usual way
       });
@@ -260,9 +266,10 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}（KTV 逐字）` : title, song.lrcDur ?? 0).catch(() => null)
         : Promise.resolve(null)
       )
-        .then((pin) => pin ?? (hint ? findKrc(nameFormsOf(hint.artist), nameFormsOf(hint.name), transport.current?.duration() || 0).catch(() => null) : null))
-        .then((ktv) => ktv ?? (song.lrcRef ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}` : title, song.lrcDur ?? 0) : null))
-        .then((pinned) => pinned ?? findLyrics(song.mv || title, transport.current?.duration() || 0, hint))
+        .then(sameLang)
+        .then((pin) => pin ?? (hint ? findKrc(nameFormsOf(hint.artist), nameFormsOf(hint.name), transport.current?.duration() || 0, wantLyr).catch(() => null) : null))
+        .then((ktv) => ktv ?? (song.lrcRef ? lyricsByRef(song.lrcRef, hint ? `${hint.artist} – ${hint.name}` : title, song.lrcDur ?? 0).then(sameLang) : null))
+        .then((pinned) => pinned ?? findLyrics(song.mv || title, transport.current?.duration() || 0, hint, 0, wantLyr))
         .then((hit) => {
         if (off) return;
         if (!hit) {
@@ -675,7 +682,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     if (!saved || lyricBusy) return;
     setLyricBusy(true);
     const alt = (saved.alt ?? 0) + 1;
-    findLyrics(song.mv || title, transport.current?.duration() || 0, hint, alt)
+    findLyrics(song.mv || title, transport.current?.duration() || 0, hint, alt, wantLyr)
       .then((hit) => {
         if (!hit) return;
         manualLyrics.current = false;
@@ -1557,7 +1564,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                         step={1}
                         value={drag ?? Math.floor(hud.time)}
                         aria-label={t('stage.seek')}
-                        style={{ ['--p' as string]: `${hud.dur ? ((drag ?? hud.time) / hud.dur) * 100 : 0}%` } as React.CSSProperties}
+                        style={{ ['--p' as string]: `${hud.dur ? ((drag ?? hud.time) / hud.dur) * 100 : 0}%`, ['--k' as string]: `${hud.dur ? Math.min(100, (Math.max(drag ?? hud.time, liveNotes.current.edge) / hud.dur) * 100) : 0}%` } as React.CSSProperties}
+                        title={liveNotes.current.edge > hud.time + 1 ? `AI 已經先算到 ${fmt(liveNotes.current.edge)}（藍色）` : undefined}
                         onChange={(e) => setDrag(Number(e.target.value))}
                         onPointerUp={() => drag !== null && (seekTo(drag), setDrag(null))}
                         onKeyUp={() => drag !== null && (seekTo(drag), setDrag(null))}

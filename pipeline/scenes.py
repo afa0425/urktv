@@ -17,7 +17,8 @@ import urllib.request
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (so it also runs with python -I)
-from charts import find_video, krc_near, name_fit, pair_video, title_fit
+from charts import find_video, krc_near, name_fit, pair_video, ref_clash, title_fit
+from lang import lang_clash, marked_lang, want_lang
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # key, name, line under it, the one big character on its card, and whether the decade filter leaves it alone
@@ -48,8 +49,13 @@ def book() -> list[dict]:
         line = line.strip()
         if not line or line.startswith('#'):
             continue
-        title, artist, era, tags = line.split('|')
-        out.append({'title': title, 'artist': artist, 'era': era, 'tags': tags.split(',')})
+        f = line.split('|')
+        title, artist, era, tags = f[:4]
+        tags = tags.split(',')
+        # the language it is sung in: a fifth field (yue, nan, ja, ko, en, zh), else Taiwanese for the
+        # Taiwanese scene, else nothing (Mandarin, or what the video's title says)
+        lang = (f[4].strip() if len(f) > 4 else '') or ('nan' if 'taiwanese' in tags else None)
+        out.append({'title': title, 'artist': artist, 'era': era, 'tags': tags, 'lang': lang})
     return out
 
 
@@ -70,7 +76,7 @@ def _ask(title: str, artist: str) -> list:
         return []
 
 
-def lyric_pick(title: str, artist: str, vdur: float) -> dict | None:
+def lyric_pick(title: str, artist: str, vdur: float, want=None) -> dict | None:
     """The public synced lyric file for this song whose recording is closest in length to the video."""
     best, score = None, 1e9
     asked = set()
@@ -82,6 +88,8 @@ def lyric_pick(title: str, artist: str, vdur: float) -> dict | None:
             if not c.get('syncedLyrics') or not c.get('id') or not title_fit(title, s2t(c.get('trackName') or '')):
                 continue
             if c['syncedLyrics'].count('[') < 8:
+                continue
+            if lang_clash(want, c.get('trackName') or '', c['syncedLyrics']):
                 continue
             d = abs((c.get('duration') or 0) - vdur) if vdur else 30
             # somebody else's song of the same name is worse than a longer cut of the right one
@@ -103,6 +111,7 @@ def main() -> None:
     ap.add_argument('--yt-dlp', default='yt-dlp')
     ap.add_argument('--pair', action='store_true', help='for songs whose video fits no lyric file in length, look for a video that does')
     ap.add_argument('--fresh', action='store_true', help='match every video again (default: keep the videos already in the file)')
+    ap.add_argument('--lang-check', action='store_true', help='read every pinned lyric file and drop the ones in another language than their video')
     a = ap.parse_args()
     known: dict[str, dict] = {}
     if not a.fresh and os.path.exists(a.out):
@@ -114,41 +123,55 @@ def main() -> None:
         who = '' if b['artist'] == '群星' else b['artist']
         k = known.get(b['title'] + '|' + b['artist'])
         v = lrc = None
+        L = b['lang']
         if k and k.get('video'):
             v = {'id': k['video'], 'title': k.get('videoTitle', ''), 'duration': k.get('duration')}
             lrc = k.get('lrc')
+            # a video of the song in another language (its Cantonese version…): look again
+            vl = marked_lang(v['title'])
+            if vl and vl != (L or 'zh') and not marked_lang(b['title']):
+                print('  language: video', b['title'], '-', b['artist'], '|', v['title'][:50], flush=True)
+                v = lrc = None
+        if v is not None:
+            # lyrics in another language than the video: not these
+            if lrc and a.lang_check and ref_clash(lrc['ref'], want_lang(v['title'], L)):
+                print('  language: lyrics', b['title'], '-', b['artist'], '|', v['title'][:40], lrc['ref'], flush=True)
+                lrc = None
+                time.sleep(0.2)
             # no KTV lyrics yet for the video we have: look for them
             if who and not (lrc and str(lrc.get('ref', '')).startswith('K:')):
-                kk = krc_near(b['title'], who, v.get('duration') or 0)
+                kk = krc_near(b['title'], who, v.get('duration') or 0, want_lang(v['title'], L))
                 time.sleep(0.4)
                 if kk:
                     lrc = kk
         fits = lambda: bool(v and lrc and v.get('duration') and abs(v['duration'] - lrc['dur']) <= 2.5)
         # nothing yet, or a video whose length fits no lyric file: choose the video and the lyrics together
         if who and (v is None or (a.pair and not fits())):
-            v2, k2 = pair_video(a.yt_dlp, b['title'], who)
+            v2, k2 = pair_video(a.yt_dlp, b['title'], who, L)
             # an official upload is never given up for somebody's re-upload, however well its length fits
             keep = v is not None and OFFICIAL.search(v.get('title') or '') and not (v2 and OFFICIAL.search(v2.get('title') or ''))
             if v2 and not keep and (v is None or (k2 and abs(k2['dur'] - (v2.get('duration') or 0)) <= 2.0)):
                 v, lrc = v2, k2 or (lrc if v is not None and v2['id'] == v['id'] else None)
         if v is None:
-            v = find_video(a.yt_dlp, b['title'], who, 0)
+            v = find_video(a.yt_dlp, b['title'], who, 0, L)
             time.sleep(0.3)
         if not v:
             print('NO VIDEO', b['title'], '-', b['artist'], flush=True)
             continue
         if not lrc:
-            lrc = lyric_pick(b['title'], who, v.get('duration') or 0)
+            lrc = lyric_pick(b['title'], who, v.get('duration') or 0, want_lang(v.get('title') or '', L))
             time.sleep(0.9)
         sync = fits()
         print(b['title'], '-', b['artist'], '->', v['id'], (v.get('title') or '')[:40], v.get('duration'), '| lyrics', lrc, 'SYNC' if sync else '', flush=True)
         songs.append({**b, 'video': v['id'], 'videoTitle': v.get('title', ''), 'duration': v.get('duration'), 'lrc': lrc, 'sync': sync})
+        if not L:
+            songs[-1].pop('lang', None)
     scenes = []
     for key, label, tag, mark, universal in SCENES:
         pick = [s for s in songs if (s['era'] in ('70', '80') if key == 'classic' else key in s['tags'])]
         # the ones whose lyrics need no guessing first
         pick.sort(key=lambda s: (not s['sync'], s['lrc'] is None))
-        items = [{k: s[k] for k in ('title', 'artist', 'era', 'video', 'videoTitle', 'duration', 'lrc', 'sync')} for s in pick]
+        items = [{k: s[k] for k in ('title', 'artist', 'era', 'video', 'videoTitle', 'duration', 'lrc', 'sync', 'lang') if k in s} for s in pick]
         scenes.append({'key': key, 'label': label, 'tag': tag, 'mark': mark, 'universal': universal, 'items': items})
     json.dump({'eras': [{'key': k, 'label': l} for k, l in ERAS], 'scenes': scenes}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     n = len(songs)

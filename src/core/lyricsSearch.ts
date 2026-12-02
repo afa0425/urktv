@@ -2,6 +2,8 @@
 // name out of the title, ask for both, score every answer and only accept one that matches the song.
 
 export interface LrcHit {
+  /** the file's own first line ("嘉宾 (粤语版) - 张远"): says which version it is */
+  head?: string;
   lrc: string;
   name: string;
   /** Length of the recording these lyrics were timed to (seconds; 0 = unknown). */
@@ -12,7 +14,8 @@ export interface LrcHit {
   ref?: string;
 }
 
-/** What the song list already knows about a song: better than guessing from the MV's title. */
+/** What the song list already knows about a song: better than guessing from the MV's title. */import { langClash, wantLang, type Lang } from './lang';
+
 export interface SongHint {
   artist: string;
   name: string;
@@ -258,7 +261,7 @@ interface KrcCand {
  * KTV lyrics (every character timed) for a song whose singer and name are known: the cut whose
  * recording is closest in length to the video. Null unless both the name and the singer match.
  */
-export async function findKrc(artists: string[], songs: string[], videoDur: number): Promise<LrcHit | null> {
+export async function findKrc(artists: string[], songs: string[], videoDur: number, want: Lang | null = null): Promise<LrcHit | null> {
   if (!artists.length || !songs.length) return null;
   await traditional('');
   const seen = new Map<string, KrcCand>();
@@ -282,22 +285,50 @@ export async function findKrc(artists: string[], songs: string[], videoDur: numb
     .filter((x) => x.song >= 0.75 && x.artist >= 0.6 && !/live|现场|現場|伴奏|dj|remix|片段|铃声|鈴聲/i.test(x.c.trackName))
     .filter((x) => !(videoDur > 0) || (x.c.duration >= videoDur * 0.6 && x.c.duration <= videoDur * 1.25))
     .sort((x, y) => x.off - y.off);
-  for (const { c } of fit.slice(0, 3)) {
+  for (const { c } of fit.slice(0, 6)) {
     const got = await getJson<{ krc: string }>(`/api/lyrics/krc/${c.id}/${c.key}`);
     if (!got?.krc) continue;
+    // the same song in another language (a Cantonese version of a Mandarin hit…) is not this MV's song
+    if (langClash(want, c.trackName, krcWords(got.krc))) continue;
     const text = await tidyKrc(got.krc, songs[0]);
     if (text.split('\n').length < 8) continue;
-    return { lrc: text, name: `${toTw!(c.artistName)} – ${toTw!(c.trackName)}（KTV 逐字）`, duration: c.duration || 0, count: fit.length, ref: `K:${c.id}:${c.key}` };
+    return { lrc: text, name: `${toTw!(c.artistName)} – ${toTw!(c.trackName)}（KTV 逐字）`, duration: c.duration || 0, count: fit.length, ref: `K:${c.id}:${c.key}`, head: krcHead(got.krc) };
   }
   return null;
 }
 
-export async function findLyrics(videoTitle: string, videoDur = 0, hint?: SongHint, skip = 0): Promise<LrcHit | null> {
+export async function findLyrics(videoTitle: string, videoDur = 0, hint?: SongHint, skip = 0, want: Lang | null = wantLang(videoTitle)): Promise<LrcHit | null> {
+  // a file in another language than the MV is passed over: the next one is tried (a few at most)
+  for (let k = skip; k < skip + 4; k++) {
+    const h = await findOne(videoTitle, videoDur, hint, k, want);
+    if (!h || !hitClash(h, want)) return h;
+  }
+  return null;
+}
+
+/** True when a lyric file is in another language than the MV (see core/lang). */
+export function hitClash(h: LrcHit, want: Lang | null): boolean {
+  return langClash(want, h.name + ' ' + (h.head ?? ''), h.lrc);
+}
+
+/** The words of a KTV file (its timing tags taken out), title line included. */
+function krcWords(krc: string): string {
+  return krc
+    .split(/\r?\n/)
+    .filter((r) => /^\s*\[\d+,\d+\]/.test(r))
+    .map((r) => r.replace(/\[[^\]]*\]|<[^>]*>/g, ''))
+    .join('\n');
+}
+function krcHead(krc: string): string {
+  return krcWords(krc).split('\n').find((l) => l.trim()) ?? '';
+}
+
+async function findOne(videoTitle: string, videoDur: number, hint: SongHint | undefined, skip: number, want: Lang | null): Promise<LrcHit | null> {
   // first choice: KTV lyrics, every character timed (the other files only say when a line starts)
   if (skip === 0) {
     const p = parseTitle(videoTitle);
     const known = hint && !/various artists|群星|合輯/i.test(hint.artist) ? nameForms(hint.artist) : [];
-    const k = await findKrc(hint ? [...new Set([...known, ...p.artists])] : p.artists, hint ? nameForms(hint.name) : p.songs, videoDur).catch(() => null);
+    const k = await findKrc(hint ? [...new Set([...known, ...p.artists])] : p.artists, hint ? nameForms(hint.name) : p.songs, videoDur, want).catch(() => null);
     if (k) return k;
   }
   const hit = await search(videoTitle, videoDur, hint, skip);
@@ -387,7 +418,7 @@ export async function lyricsByRef(ref: string, name: string, duration: number): 
     if (!/^\d+$/.test(kid) || !/^[0-9A-Fa-f]+$/.test(key ?? '')) return null;
     const got = await getJson<{ krc: string }>(`/api/lyrics/krc/${kid}/${key}`);
     const text = got?.krc ? await tidyKrc(got.krc, name.split(' – ').pop() ?? name) : '';
-    return text.split('\n').length >= 8 ? { lrc: text, name, duration, count: 1, ref } : null;
+    return text.split('\n').length >= 8 ? { lrc: text, name, duration, count: 1, ref, head: krcHead(got!.krc) } : null;
   }
   if (ref.startsWith('L:')) lrc = (await getJson<Cand>('https://lrclib.net/api/get/' + id, '/api/lyrics/lrclibid/' + id))?.syncedLyrics ?? '';
   else if (ref.startsWith('N:')) lrc = (await getJson<{ lrc: string }>('/api/lyrics/163/' + id))?.lrc ?? '';

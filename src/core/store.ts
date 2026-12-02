@@ -73,6 +73,8 @@ export interface Song {
   /** A public lyric file already matched to this song ("L:<id>"), and the length of its recording: no searching, no guessing. */
   lrcRef?: string;
   lrcDur?: number;
+  /** The language it is sung in, when our lists know it (zh, yue, nan, ja, ko, en). */
+  lang?: string;
 }
 
 export interface Play {

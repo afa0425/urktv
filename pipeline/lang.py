@@ -1,0 +1,84 @@
+"""Which language a song is sung in (the same rules as src/core/lang.ts): a Mandarin MV never gets
+the Cantonese version's lyrics, a Japanese song never a Chinese cover's words."""
+import re
+
+MARK = [
+    ('yue', re.compile(r'粤语|粵語|粤語|广东话|廣東話|廣東|cantonese', re.I)),
+    ('nan', re.compile(r'闽南|閩南|台语|台語|臺語|taiwanese|hokkien', re.I)),
+    ('zh', re.compile(r'国语|國語|普通话|普通話|华语版|華語版|mandarin', re.I)),
+    ('ja', re.compile(r'日语|日語|日文|japanese', re.I)),
+    ('ko', re.compile(r'韩语|韓語|韩文|韓文|korean', re.I)),
+    ('en', re.compile(r'英文版|英语版|英語版|english ver', re.I)),
+]
+YUE = re.compile(r'[嘅咗唔冇喺佢哋啲嚟乜嘢噉㗎囉嗰攞諗瞓嘥啱搵咩冚揸嚿]')
+NAN = re.compile(r'[袂毋阮恁佇攏嘸甲擱欲咱汝伊]')
+FOREIGN = {'ja', 'ko', 'en'}
+
+
+def marked_lang(s: str):
+    for l, r in MARK:
+        if r.search(s or ''):
+            return l
+    return None
+
+
+def script_lang(text: str):
+    s = re.sub(r'\[[^\]]*\]|<[^>]*>', '', text or '')
+    kana = len(re.findall(r'[぀-ヿ]', s))
+    hangul = len(re.findall(r'[가-힯ᄀ-ᇿ]', s))
+    han = len(re.findall(r'[一-鿿]', s))
+    latin = len(re.findall(r'[A-Za-z]', s))
+    n = kana + hangul + han + latin
+    if not n:
+        return None
+    if kana > n * 0.04:
+        return 'ja'
+    if hangul > n * 0.04:
+        return 'ko'
+    if latin > n * 0.7:
+        return 'en'
+    if han < 20:
+        return None
+    y = len(YUE.findall(s))
+    if y >= 3 and y > han * 0.006:
+        return 'yue'
+    t = len(NAN.findall(s))
+    if t >= 6 and t > han * 0.02:
+        return 'nan'
+    return None
+
+
+def want_lang(video_title: str, known=None):
+    if known in ('zh', 'yue', 'nan', 'ja', 'ko', 'en'):
+        return known
+    m = marked_lang(video_title)
+    if m:
+        return m
+    # Japanese / Korean writing in the title, more of it than Chinese (a title that only adds a
+    # Korean translation of a Chinese name is still a Chinese song)
+    t = video_title or ''
+    han = len(re.findall(r'[\u4e00-\u9fff]', t))
+    if len(re.findall(r'[\u3040-\u30ff]', t)) >= max(2, han):
+        return 'ja'
+    if len(re.findall(r'[\uac00-\ud7af]', t)) >= max(2, han):
+        return 'ko'
+    return None
+
+
+def lang_clash(want, name: str, text: str) -> bool:
+    first = next((l for l in (text or '').split('\n') if re.sub(r'\[[^\]]*\]|<[^>]*>', '', l).strip()), '')
+    m = marked_lang((name or '') + ' ' + re.sub(r'\[[^\]]*\]|<[^>]*>', '', first))
+    got, marked = (m, True) if m else (script_lang(text), False)
+    if not want:
+        if marked:
+            return got != 'zh'
+        return got in ('ja', 'ko')
+    if got == want:
+        return False
+    if got in FOREIGN and want in FOREIGN:
+        return False  # K-pop / J-pop with English lines, and the other way round
+    if got is None:
+        return want in FOREIGN
+    if got == 'zh' and not marked:
+        return want not in ('yue', 'nan')
+    return True

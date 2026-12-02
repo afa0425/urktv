@@ -1,5 +1,6 @@
-# 歌本：title|artist|decade|tags   （decade: 70=80 以前, 80, 90, 00, 10, 20；tags 用逗號）
+# 歌本：title|artist|decade|tags[|language]   （decade: 70=80 以前, 80, 90, 00, 10, 20；tags 用逗號）
 # 由 pipeline/scenes.py 讀取；每首用和排行榜同一套嚴格規則配 MV、配歌詞。年代是發行年代（AI 依常識填，錯了直接改這裡）。
+# 第五欄（可省略）是演唱語言：yue 粵語、nan 台語、ja 日語、ko 韓語、en 英語；不寫＝國語（台語情境的歌自動當台語）。影片和歌詞都必須是這個語言。
 離開地球表面|五月天|00|party
 舞孃|蔡依林|00|party
 癡情玫瑰花|UNDER LOVER|10|party,funny
@@ -30,7 +31,7 @@
 倒退嚕|黃克林|80|funny,taiwanese
 我的滑板鞋|龐麥郎|10|funny,viral
 打噴嚏|玖壹壹|10|funny
-江南Style|PSY|10|funny,party
+江南Style|PSY|10|funny,party|ko
 愛情恰恰|陳小雲|80|funny,taiwanese
 歪國人|玖壹壹|10|funny
 9453|玖壹壹|10|funny
@@ -81,7 +82,7 @@
 私奔到月球|五月天|00|love,duet
 甜甜的|周杰倫|00|love
 愛很簡單|陶喆|90|love
-喜歡你|鄧紫棋|10|love
+喜歡你|鄧紫棋|10|love|yue
 小手拉大手|梁靜茹|00|love,easy
 暖暖|梁靜茹|00|love,easy
 愛的就是你|王力宏|00|love
@@ -102,7 +103,7 @@
 因為愛情|陳奕迅|10|duet
 被風吹過的夏天|林俊傑|00|duet
 梁山伯與茱麗葉|曹格|00|duet
-相思風雨中|張學友|90|duet
+相思風雨中|張學友|90|duet|yue
 選擇|林子祥|90|duet
 明明白白我的心|成龍|90|duet
 雙人枕頭|王識賢|90|duet,taiwanese
@@ -125,7 +126,7 @@
 天高地厚|信樂團|00|high
 倒數|鄧紫棋|10|high
 句號|鄧紫棋|10|high
-浮誇|陳奕迅|00|high
+浮誇|陳奕迅|00|high|yue
 王妃|蕭敬騰|00|high,party
 背叛|曹格|00|high
 火燒的寂寞|信|10|high
@@ -158,7 +159,7 @@ K歌之王|陳奕迅|00|high
 愛如潮水|張信哲|90|love
 酒後的心聲|江蕙|90|taiwanese
 家後|江蕙|00|taiwanese
-海闊天空|Beyond|90|team,high
+海闊天空|Beyond|90|team,high|yue
 甜蜜蜜|鄧麗君|70|love,easy
 小城故事|鄧麗君|70|easy
 掌聲響起|鳳飛飛|80|team
@@ -202,14 +203,14 @@ K歌之王|陳奕迅|00|high
 聽我說謝謝你|李昕融|20|kids,viral
 豆豆龍|范曉萱|90|kids
 魯冰花|曾淑勤|80|kids
-Baby Shark|Pinkfong|10|kids
-Let It Go|Idina Menzel|10|kids
+Baby Shark|Pinkfong|10|kids|en
+Let It Go|Idina Menzel|10|kids|en
 芒種|音闕詩聽|10|viral
 少年|夢然|10|viral,team
 踏山河|是七叔呢|20|viral
 熱愛105°C的你|阿肆|20|viral
-APT.|ROSÉ|20|viral,party
-Golden|HUNTR/X|20|viral,high
+APT.|ROSÉ|20|viral,party|en
+Golden|HUNTR/X|20|viral,high|en
 霍元甲|周杰倫|00|party
 大藝術家|蔡依林|10|party
 心願便利貼|元若藍|00|duet
@@ -368,7 +369,7 @@ Super Star|S.H.E|00|party
 再見|鄧紫棋|10|heartbreak
 差不多姑娘|鄧紫棋|10|party
 我的秘密|鄧紫棋|10|love
-A.I.N.Y.|鄧紫棋|00|heartbreak
+A.I.N.Y.|鄧紫棋|00|heartbreak|yue
 浪費|林宥嘉|10|heartbreak
 說謊|林宥嘉|00|heartbreak
 想自由|林宥嘉|10|heartbreak
@@ -452,7 +453,7 @@ Melody|陶喆|00|heartbreak
 我的朋友在哪裡|兒歌|70|kids
 祝你生日快樂|兒歌|70|kids
 妖怪手錶|兒歌|10|kids
-勇氣100%|光GENJI|90|kids
+勇氣100%|光GENJI|90|kids|ja
 小丸子|櫻桃小丸子|90|kids
 多啦A夢|陳慧琳|00|kids
 數碼寶貝 Butter-Fly|和田光司|90|kids

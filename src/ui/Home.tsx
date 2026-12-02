@@ -34,6 +34,7 @@ interface SceneItem {
   /** the lyric file matched in advance, and whether its recording is as long as the video (timing needs no guessing) */
   lrc?: { ref: string; dur: number } | null;
   sync?: boolean;
+  lang?: string;
 }
 interface Scene {
   key: string;
@@ -111,7 +112,7 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
   const singChart = (i: ChartItem) => {
     const c = prepared.get(norm(i.title));
     if (c) onSing({ id: 'cat:' + c.slug, title: `${c.title} · ${c.artist}` });
-    else if (i.video) onSing({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
+    else if (i.video) onSing({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lang: (i as { lang?: string }).lang, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
   };
 
 
@@ -125,7 +126,7 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
     [scenes, era],
   );
   const scene = shownScenes.find((x) => x.key === sceneKey) ?? null;
-  const sceneSong = (i: SceneItem): Song => ({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
+  const sceneSong = (i: SceneItem): Song => ({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lang: (i as { lang?: string }).lang, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
   /** Any song of the scene: for people who cannot decide. */
   const lucky = (sc: Scene) => onSing(sceneSong(sc.items[Math.floor(Math.random() * sc.items.length)]));
   const openScene = (key: string) => {
@@ -368,7 +369,7 @@ export function Home({ onSing, onRoom }: { onSing(song: Song): void; onRoom(): v
                       aria-label={t('home.add')}
                       title={t('home.add')}
                       onClick={() => {
-                        enqueue({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
+                        enqueue({ id: i.video, title: `${i.title} · ${i.artist}`, artist: i.artist, name: i.title, mv: i.videoTitle || undefined, lang: (i as { lang?: string }).lang, lrcRef: i.lrc?.ref, lrcDur: i.lrc?.dur });
                         setMsg({ text: `${t('home.added')}：${i.title}` });
                       }}
                     >
