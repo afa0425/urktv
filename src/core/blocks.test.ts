@@ -46,6 +46,10 @@ describe('KTV lyrics laid over the original singer, verse by verse', () => {
     expect(o[4]).toBeCloseTo(32, 1);
     expect(o[7]).toBeCloseTo(32, 1);
   });
+  it('finds a long intro on its own, before the whole-song shift is known', () => {
+    const o = heard(20, 0).blockOffsets(lines, 0, [-8, 28]);
+    expect(o[0]).toBeCloseTo(20, 1);
+  });
   it('keeps the shift for a verse not heard yet', () => {
     const o = heard(20, 12, 45).blockOffsets(lines, 20, [-3, 40]);
     expect(o[4]).toBeCloseTo(20, 1);

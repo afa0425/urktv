@@ -733,11 +733,11 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
    */
   const diagSent = useRef(0);
   const sendDiag = (why: string) => {
-    if (!ytPlain || isDemo || diagSent.current >= 3) return;
+    if (!ytPlain || isDemo || diagSent.current >= 4) return;
     const sv = savedRef.current;
     const ch = live.current.chart;
     const tr = transport.current;
-    if (!tr || !(tr.time() > 20)) return;
+    if (!tr || !(tr.time() > 12)) return;
     diagSent.current++;
     const ln = liveNotes.current;
     const lines = (ch?.lines ?? []).filter((l) => l.text.trim());
@@ -770,9 +770,11 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   useEffect(() => {
     if (phase !== 'live') return;
     diagSent.current = 0;
+    const a0 = window.setTimeout(() => sendDiagRef.current('25s'), 25000);
     const a = window.setTimeout(() => sendDiagRef.current('60s'), 60000);
     const b = window.setTimeout(() => sendDiagRef.current('150s'), 150000);
     return () => {
+      window.clearTimeout(a0);
       window.clearTimeout(a);
       window.clearTimeout(b);
       sendDiagRef.current('leave');

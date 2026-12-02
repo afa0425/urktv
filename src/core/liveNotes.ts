@@ -11,8 +11,9 @@ import type { Note } from './chart';
 export function offsetBounds(videoDur: number, trackDur: number): number | [number, number] | null {
   if (!(videoDur > 0) || !(trackDur > 0)) return 60;
   const d = videoDur - trackDur;
-  if (Math.abs(d) <= 2.5) return null;
-  return d > 0 ? [-3, d + 3] : [d - 3, 3];
+  // (the same length is no proof of the same timing: an MV can cut the intro short and run the end
+  // longer; so even then the lyrics are checked against the singer, a few seconds either way)
+  return [Math.min(0, d) - 8, Math.max(0, d) + 8];
 }
 
 export class LiveNotes {
@@ -321,7 +322,8 @@ export class LiveNotes {
       const gap = s0 - prevEnd;
       // how far this verse may move from the one before: a little; after an interlude (or for the
       // first verse) much further, mostly later (an MV's interlude is longer, seldom shorter)
-      const [lo, hi] = bi === 0 ? [prev - 4, prev + 4] : gap >= 6 ? [prev - 2, prev + 20] : [prev - 1, prev + 1];
+      // (the first verse: anywhere the MV allows, as the whole-song shift may not be known yet)
+      const [lo, hi] = bi === 0 ? [range[0], range[1]] : gap >= 6 ? [prev - 2, prev + 20] : [prev - 1, prev + 1];
       const oLo = Math.max(range[0], lo);
       const oHi = Math.min(range[1], hi);
       prevEnd = e0;
@@ -341,7 +343,7 @@ export class LiveNotes {
           const ts = lines[j].start + o;
           if (ts > heardFrom && ts < heardTo && nearOnset(ts) < 0.25) sc += 15;
         }
-        sc -= 10 * Math.abs(o - prev); // staying put is the likelier story
+        sc -= (bi === 0 ? 2 : 10) * Math.abs(o - prev); // staying put is the likelier story
         scores.push([o, sc]);
         if (sc > best) {
           best = sc;

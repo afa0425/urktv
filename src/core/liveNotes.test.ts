@@ -60,12 +60,13 @@ describe('bars stay put', () => {
 });
 
 describe('offsetBounds', () => {
-  it('trusts the timing when the MV is as long as the recording', () => {
-    expect(offsetBounds(240, 239)).toBeNull();
+  it('still checks an MV as long as the recording, a few seconds either way', () => {
+    // (聽我說謝謝你: 190 s MV, 187.3 s lyrics, sung 3 s earlier than the file)
+    expect(offsetBounds(240, 239)).toEqual([-8, 9]);
   });
-  it('lets the lyrics move only as far as the MV is longer', () => {
-    expect(offsetBounds(264, 241)).toEqual([-3, 26]);
-    expect(offsetBounds(200, 240)).toEqual([-43, 3]);
+  it('lets the lyrics move as far as the MV is longer, plus a few seconds', () => {
+    expect(offsetBounds(264, 241)).toEqual([-8, 31]);
+    expect(offsetBounds(200, 240)).toEqual([-48, 8]);
   });
   it('searches wide when a length is unknown', () => {
     expect(offsetBounds(0, 240)).toBe(60);
