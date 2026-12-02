@@ -54,6 +54,9 @@ describe('song language', () => {
     expect(wantLang('陳盈潔 海海人生 (粵語：沉默是金 / 國語：明月夜)')).toBe(null);
     expect(wantLang('鄧麗君 Teresa Teng テレサ・テン - 甜蜜蜜 (Official Music Video)')).toBe(null);
   });
+  it('a Mandarin song with a Japanese verse is still Mandarin', () => {
+    expect(scriptLang(zhText + zhText + '[00:30.00]君の名前を呼んでいる\n')).toBe(null);
+  });
   it('the song list knows best', () => {
     expect(wantLang('海闊天空 MV', 'yue')).toBe('yue');
     expect(lyricLang('x', jaText).lang).toBe('ja');

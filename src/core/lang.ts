@@ -32,8 +32,9 @@ export function scriptLang(text: string): Lang | null {
   const latin = (s.match(/[A-Za-z]/g) ?? []).length;
   const all = kana + hangul + han + latin;
   if (!all) return null;
-  if (kana > all * 0.04) return 'ja';
-  if (hangul > all * 0.04) return 'ko';
+  // (a Mandarin song with a Japanese or Korean verse is still a Mandarin song: it takes a quarter)
+  if (kana > all * 0.25) return 'ja';
+  if (hangul > all * 0.25) return 'ko';
   if (latin > all * 0.7) return 'en';
   if (han < 20) return null;
   const yue = (s.match(YUE) ?? []).length;

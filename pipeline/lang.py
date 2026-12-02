@@ -34,9 +34,10 @@ def script_lang(text: str):
     n = kana + hangul + han + latin
     if not n:
         return None
-    if kana > n * 0.04:
+    # (a Mandarin song with a Japanese or Korean verse is still a Mandarin song: it takes a quarter)
+    if kana > n * 0.25:
         return 'ja'
-    if hangul > n * 0.04:
+    if hangul > n * 0.25:
         return 'ko'
     if latin > n * 0.7:
         return 'en'
