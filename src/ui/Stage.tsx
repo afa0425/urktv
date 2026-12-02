@@ -1398,7 +1398,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   };
 
   return (
-    <div className={'stage neon t3' + (focus ? ' focus' : '')}>
+    <div className={'stage neon t3 t4' + (focus ? ' focus' : '')}>
       <div className="beams" aria-hidden="true">
         <i />
         <i />
@@ -1639,6 +1639,18 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                     </div>
                   )}
                   <div className="c-group c-end">
+                    {phase === 'live' && (
+                      <>
+                        <button className="c-pill c-big" onClick={restart} title="從頭再唱一次">
+                          <Icon name="redo" size={20} />
+                          重唱
+                        </button>
+                        <button className="c-pill c-big" onClick={onNext ?? finish} title={onNext ? '不看成績，直接唱下一首' : '結束這首，看成績'}>
+                          <Icon name="next" size={20} />
+                          {onNext ? '切歌' : '結束'}
+                        </button>
+                      </>
+                    )}
                     <details className="mixer">
                       <summary className="c-pill" title="音樂、耳機裡自己的聲音、殘響">
                         <Icon name="sliders" size={17} />
@@ -1797,7 +1809,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
           </div>
 
           {phase === 'live' && (
-            <div className="card col">
+            <div className="card col end-card">
               <button className="btn primary with-ic" onClick={finish}>
                 <Icon name="flag" size={18} />
                 {t('stage.finish')}

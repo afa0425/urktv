@@ -3253,3 +3253,156 @@ a.btn {
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
 }
+
+/* ── Stage v4: the KTV room. The MV fills the screen; the pitch guide floats over its top and the
+   lyrics over its bottom (as the karaoke apps and KTV boxes do); one row of big remote buttons. ── */
+@media (min-width: 901px) {
+  .stage.t4 .stage-grid {
+    grid-template-columns: minmax(0, 1fr) 224px;
+  }
+  .stage.t4 .screen {
+    position: relative;
+  }
+  .stage.t4 .screen .video {
+    aspect-ratio: auto;
+    height: clamp(380px, calc(100vh - 262px), 760px);
+    max-height: none;
+  }
+  .stage.t4 .screen .video.video-demo {
+    height: clamp(380px, calc(100vh - 262px), 760px);
+  }
+  .stage.t4 .screen .lane-wrap,
+  .stage.t4 .screen .lane-wrap.dual {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 36%;
+    min-height: 190px;
+    border: 0;
+    background: linear-gradient(180deg, rgba(8, 5, 16, 0.86) 0%, rgba(8, 5, 16, 0.62) 70%, rgba(8, 5, 16, 0) 100%);
+    pointer-events: none;
+  }
+  .stage.t4 .screen .lane-wrap .pops {
+    pointer-events: none;
+  }
+  .stage.t4 .screen .ktv {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: 0;
+    padding: 46px 40px 22px;
+    border: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(4, 2, 10, 0.72) 38%, rgba(4, 2, 10, 0.9) 100%);
+  }
+  .stage.t4 .ktv-row {
+    font-size: clamp(1.9rem, 3.3vw, 3.3rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    line-height: 1.28;
+    -webkit-text-stroke: 0.06em rgba(10, 4, 20, 0.95);
+    paint-order: stroke fill;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.7));
+  }
+  .stage.t4 .ktv-row:not(.now) {
+    opacity: 0.72;
+  }
+  .stage.t4 .ktv-dots {
+    -webkit-text-stroke: 0;
+  }
+  .stage.t4 .ktv-nudge {
+    top: 10px;
+    right: 14px;
+  }
+  /* "the backing is catching up": a small card over the picture, not a curtain over it */
+  .stage.t4 .screen .overlay.prep {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    width: min(440px, 80%);
+    padding: 16px 22px;
+    border-radius: 18px;
+    background: rgba(12, 8, 22, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .stage.t4 .overlay.prep .prep-mic,
+  .stage.t4 .overlay.prep .prep-tip {
+    display: none;
+  }
+  .stage.t4 .stage-side .end-card {
+    display: none;
+  }
+}
+
+/* score: big, with its grade (SSS … C) glowing next to it */
+.stage.t4 .hud-score {
+  padding: 4px 18px 4px 16px;
+  font-size: 1.15rem;
+}
+.stage.t4 .hud-score b {
+  font-size: 1.9rem;
+}
+.stage.t4 .hud-grade {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 1.2rem;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: #1a0b12;
+  background: linear-gradient(135deg, #ffe27a, #ff8fb1);
+  box-shadow: 0 0 18px rgba(255, 180, 120, 0.7);
+}
+
+/* the remote: big buttons, icon over the word */
+.stage.t4 .console .c-pill,
+.stage.t4 .console .mixer > summary {
+  min-height: 54px;
+  min-width: 64px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.stage.t4 .console .c-seg {
+  padding: 4px;
+  border-radius: 16px;
+}
+.stage.t4 .console .c-seg button {
+  min-height: 46px;
+  min-width: 70px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  border-radius: 12px;
+}
+.stage.t4 .console .c-seg button.on {
+  background: linear-gradient(135deg, #ff5c8a, #ffb36b);
+  color: #1b0710;
+  box-shadow: 0 0 22px rgba(255, 92, 138, 0.55);
+}
+.stage.t4 .console .c-step {
+  min-height: 54px;
+  border-radius: 16px;
+}
+.stage.t4 .console .c-step button {
+  width: 46px;
+  height: 46px;
+}
+.stage.t4 .console .c-step b {
+  min-width: 56px;
+  font-size: 1.05rem;
+}
+.stage.t4 .console .c-end {
+  gap: 8px;
+}
