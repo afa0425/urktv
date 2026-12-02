@@ -146,6 +146,10 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   /** Lyrics following the singer: how far each line is moved from the file's own timing (seconds),
    *  for an MV that is not the recording the lyrics were timed to. Null: the file's timing as it is. */
   const [warp, setWarp] = useState<number[] | null>(null);
+  /** Per line: when the original singer sings each character (media seconds), worked out from the
+   *  separated vocal once the whole line has been heard (it is heard before the picture gets there). */
+  const sungParts = useRef(new Map<number, { key: string; parts: { start: number; end: number; text: string }[] | null }>());
+  const [partsVer, setPartsVer] = useState(0);
   const chart: Chart | null = useMemo(() => {
     if (!baseChart || !warp || warp.length !== baseChart.lines.length) return baseChart;
     const lines = baseChart.lines.map((l, j) => {
@@ -154,11 +158,16 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       // a line never runs into the next one
       const next = j + 1 < baseChart.lines.length ? baseChart.lines[j + 1].start + warp[j + 1] : Infinity;
       const end = Math.max(start + 0.3, Math.min(l.end + d, next));
-      // the file's word times belong to another recording: the line lights up whole
-      return { ...l, start, end, parts: [{ start, end: start + 0.3, text: l.text }] };
+      // the file's word times belong to another recording. Heard how the singer sings this line:
+      // character by character along the voice; not heard yet: the line lights up whole
+      const off0 = (saved?.offsetMs ?? 0) / 1000;
+      const sp = sungParts.current.get(j)?.parts;
+      const parts = sp ? sp.map((x) => ({ ...x, start: x.start - off0, end: x.end - off0 })) : [{ start, end: start + 0.3, text: l.text }];
+      return { ...l, start, end, parts };
     });
     return { ...baseChart, lines };
-  }, [baseChart, warp]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseChart, warp, partsVer, saved?.offsetMs]);
   const guide = !!chart?.hasPitch;
   // a catalog song without hosted audio plays its YouTube MV (with the original vocal), like KAREOKIE's web
   const hasAudio = !!local && local.inst.length > 0;
@@ -398,6 +407,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     setStars(0);
     firstFit.current = false;
     setWarp(null);
+    sungParts.current.clear();
     setCombo(0);
   }, [chart, guide, cfg.difficulty, run]);
   useEffect(() => {
@@ -574,6 +584,20 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       const ln = liveNotes.current;
       const per = followLines(chart.lines, off0, ln.all(), [ln.heardFrom(), ln.edge], typeof b === 'number' ? [-b, b] : b);
       const next = per.map((o) => Math.round((o - off0) * 10) / 10);
+      // lines heard to their end: where the voice is, character by character (worked out once per place)
+      let fresh = false;
+      chart.lines.forEach((l, j) => {
+        if (!l.text.trim()) return;
+        const a = l.start + off0 + next[j];
+        const nx = j + 1 < chart.lines.length ? chart.lines[j + 1].start + off0 + next[j + 1] : Infinity;
+        const b = Math.max(a + 0.3, Math.min(l.end + off0 + next[j], nx));
+        if (a < ln.heardFrom() || ln.edge < b + 0.2) return;
+        const key = a.toFixed(1) + ':' + b.toFixed(1);
+        if (sungParts.current.get(j)?.key === key) return;
+        sungParts.current.set(j, { key, parts: ln.charTimes(l.text, a - 0.15, b) });
+        fresh = true;
+      });
+      if (fresh) setPartsVer((v) => v + 1);
       setWarp((w) => (w && w.length === next.length && w.every((x, i) => Math.abs(x - next[i]) < 0.15) ? w : next.some((x) => x !== 0) ? next : w ? null : w));
     };
     const id = window.setInterval(() => {
