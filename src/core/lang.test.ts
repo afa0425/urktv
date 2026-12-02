@@ -42,9 +42,10 @@ describe('song language', () => {
     expect(langClash('ja', '光GENJI – 勇氣100%', zhText)).toBe(true);
     expect(langClash('ja', '光GENJI – 勇氣100%', jaText)).toBe(false);
   });
-  it('a Chinese MV never gets Japanese or Korean words', () => {
-    expect(langClash(null, '某歌', jaText)).toBe(true);
-    expect(langClash(null, '某歌', koText)).toBe(true);
+  it('a Japanese song with an all-kanji title keeps its Japanese words', () => {
+    expect(wantLang('米津玄師 - 感電   Kenshi Yonezu - KANDEN')).toBe(null);
+    expect(langClash(null, '米津玄師 - 感電', jaText)).toBe(false);
+    expect(langClash(null, 'Lemon', koText)).toBe(false);
   });
   it('a Chinese title with a Korean translation is still Chinese', () => {
     expect(wantLang('八三夭 831【想見你想見你想見你 Miss You 3000】電視劇「想見你상견니」片尾曲')).toBe(null);

@@ -75,9 +75,9 @@ def lang_clash(want, name: str, text: str) -> bool:
     m = marked_lang((name or '') + ' ' + re.sub(r'\[[^\]]*\]|<[^>]*>', '', first))
     got, marked = (m, True) if m else (script_lang(text), False)
     if not want:
-        if marked:
-            return got != 'zh'
-        return got in ('ja', 'ko')
+        # the MV says nothing (a Japanese song's title can be all kanji: 米津玄師 - 感電): only a file
+        # that calls itself another language's version is not this one
+        return marked and got != 'zh'
     if got == want:
         return False
     if got in FOREIGN and want in FOREIGN:

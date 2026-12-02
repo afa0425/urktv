@@ -76,8 +76,8 @@ export function langClash(want: Lang | null, name: string, text: string): boolea
   if (!want) {
     // the MV says nothing: a file that calls itself another language's version is not this one
     // (Japanese / Korean / English writing on an MV whose title is Chinese is not it either)
-    if (got.marked) return got.lang !== 'zh';
-    return got.lang === 'ja' || got.lang === 'ko';
+    // (a Japanese song's title can be all kanji, 米津玄師 - 感電: Japanese words are no proof of a clash)
+    return got.marked && got.lang !== 'zh';
   }
   if (got.lang === want) return false;
   const foreign = (l: Lang | null) => l === 'ja' || l === 'ko' || l === 'en';
