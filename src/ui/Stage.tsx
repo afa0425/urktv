@@ -12,7 +12,6 @@ import { runWorker } from '../separate/client';
 import { fromInt16, getLocal, isLocal } from '../separate/db';
 import { computeHighlights, isCatalog, loadCatalog, type Layered } from '../core/catalog';
 import { LiveNotes, offsetBounds } from '../core/liveNotes';
-import { followLines } from '../core/follow';
 import { ExtUpdate } from './ExtUpdate';
 import { NewVersion } from './NewVersion';
 import { Prep } from './Prep';
@@ -149,6 +148,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   /** Lyrics following the singer: how far each line is moved from the file's own timing (seconds),
    *  for an MV that is not the recording the lyrics were timed to. Null: the file's timing as it is. */
   const [warp, setWarp] = useState<number[] | null>(null);
+  const warpRef = useRef<number[] | null>(null);
+  warpRef.current = warp;
   /** Per line: when the original singer sings each character (media seconds), worked out from the
    *  separated vocal once the whole line has been heard (it is heard before the picture gets there). */
   const sungParts = useRef(new Map<number, { key: string; parts: { start: number; end: number; text: string }[] | null }>());
@@ -161,11 +162,15 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       // a line never runs into the next one
       const next = j + 1 < baseChart.lines.length ? baseChart.lines[j + 1].start + warp[j + 1] : Infinity;
       const end = Math.max(start + 0.3, Math.min(l.end + d, next));
-      // the file's word times belong to another recording. Heard how the singer sings this line:
-      // character by character along the voice; not heard yet: the line lights up whole
+      // KTV lyrics: every character keeps its own timing, the verse moved to where the original sings it.
+      // Line-only lyrics: once the line is heard, character by character along the voice; before, whole
       const off0 = (saved?.offsetMs ?? 0) / 1000;
       const sp = sungParts.current.get(j)?.parts;
-      const parts = sp ? sp.map((x) => ({ ...x, start: x.start - off0, end: x.end - off0 })) : [{ start, end: start + 0.3, text: l.text }];
+      const parts = l.parts.length
+        ? l.parts.map((x) => ({ ...x, start: x.start + d, end: x.end + d }))
+        : sp
+          ? sp.map((x) => ({ ...x, start: x.start - off0, end: x.end - off0 }))
+          : [{ start, end: start + 0.3, text: l.text }];
       return { ...l, start, end, parts };
     });
     return { ...baseChart, lines };
@@ -603,12 +608,17 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       if (b === null || saved.mine || !liveNotes.current.has()) return setWarp((w) => (w ? null : w));
       const off0 = (saved.offsetMs ?? 0) / 1000;
       const ln = liveNotes.current;
-      const per = followLines(chart.lines, off0, ln.all(), [ln.heardFrom(), ln.edge], typeof b === 'number' ? [-b, b] : b);
+      // verse by verse over the separated vocal: a KTV file's characters, else the time a line takes to sing
+      const per = ln.blockOffsets(
+        chart.lines.map((l) => ({ start: l.start, end: Math.min(l.end, l.start + sungDur(l.text)), parts: l.parts.filter((p) => p.text.trim()) })),
+        off0,
+        typeof b === 'number' ? [-b, b] : b,
+      );
       const next = per.map((o) => Math.round((o - off0) * 10) / 10);
       // lines heard to their end: where the voice is, character by character (worked out once per place)
       let fresh = false;
       chart.lines.forEach((l, j) => {
-        if (!l.text.trim()) return;
+        if (!l.text.trim() || l.parts.length) return; // (a KTV line has its characters' times already)
         const a = l.start + off0 + next[j];
         const nx = j + 1 < chart.lines.length ? chart.lines[j + 1].start + off0 + next[j + 1] : Infinity;
         const b = Math.max(a + 0.3, Math.min(l.end + off0 + next[j], nx));
@@ -747,6 +757,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       ext: { present: extRef.current.present, v: extRef.current.version, mode: st?.mode, speed: st?.speed, fellBack: !!extRef.current.fellBack, hq: (st?.diag as any)?.hq ?? null },
       lyr: sv?.kind === 'lrc' ? { name: sv.name, ref: sv.ref, dur: sv.dur, off: (sv.offsetMs ?? 0) / 1000, locked: !!sv.locked, mine: !!sv.mine, shared: !!sv.shared, pinned: !!song.lrcRef, n: lines.length } : null,
       lines: lines.slice(0, 30).map((l) => Math.round(l.start * 100) / 100),
+      // how far each verse was moved from the whole-song shift (KTV lyrics over the original singer)
+      warp: warpRef.current ? [...new Set(warpRef.current)].slice(0, 12) : null,
       heard: { from: Math.round(ln.heardFrom() * 10) / 10, edge: Math.round(ln.edge * 10) / 10, secs: Math.round(ln.heard()), first: ln.firstSinging(), onsets: ln.onsets(0.35, 60), notes: ln.all().length },
       align,
       ua: navigator.userAgent.slice(0, 160),

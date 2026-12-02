@@ -252,6 +252,112 @@ export class LiveNotes {
   }
 
   /**
+   * Where each lyric line belongs, verse by verse (media = line time + shift). A KTV lyric file
+   * says when every character is sung on its recording; an MV of the song can have a longer
+   * intro or interlude, so each verse (lines without a long pause between them) is laid over the
+   * separated vocal on its own: the shift where its characters fall on singing and its line starts
+   * on places where singing starts. `off0` is the shift of the whole song found so far; a verse not
+   * heard yet, or with no clear answer, keeps the shift of the verse before it.
+   */
+  blockOffsets(lines: { start: number; end: number; parts: { start: number; end: number }[] }[], off0: number, range: [number, number] = [-60, 60]): number[] {
+    const out = lines.map(() => off0);
+    if (!lines.length || !this.frames.size) return out;
+    const h = this.hop;
+    let kMin = Infinity;
+    let kMax = -Infinity;
+    for (const k of this.frames.keys()) {
+      if (k < kMin) kMin = k;
+      if (k > kMax) kMax = k;
+    }
+    const n = kMax - kMin + 1;
+    const pre = new Float64Array(n + 1);
+    const onsets: number[] = [];
+    let quiet = 0;
+    for (let i = 0; i < n; i++) {
+      const v = this.frames.get(kMin + i);
+      pre[i + 1] = pre[i] + (v === undefined ? 0 : v === null ? -0.5 : 1);
+      if (v === null || v === undefined) quiet++;
+      else {
+        if (quiet * h >= 0.25) onsets.push((kMin + i) * h);
+        quiet = 0;
+      }
+    }
+    const sum = (a: number, b: number) => {
+      const i = Math.max(0, Math.min(n, Math.round(a / h) - kMin));
+      const j = Math.max(0, Math.min(n, Math.round(b / h) - kMin));
+      return j > i ? pre[j] - pre[i] : 0;
+    };
+    const nearOnset = (t: number) => {
+      let lo = 0;
+      let hi = onsets.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (onsets[mid] < t) lo = mid + 1;
+        else hi = mid;
+      }
+      let d = Infinity;
+      for (const j of [lo - 1, lo]) if (j >= 0 && j < onsets.length) d = Math.min(d, Math.abs(onsets[j] - t));
+      return d;
+    };
+    const heardFrom = kMin * h;
+    const heardTo = (kMax + 1) * h;
+    // verses: lines with less than 3 s between them
+    const spans = lines.map((l) => (l.parts.length ? l.parts : [{ start: l.start, end: l.end }]));
+    const lineEnd = (j: number) => Math.max(l2(j), lines[j].end);
+    function l2(j: number) {
+      const p = spans[j];
+      return p.length ? p[p.length - 1].end : lines[j].end;
+    }
+    const blocks: number[][] = [];
+    lines.forEach((l, j) => {
+      if (j > 0 && l.start - lineEnd(j - 1) < 3 && blocks.length) blocks[blocks.length - 1].push(j);
+      else blocks.push([j]);
+    });
+    let prev = off0;
+    let prevEnd = -Infinity;
+    blocks.forEach((b, bi) => {
+      const s0 = lines[b[0]].start;
+      const e0 = lineEnd(b[b.length - 1]);
+      const gap = s0 - prevEnd;
+      // how far this verse may move from the one before: a little; after an interlude (or for the
+      // first verse) much further, mostly later (an MV's interlude is longer, seldom shorter)
+      const [lo, hi] = bi === 0 ? [prev - 4, prev + 4] : gap >= 6 ? [prev - 2, prev + 20] : [prev - 1, prev + 1];
+      const oLo = Math.max(range[0], lo);
+      const oHi = Math.min(range[1], hi);
+      prevEnd = e0;
+      // only a verse heard well enough (its start heard, and 3 s of it) can be placed
+      const heardPart = Math.min(heardTo, e0 + prev) - Math.max(heardFrom, s0 + prev);
+      if (s0 + prev - 1 < heardFrom || heardPart < Math.min(3, e0 - s0)) {
+        b.forEach((j) => (out[j] = prev));
+        return;
+      }
+      const scores: [number, number][] = [];
+      let best = -Infinity;
+      let bo = prev;
+      for (let o = oLo; o <= oHi + 1e-9; o += 0.05) {
+        let sc = 0;
+        for (const j of b) {
+          for (const p of spans[j]) sc += sum(p.start + o, p.end + o);
+          const ts = lines[j].start + o;
+          if (ts > heardFrom && ts < heardTo && nearOnset(ts) < 0.25) sc += 15;
+        }
+        sc -= 10 * Math.abs(o - prev); // staying put is the likelier story
+        scores.push([o, sc]);
+        if (sc > best) {
+          best = sc;
+          bo = o;
+        }
+      }
+      let second = -Infinity;
+      for (const [o, sc] of scores) if (Math.abs(o - bo) > 0.6 && sc > second) second = sc;
+      // a clear answer moves the verse; otherwise it keeps the shift it had
+      if (best > 0 && (second <= 0 || best / second >= 1.08)) prev = Math.round(bo * 100) / 100;
+      b.forEach((j) => (out[j] = prev));
+    });
+    return out;
+  }
+
+  /**
    * Character timings for a lyric line that only has a start time: the characters are spread over
    * the moments the separated vocal actually sings in [a, b] (media seconds). Null when too little
    * singing is known there yet.
