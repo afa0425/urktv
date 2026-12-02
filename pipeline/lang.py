@@ -15,11 +15,14 @@ NAN = re.compile(r'[袂毋阮恁佇攏嘸甲擱欲咱汝伊]')
 FOREIGN = {'ja', 'ko', 'en'}
 
 
+def marked_langs(s: str) -> set:
+    return {l for l, r in MARK if r.search(s or '')}
+
+
 def marked_lang(s: str):
-    for l, r in MARK:
-        if r.search(s or ''):
-            return l
-    return None
+    """The one language a title names (None: none, or several: "粵語：沉默是金 / 國語：明月夜")."""
+    m = marked_langs(s)
+    return next(iter(m)) if len(m) == 1 else None
 
 
 def script_lang(text: str):
@@ -59,7 +62,7 @@ def want_lang(video_title: str, known=None):
     t = video_title or ''
     han = len(re.findall(r'[\u4e00-\u9fff]', t))
     # (a singer's name in katakana, "ジェイ・チョウ", is no Japanese song: hiragana is, or mostly katakana)
-    if len(re.findall(r'[\u3041-\u309f]', t)) >= 2 or len(re.findall(r'[\u30a1-\u30fa\u30fc]', t)) > max(2, han * 2):
+    if len(re.findall(r'[\u3041-\u309f]', t)) >= max(2, han * 0.5) or len(re.findall(r'[\u30a1-\u30fa\u30fc]', t)) > max(2, han * 2):
         return 'ja'
     if len(re.findall(r'[\uac00-\ud7af]', t)) > max(2, han * 2):
         return 'ko'

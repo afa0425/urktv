@@ -14,8 +14,9 @@ const MARK: [Lang, RegExp][] = [
 
 /** A language named in a title (“粵語版”, “台語”, “Japanese ver.”…). */
 export function markedLang(s: string): Lang | null {
-  for (const [l, re] of MARK) if (re.test(s)) return l;
-  return null;
+  // a title naming several ("粵語：沉默是金 / 國語：明月夜") names none for sure
+  const m = MARK.filter(([, re]) => re.test(s)).map(([l]) => l);
+  return m.length === 1 ? m[0] : null;
 }
 
 // words only Cantonese / Taiwanese writing uses
@@ -55,7 +56,7 @@ export function wantLang(videoTitle: string, known?: string | null): Lang | null
   // translation of a Chinese name is still a Chinese song)
   const han = (videoTitle.match(/[\u4e00-\u9fff]/g) ?? []).length;
   // (a singer's name in katakana, "ジェイ・チョウ", is no Japanese song: hiragana is, or mostly katakana)
-  if ((videoTitle.match(/[\u3041-\u309f]/g) ?? []).length >= 2 || (videoTitle.match(/[\u30a1-\u30fa\u30fc]/g) ?? []).length > Math.max(2, han * 2)) return 'ja';
+  if ((videoTitle.match(/[\u3041-\u309f]/g) ?? []).length >= Math.max(2, han * 0.5) || (videoTitle.match(/[\u30a1-\u30fa\u30fc]/g) ?? []).length > Math.max(2, han * 2)) return 'ja';
   if ((videoTitle.match(/[\uac00-\ud7af]/g) ?? []).length > Math.max(2, han * 2)) return 'ko';
   return null;
 }

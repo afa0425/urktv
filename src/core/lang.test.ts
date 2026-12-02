@@ -50,7 +50,8 @@ describe('song language', () => {
     expect(wantLang('八三夭 831【想見你想見你想見你 Miss You 3000】電視劇「想見你상견니」片尾曲')).toBe(null);
   });
   it("a singer's name in katakana does not make a Chinese song Japanese", () => {
-    expect(wantLang('周杰倫Jay Chou(ジェイ・チョウ)【等你下課Waiting For You】Official MV')).toBe(null);
+    expect(wantLang('周杰倫Jay Chou(ジェイ・チョウ)【等你下課Waiting For You (with 楊瑞代 Gary)】(君を待っている) Official MV')).toBe(null);
+    expect(wantLang('陳盈潔 海海人生 (粵語：沉默是金 / 國語：明月夜)')).toBe(null);
     expect(wantLang('鄧麗君 Teresa Teng テレサ・テン - 甜蜜蜜 (Official Music Video)')).toBe(null);
   });
   it('the song list knows best', () => {
