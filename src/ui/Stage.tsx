@@ -37,7 +37,7 @@ interface Props {
 }
 
 /** Version of the lyrics search; lyrics saved by an older one are looked up again. */
-const LYRICS_V = 7;
+const LYRICS_V = 8;
 // ?debug: the lyrics search can be tried from the console
 if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (window as any).urktvFindLyrics = findLyrics;
 
@@ -637,7 +637,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       // first singing is heard, the first line goes there. (The finer search below takes over later.)
       const vd = transport.current?.duration() || 0;
       const extra = vd - (saved.dur ?? 0);
-      if (extra > 2.5 && (saved.dur ?? 0) > 0 && lines.length && liveNotes.current.heardFrom() < 3 && !firstFit.current) {
+      // (only for a long extra part: with a few seconds more, the whole-song match below is surer than one guessed first line)
+      if (extra > 8 && (saved.dur ?? 0) > 0 && lines.length && liveNotes.current.heardFrom() < 3 && !firstFit.current) {
         const first = lines[0].start;
         const fv = liveNotes.current.firstSinging();
         const cur0 = (saved.offsetMs ?? 0) / 1000;
@@ -654,7 +655,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
         return;
       }
       const r = liveNotes.current.alignOffset(lines, bounds);
-      if (!r || r.voiced < 12 || r.conf < 1.15) return; // not clear yet: leave the lyrics where they are
+      // not clear yet: leave the lyrics where they are (a very clear answer may come from less singing)
+      if (!r || !((r.voiced >= 12 && r.conf >= 1.15) || (r.voiced >= 5 && r.conf >= 1.5))) return;
       // settled: three answers in a row agree with plenty heard -> stop moving the lyrics
       const hist = alignHist.current;
       hist.push(r.off);
@@ -1195,7 +1197,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const engineMode = (): 'ai' | 'classic' => (extRef.current.fellBack ? 'classic' : 'ai');
   const slowSince = useRef(0);
   /** This computer was too slow for the clean model the last time (looked at again after a week). */
-  const knownSlow = () => Date.now() - Number(localStorage.getItem('urktv.midSlow2') || 0) < 86400e3;
+  const knownSlow = () => Date.now() - Number(localStorage.getItem('urktv.midSlow3') || 0) < 86400e3;
   /** Speeds the clean model reported, one per run: a single slow first run (a cold start) proves nothing. */
   const runSpeeds = useRef<number[]>([]);
   const lastSpeed = useRef(0);
@@ -1211,7 +1213,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     extRef.current.fellBack = true;
     // the high-quality model was the slow one: it is switched off, the standard model gets its chance next song
     if (hqOn()) localStorage.removeItem('urktv.hq');
-    else if (remember) localStorage.setItem('urktv.midSlow2', String(Date.now()));
+    else if (remember) localStorage.setItem('urktv.midSlow3', String(Date.now()));
     setBasic(true);
     extPost({ ...startMsg(), type: 'setmode' });
   };
@@ -1948,7 +1950,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                       <button
                         className="btn small"
                         onClick={() => {
-                          localStorage.removeItem('urktv.midSlow2');
+                          localStorage.removeItem('urktv.midSlow3');
                           extRef.current.fellBack = false;
                           setBasic(false);
                           restart();
