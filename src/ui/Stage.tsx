@@ -45,7 +45,9 @@ if (typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)) (win
 
 
 /** The lead player runs at most this far (seconds) before the singer presses start. */
-const PRE_MAX = 14;
+const PRE_MAX = 20;
+/** With the lyrics placed by the AI, the lead keeps at least this far ahead: each line is worked out before the picture gets there. */
+const ALIGN_AHEAD = 11;
 /** The speech-alignment model's tokens (fetched once). */
 let vocabP: Promise<Vocab | null> | null = null;
 const loadVocab = () =>
@@ -172,7 +174,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   /** per line: its characters where the model heard them (media seconds) */
   const faParts = useRef(new Map<number, { start: number; end: number; text: string }[]>());
   const faDone = useRef(new Set<string>());
-  const faStats = useRef<{ verses: number; ok: number; dev: number[]; conf: number[] }>({ verses: 0, ok: 0, dev: [], conf: [] });
+  const faStats = useRef<{ verses: number; ok: number; dev: number[]; conf: number[]; ahead: number[] }>({ verses: 0, ok: 0, dev: [], conf: [], ahead: [] });
   const chart: Chart | null = useMemo(() => {
     const useWarp = !!warp && warp.length === baseChart?.lines.length;
     if (!baseChart || (!useWarp && !faParts.current.size)) return baseChart;
@@ -231,7 +233,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   useEffect(() => {
     if (backing) {
       const key = localStorage.getItem('urktv.hq') === '1' ? 'inst_hq3' : 'mid';
-      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: new URLSearchParams(location.search).get('midurl') || MODEL_BASE + MODELS[key].file, model: key, ortBase: ORT_BASE });
+      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: new URLSearchParams(location.search).get('midurl') || MODEL_BASE + MODELS[key].file, model: key, ortBase: ORT_BASE, alignUrl: MODEL_BASE + ALIGN_MODEL });
     }
   }, [backing]);
   const [backingFailed, setBackingFailed] = useState(false);
@@ -641,16 +643,27 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       const ps = L[j].parts;
       return Math.max(L[j].end, ps.length ? ps[ps.length - 1].end : 0);
     };
+    // line by line (a very short line goes with the next): each is placed as soon as the lead has
+    // played it, seconds before the picture gets there
     const blocks: number[][] = [];
-    L.forEach((l, j) => {
-      if (j > 0 && l.start - endOf(j - 1) < 3 && blocks.length) blocks[blocks.length - 1].push(j);
-      else blocks.push([j]);
+    let cur: number[] = [];
+    let n = 0;
+    L.forEach((_l, j) => {
+      cur.push(j);
+      n += (pl.chars[j] ?? []).length;
+      const gapNext = j + 1 < L.length ? L[j + 1].start - endOf(j) : 99;
+      if (n >= 5 || gapNext >= 3) {
+        blocks.push(cur);
+        cur = [];
+        n = 0;
+      }
     });
+    if (cur.length) blocks.push(cur);
     let changed = false;
     for (const b of blocks) {
       const sh = per[b[0]];
-      const a = L[b[0]].start + sh - 2;
-      const z = endOf(b[b.length - 1]) + sh + 2;
+      const a = L[b[0]].start + sh - 1.5;
+      const z = endOf(b[b.length - 1]) + sh + 1.5;
       const key = `${b[0]}:${sh.toFixed(1)}`;
       if (faDone.current.has(key) || !st.covered(a, z)) continue;
       faDone.current.add(key);
@@ -671,8 +684,10 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       const dev = diffs.length ? diffs.map((d) => Math.abs(d - med)).sort((x, y) => x - y)[diffs.length >> 1] : 99;
       faStats.current.dev.push(Math.round(med * 100) / 100);
       faStats.current.conf.push(Math.round(r.conf * 100) / 100);
-      if (r.conf < -3 || found < Math.max(3, total * 0.6) || Math.abs(med) > 1.5 || dev > 0.6) continue;
+      if (r.conf < -4.5 || found < Math.max(3, total * 0.6) || Math.abs(med) > 1.5 || dev > 0.6) continue;
       faStats.current.ok++;
+      // how long before the picture reached this line it was placed (seconds; below 0 = too late)
+      faStats.current.ahead.push(Math.round((L[b[0]].start + sh - (transport.current?.time() ?? 0)) * 10) / 10);
       // the placed characters; the others (Latin letters, signs) keep their file time with the verse's correction
       for (const j of b) {
         const l = L[j];
@@ -698,7 +713,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     alignPlanRef.current = null;
     faParts.current.clear();
     faDone.current.clear();
-    faStats.current = { verses: 0, ok: 0, dev: [], conf: [] };
+    faStats.current = { verses: 0, ok: 0, dev: [], conf: [], ahead: [] };
     if (!alignOn || !baseChart) return;
     let off = false;
     void (async () => {
@@ -1506,6 +1521,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
           if (engineMode() === 'ai' && st?.mode === 'ai' && clearlySlow()) useBasic(true);
           // (singing starts within seconds, whatever is still loading: never a long wait)
           if (engineMode() === 'ai' && st?.mode !== 'ai') return false;
+          // the lyrics are placed by the AI as the lead plays them: give it a head start (within the same few seconds)
+          if (alignPlanRef.current && tr.lead.time() - tr.main.time() < ALIGN_AHEAD && waited < START_WAIT && !tr.lead.ended()) return false;
           const pl = plan(tr.duration() || 300);
           // as soon as a little backing is ready
           return (st?.buffered ?? 0) >= pl.resume;

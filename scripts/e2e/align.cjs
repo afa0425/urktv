@@ -27,7 +27,7 @@ const fs = require('fs');
   for (let i = 0; i < 40; i++) {
     await p.waitForTimeout(1000);
     s = await p.evaluate(() => window.urktvLyricState && window.urktvLyricState());
-    if (s && s.fa.verses >= 2) break;
+    if (i >= 28) break; // (the test song is 22 s)
   }
   console.log('plan', s.plan, 'frames', s.frames, 'fa', JSON.stringify(s.fa), 'offset', s.offset, 'warp', JSON.stringify(s.warp), 'heard', JSON.stringify(s.heard), 'vdur', s.vdur, '\nengine', JSON.stringify(s.eng), s.mode);
   const shown = s.lines.flat();

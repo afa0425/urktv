@@ -148,7 +148,7 @@ function pitchFeed(t: number, voc: Float32Array[], inst?: Float32Array[], q = 1,
 // ── Lyrics alignment: the separated vocal, at 16 kHz, in 1 s blocks; windows of 10 s (with 1 s of
 // context either side) go to the speech-alignment model once they are complete. ──
 const AR = 16000;
-const AW = 10;
+const AW = 5; // (short windows: each line is placed a few seconds after the lead has played it, well before the picture)
 const A = {
   url: '',
   tag: '',
@@ -1248,6 +1248,11 @@ chrome.runtime.onMessage.addListener((m: any, _s: unknown, reply: (x: unknown) =
     if (am.modelUrl) A.url = am.modelUrl;
     void alignLoad();
   } else if ((msg as any).type === 'preload') {
+    // (the lyrics aligner too, so it is ready before the song starts)
+    if ((msg as any).alignUrl && !A.url) {
+      A.url = (msg as any).alignUrl;
+      void alignLoad();
+    }
     // a song page opened: get the light AI ready before the singer presses start
     if (!S.lite && !S.liteLoading && (msg as any).liteBase) {
       S.liteLoading = true;
