@@ -21,6 +21,7 @@ const { chromium } = require('playwright');
   const cold = process.env.MODE === 'cold';
   if (cold) { await sw.evaluate(() => chrome.offscreen.closeDocument().catch(() => {})); await p.waitForTimeout(500); }
   const t0 = Date.now();
+  await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(300);
   if (!cold) await sw.evaluate(() => chrome.offscreen.closeDocument().catch(() => {}));

@@ -3433,3 +3433,21 @@ a.btn {
   line-height: 1.5;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
+
+/* before anything is worked out: the singer asks their own computer to prepare the song */
+.overlay.prepare {
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+  background: rgba(8, 5, 16, 0.72);
+}
+.prepare-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.prepare-note {
+  max-width: 560px;
+  line-height: 1.6;
+  font-size: 0.82rem;
+}

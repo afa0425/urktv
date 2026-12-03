@@ -251,9 +251,14 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const wantLyr = wantLang(song.mv || title, song.lang);
   const sameLang = <T extends LrcHit | null>(h: T): T | null => (h && hitClash(h, wantLyr) ? null : h);
   const [lyricBusy, setLyricBusy] = useState(false);
-  /** The singer pressed "get the lyrics" for this song (each song asks again). */
-  const [lyricsAsked, setLyricsAsked] = useState(false);
-  useEffect(() => setLyricsAsked(false), [song.id]);
+  /**
+   * The singer asked their own computer to prepare this song (each song asks again): only then is
+   * anything worked out — the backing (the original singer taken out), the pitch bars, the lyrics
+   * fetched and placed on the singer. Before, the page only shows the MV.
+   */
+  const [prepared, setPrepared] = useState(false);
+  const lyricsAsked = prepared;
+  useEffect(() => setPrepared(false), [song.id]);
   // a song from the charts is searched once, by its known singer and name (not again when the MV's title arrives)
   const lyricKey = hint ? `${hint.artist}|${hint.name}` : title;
   // the shared song sheet for this MV (undefined: still asking; null: nobody has made one yet)
@@ -405,7 +410,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   // By the time the singer presses start there are seconds of backing ready (singing begins at once),
   // and the cleaner mid-weight backing has the room it needs to be in time.
   useEffect(() => {
-    if (phase !== 'ready' || !backing) return;
+    if (phase !== 'ready' || !backing || !prepared) return;
     prerolled.current = false;
     leadGap.current = LITE_AHEAD;
     let tries = 0;
@@ -441,7 +446,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     }, 250);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, backing, run, song.id, local]);
+  }, [phase, backing, run, song.id, local, prepared]);
   const extRef = useRef(ext);
   extRef.current = ext;
 
@@ -1775,7 +1780,20 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
             )}
             {localErr && <div className="overlay error">{t('mine.missing')}</div>}
             {own && !local && !localErr && <div className="overlay">{t('mine.loading')}</div>}
-            {phase === 'ready' && !ytErr && (!own || local) && (
+            {phase === 'ready' && !ytErr && ytPlain && !prepared && (
+              <div className="overlay prepare">
+                <p className="prepare-title">這首歌由你的電腦準備</p>
+                <button className="btn primary big start-btn" onClick={() => setPrepared(true)}>
+                  用我的電腦準備這首歌
+                </button>
+                <small className="muted prepare-note">
+                  按下後，你的電腦會：{ext.present ? '去掉原唱做成伴唱、算出音高條、' : ''}向公開歌詞網站取得歌詞{ext.present ? '並對準原唱' : ''}。
+                  全部只在你的電腦上進行、只供你自己唱歌用；本站不儲存也不提供任何音樂或歌詞。
+                  {!ext.present && ' （伴唱要裝擴充功能）'}
+                </small>
+              </div>
+            )}
+            {phase === 'ready' && !ytErr && (!own || local) && (!ytPlain || prepared) && (
               <div className="overlay">
                 <button className="btn primary big start-btn" onClick={() => start(true)}>
                   <Icon name="mic" size={24} />
@@ -1813,12 +1831,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
               })
             ) : (
               ytPlain && !chart && !lyricsAsked ? (
-                <div className="lyric-ask">
-                  <button className="btn primary" onClick={() => setLyricsAsked(true)}>
-                    取得這首的歌詞
-                  </button>
-                  <small className="muted">歌詞由你的電腦向公開歌詞網站取得，只顯示在你的畫面、供你自己唱歌用；本站不儲存也不提供歌詞。</small>
-                </div>
+                <p className="lyric-next">按「用我的電腦準備這首歌」後，歌詞會出現在這裡</p>
               ) : (
                 <p className="lyric-next">{chart ? '♪' : ytPlain && lyricsAsked && !ext.present ? '找不到可用的歌詞（裝擴充功能可以找更多來源）' : ytPlain && phase === 'live' ? '這首歌還沒找到歌詞' : ''}</p>
               )

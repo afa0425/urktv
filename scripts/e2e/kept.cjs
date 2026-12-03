@@ -18,6 +18,7 @@ const { chromium } = require('playwright');
     await p.locator('.h-search button').click();
     await p.waitForSelector('.lead-box', { timeout: 20000 });
     await p.waitForTimeout(2500);
+    await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
     await p.getByRole('button', { name: /開始演唱/ }).first().click();
     for (const sec of round === 1 ? [15, 30, 45, 60, 75, 90] : [8, 16, 24]) {
       await p.waitForTimeout((round === 1 ? 15 : 8) * 1000);

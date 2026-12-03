@@ -15,6 +15,7 @@ const { chromium } = require('playwright');
   await p.waitForSelector('.sing-mode', { timeout: 20000 });
   await p.waitForSelector('.lead-box');
   await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   for (const sec of [6, 12, 18, 24, 30]) {
     if (sec === 12) { await p.getByRole('radio', { name: '伴唱' }).click(); }

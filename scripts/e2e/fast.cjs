@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(wait);
   console.log('before start:', await diag());
   const t0 = Date.now();
+  await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   for (let i = 0; i < 40; i++) { await p.waitForTimeout(100); if (await p.evaluate(() => /播放中/.test(document.querySelector('.diag-pre')?.textContent?.split('\n')[2] || ''))) break; }
   console.log('picture started after ms:', Date.now() - t0);

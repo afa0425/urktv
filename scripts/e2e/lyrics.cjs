@@ -17,9 +17,9 @@ const { chromium } = require('playwright');
   await p.waitForSelector('.lead-box', { timeout: 20000 });
   await p.waitForTimeout(2500);
   const before = await p.evaluate(() => window.urktvLyricState().lines?.length ?? 0);
-  const btn = await p.getByRole('button', { name: '取得這首的歌詞' }).count();
+  const btn = await p.getByRole('button', { name: '用我的電腦準備這首歌' }).count();
   console.log('before asking: lines', before, '| button shown', btn);
-  await p.getByRole('button', { name: '取得這首的歌詞' }).click();
+  await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click();
   let n = 0;
   for (let i = 0; i < 30 && !n; i++) {
     await p.waitForTimeout(1000);

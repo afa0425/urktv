@@ -35,6 +35,7 @@ const fs = require('fs');
   await p.locator('.h-search button').click();
   await p.waitForSelector('.lead-box');
   await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   let s = null;
   for (let i = 0; i < 40; i++) {
