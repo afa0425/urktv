@@ -47,8 +47,9 @@ describe('a song from the charts', () => {
       const hit = await findLyrics('擱淺 · 周杰倫', 240, { artist: '周杰倫', name: '擱淺' });
       expect(hit!.lrc).toContain('對0');
       expect(hit!.duration).toBe(238);
-      // the KTV lyrics are asked for first (Simplified, with the video's length); none here, so the lyric library is next
-      expect(calls[0]).toContain('/api/lyrics/krc/search?q=周杰伦 - 搁浅');
+      // the KTV lyrics are asked of the extension (this computer); none here, so the lyric library is
+      // asked directly — and the site's own server is never asked for lyrics
+      expect(calls.some((c) => c.includes('/api/lyrics'))).toBe(false);
       expect(calls.find((c) => c.includes('lrclib'))).toContain('track_name=擱淺');
       expect(calls.find((c) => c.includes('lrclib'))).toContain('artist_name=周杰倫');
       // "these are the wrong lyrics": the next file, still this singer's

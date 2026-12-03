@@ -1,3 +1,4 @@
+import { lyricsGet } from './lyrics';
 // Relays messages: page <-> offscreen engine, and the YouTube tap's audio blocks -> offscreen engine.
 let pageTab: number | null = null;
 let creating: Promise<void> | null = null;
@@ -40,6 +41,13 @@ async function toEngine(msg: unknown) {
 }
 
 chrome.runtime.onMessage.addListener((m: any, sender) => {
+  // lyrics the singer asked for on the song's page: fetched here, on their own computer
+  if (m?.to === 'offscreen' && m.from === 'page' && m.msg?.type === 'lyrics') {
+    const tab = sender.tab?.id;
+    const { id, path } = m.msg as { id: number; path: string };
+    void lyricsGet(String(path)).then((r) => tab != null && chrome.tabs.sendMessage(tab, { to: 'page', msg: { type: 'lyrics-reply', id, ...r } }).catch(() => {}));
+    return;
+  }
   if (m?.to === 'offscreen' && m.from === 'page') {
     const tab = sender.tab?.id;
     if (tab != null) pageTab = tab;

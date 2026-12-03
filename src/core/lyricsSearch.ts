@@ -14,7 +14,8 @@ export interface LrcHit {
   ref?: string;
 }
 
-/** What the song list already knows about a song: better than guessing from the MV's title. */import { langClash, wantLang, type Lang } from './lang';
+/** What the song list already knows about a song: better than guessing from the MV's title. */import { extLyrics } from './extension';
+import { langClash, wantLang, type Lang } from './lang';
 
 export interface SongHint {
   artist: string;
@@ -188,12 +189,18 @@ function getJson<T>(url: string, alt?: string): Promise<T | null> {
   const hit = memo.get(url);
   if (hit && Date.now() - hit.at < 600000) return hit.p as Promise<T | null>;
   const one = async (u: string) => {
+    // the lyric libraries that a browser page may not ask itself are asked by the extension, on this
+    // computer (the site's own server does not fetch, keep or pass on lyrics)
+    if (u.startsWith('/api/lyrics/')) {
+      const r = await extLyrics(u.slice(5));
+      return r && r.status === 200 ? (r.body as T) : null;
+    }
     const r = await fetch(u);
     return r.ok ? ((await r.json()) as T) : null;
   };
   const p = one(url)
     .catch(() => null)
-    // refused (the library limits how often one address may ask): the copy our own server keeps
+    // refused (the library limits how often one address may ask): asked through the extension instead
     .then((d) => d ?? (alt ? one(alt).catch(() => null) : null));
   memo.set(url, { at: Date.now(), p });
   void p.then((d) => d === null && memo.delete(url));

@@ -5,6 +5,8 @@ official music video on YouTube (search only, nothing is downloaded).
 usage: python pipeline/charts.py [--top 20] [--out public/charts.json] [--yt-dlp yt-dlp]
 """
 import argparse
+import base64
+import zlib
 import json
 import re
 import subprocess
@@ -171,15 +173,20 @@ def ref_text(ref: str) -> str:
     """The words of a lyric file we point at (through our own server, which keeps a copy for a while)."""
     try:
         if ref.startswith('K:'):
+            # (read here only to check its language; the site itself never handles lyric text)
             _, kid, key = ref.split(':')
-            u = f'{SITE}/api/lyrics/krc/{kid}/{key}'
-            return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=30)).get('krc') or ''
+            u = f'https://lyrics.kugou.com/download?ver=1&client=pc&id={kid}&accesskey={key}&fmt=krc&charset=utf8'
+            d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=30))
+            raw = base64.b64decode(d.get('content') or '')[4:]
+            KEY = [64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105]
+            return zlib.decompress(bytes(b ^ KEY[i % 16] for i, b in enumerate(raw))).decode('utf-8', 'replace') if raw else ''
         if ref.startswith('L:'):
             u = 'https://lrclib.net/api/get/' + ref[2:]
             return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=30)).get('syncedLyrics') or ''
         if ref.startswith('N:'):
-            u = f'{SITE}/api/lyrics/163/' + ref[2:]
-            return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=30)).get('lrc') or ''
+            u = f'https://music.163.com/api/song/lyric?id={ref[2:]}&lv=1&tv=-1'
+            d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA, 'Referer': 'https://music.163.com/'}), timeout=30))
+            return (d.get('lrc') or {}).get('lyric') or ''
     except Exception:
         return ''
     return ''

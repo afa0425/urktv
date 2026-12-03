@@ -167,111 +167,6 @@ async function roomSocket(req, env, code) {
 }
 
 
-// ---------- lyrics from NetEase Cloud Music (a second source after LRCLIB): search and timed LRC ----------
-// The browser cannot call it (no CORS); the Worker asks and caches the answer for a day.
-const NE_H = { Referer: 'https://music.163.com/', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
-async function cached(req, make) {
-  const cache = caches.default;
-  const hit = await cache.match(req);
-  if (hit) return hit;
-  const res = await make();
-  if (res.ok) {
-    const r = new Response(res.body, res);
-    r.headers.set('cache-control', 'public, max-age=86400');
-    await cache.put(req, r.clone());
-    return r;
-  }
-  return res;
-}
-async function lyricsApi(req, url, path) {
-  if (path === 'lyrics/search') {
-    const q = (url.searchParams.get('q') || '').slice(0, 100);
-    if (!q.trim()) return json({ songs: [] });
-    return cached(new Request(url.toString()), async () => {
-      const r = await fetch('https://music.163.com/api/cloudsearch/pc', {
-        method: 'POST',
-        headers: { ...NE_H, 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ s: q, type: '1', limit: '6' }),
-      });
-      if (!r.ok) return json({ songs: [] }, 502);
-      const d = await r.json();
-      const songs = (d?.result?.songs || []).map((s) => ({
-        id: s.id,
-        trackName: s.name,
-        artistName: (s.ar || []).map((a) => a.name).join(', '),
-        duration: Math.round((s.dt || 0) / 1000),
-      }));
-      return json({ songs });
-    });
-  }
-  if (path === 'lyrics/lrclib') {
-    // the public lyric library limits how often one address may ask: answers are kept a day and shared
-    const qs = new URLSearchParams();
-    for (const k of ['q', 'track_name', 'artist_name']) {
-      const v = (url.searchParams.get(k) || '').slice(0, 100);
-      if (v.trim()) qs.set(k, v);
-    }
-    if (![...qs.keys()].length) return json([]);
-    return cached(new Request(`${url.origin}/api/lyrics/lrclib?${qs}`), async () => {
-      const r = await fetch('https://lrclib.net/api/search?' + qs, { headers: { 'User-Agent': 'URKTV (karaoke site; lyrics lookup)' } });
-      if (!r.ok) return json([], r.status === 429 ? 429 : 502);
-      return json(await r.json());
-    });
-  }
-  // Kugou's KTV lyrics: every character has its own time (KRC). Searched by "singer - song" (Simplified)
-  // and the length of the recording, so the cut that is as long as the MV can be chosen.
-  if (path === 'lyrics/krc/search') {
-    const q = (url.searchParams.get('q') || '').slice(0, 100);
-    const dur = Math.max(0, Math.min(1200, Number(url.searchParams.get('dur')) || 0));
-    if (!q.trim()) return json({ songs: [] });
-    return cached(new Request(`${url.origin}/api/lyrics/krc/search?q=${encodeURIComponent(q)}&dur=${Math.round(dur)}`), async () => {
-      const r = await fetch(`https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword=${encodeURIComponent(q)}${dur ? '&duration=' + Math.round(dur * 1000) : ''}&hash=`, { headers: { 'User-Agent': NE_H['User-Agent'] } });
-      if (!r.ok) return json({ songs: [] }, 502);
-      const d = await r.json();
-      const songs = (d?.candidates || []).slice(0, 20).map((c) => ({ id: String(c.id), key: String(c.accesskey), artistName: c.singer || '', trackName: c.song || '', duration: Math.round((c.duration || 0) / 100) / 10 }));
-      return json({ songs });
-    });
-  }
-  const kg = /^lyrics\/krc\/(\d{1,12})\/([0-9A-Fa-f]{8,64})$/.exec(path);
-  if (kg) {
-    return cached(new Request(url.toString()), async () => {
-      const r = await fetch(`https://lyrics.kugou.com/download?ver=1&client=pc&id=${kg[1]}&accesskey=${kg[2]}&fmt=krc&charset=utf8`, { headers: { 'User-Agent': NE_H['User-Agent'] } });
-      if (!r.ok) return json({ krc: '' }, 502);
-      const d = await r.json();
-      if (!d?.content) return json({ krc: '' }, 404);
-      // base64 -> skip "krc1" -> XOR with the well-known key -> inflate
-      const bin = atob(d.content);
-      const KEY = [64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105];
-      const buf = new Uint8Array(Math.max(0, bin.length - 4));
-      for (let i = 4; i < bin.length; i++) buf[i - 4] = bin.charCodeAt(i) ^ KEY[(i - 4) % 16];
-      try {
-        const text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
-        return json({ krc: text });
-      } catch {
-        return json({ krc: '' }, 502);
-      }
-    });
-  }
-  const li = /^lyrics\/lrclibid\/(\d{1,12})$/.exec(path);
-  if (li) {
-    return cached(new Request(url.toString()), async () => {
-      const r = await fetch('https://lrclib.net/api/get/' + li[1], { headers: { 'User-Agent': 'URKTV (karaoke site; lyrics lookup)' } });
-      if (!r.ok) return json(null, r.status === 429 ? 429 : 502);
-      return json(await r.json());
-    });
-  }
-  const m = /^lyrics\/163\/(\d{1,15})$/.exec(path);
-  if (m) {
-    return cached(new Request(url.toString()), async () => {
-      const r = await fetch(`https://music.163.com/api/song/lyric?id=${m[1]}&lv=1&tv=-1`, { headers: NE_H });
-      if (!r.ok) return json({ lrc: '' }, 502);
-      const d = await r.json();
-      return json({ lrc: d?.lrc?.lyric || '' });
-    });
-  }
-  return null;
-}
-
 // ---------- song sheets: what singers' own computers worked out for an MV, shared with everyone ----------
 // A sheet is data about a video, never sound: which public lyric file fits it and by how many seconds
 // it must be shifted, and the pitch of the sung melody (the gray bars). Worked out once, used by all.
@@ -361,10 +256,9 @@ async function api(req, env, url) {
   const path = url.pathname.replace(/^\/api\/?/, '');
   const rm = /^room\/([A-Za-z0-9]+)$/.exec(path);
   if (rm) return roomSocket(req, env, rm[1].toUpperCase());
-  if (path.startsWith('lyrics/') && req.method === 'GET') {
-    const r = await lyricsApi(req, url, path);
-    if (r) return r;
-  }
+  // lyrics are fetched by each singer's own computer, when they ask for them (the extension): this
+  // server does not fetch, keep or pass on lyric text
+  if (path.startsWith('lyrics/')) return json({ error: 'lyrics are fetched by your own computer' }, 410);
   if (!env.SONGS) return json({ error: 'song library not configured' }, 503);
   // what a singer's page measured about lyric timing (numbers only: no sound, no account). Kept: the last 80.
   if (path === 'diag' && req.method === 'POST') {

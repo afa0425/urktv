@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "URKTV 即時伴奏",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "在你自己的電腦上，把 URKTV 正在播放的 MV 即時去人聲，產生伴奏給你唱。聲音只在這台電腦處理，不會上傳；算好的高品質伴奏只存在這台電腦，下次直接用。",
   "permissions": [
     "offscreen",
@@ -12,7 +12,11 @@
     "https://www.youtube.com/*",
     "https://www.youtube-nocookie.com/*",
     "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://127.0.0.1/*",
+    "https://music.163.com/*",
+    "https://krcs.kugou.com/*",
+    "https://lyrics.kugou.com/*",
+    "https://lrclib.net/*"
   ],
   "background": {
     "service_worker": "background.js",

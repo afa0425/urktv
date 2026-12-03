@@ -32,6 +32,23 @@ export interface AlignMsg {
   q: string;
 }
 const alignSubs = new Set<(m: AlignMsg) => void>();
+const lyricsWait = new Map<number, (r: { status: number; body: unknown } | null) => void>();
+let lyricsId = 0;
+/**
+ * Lyrics, fetched by the extension on this computer (the site's server never handles lyric text).
+ * path: "lyrics/…" as the site's server used to answer it. Null without the extension (0.7.0+).
+ */
+export function extLyrics(path: string): Promise<{ status: number; body: unknown } | null> {
+  const v = state.version ?? '0';
+  const num = (x: string) => x.split('.').reduce((a, y) => a * 1000 + (Number(y) || 0), 0);
+  if (!state.present || num(v) < num('0.7.0')) return Promise.resolve(null);
+  const id = ++lyricsId;
+  return new Promise((ok) => {
+    lyricsWait.set(id, ok);
+    setTimeout(() => lyricsWait.has(id) && (lyricsWait.delete(id), ok(null)), 20000);
+    extPost({ type: 'lyrics', id, path });
+  });
+}
 export const onAlign = (f: (m: AlignMsg) => void) => {
   alignSubs.add(f);
   return () => void alignSubs.delete(f);
@@ -56,6 +73,13 @@ if (typeof window !== 'undefined') {
       set({ status: { state: m.state, mode: m.mode, speed: m.speed, buffered: m.buffered, message: m.message, diag: m.diag, at: performance.now() } as any });
     }
     else if (m.type === 'align') alignSubs.forEach((f) => f(m));
+    else if (m.type === 'lyrics-reply') {
+      const w = lyricsWait.get(m.id);
+      if (w) {
+        lyricsWait.delete(m.id);
+        w({ status: m.status, body: m.body });
+      }
+    }
   });
   // ask: the extension answers if it is installed
   setTimeout(() => extPost({ type: 'hello' }), 0);

@@ -3411,3 +3411,25 @@ a.btn {
 .stage.t4 .console input[type='range'].seek {
   background: linear-gradient(90deg, #ff5c8a, #ffb347 var(--p, 0%), rgba(70, 220, 255, 0.55) var(--p, 0%), rgba(70, 220, 255, 0.55) var(--k, 0%), rgba(255, 255, 255, 0.16) var(--k, 0%));
 }
+
+/* the singer asks for a song's lyrics themselves */
+.lyric-ask {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  max-width: 560px;
+}
+.lyric-ask .btn {
+  font-size: 1.05rem;
+  padding: 10px 22px;
+}
+.lyric-ask small {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}

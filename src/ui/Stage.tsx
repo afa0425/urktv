@@ -251,6 +251,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const wantLyr = wantLang(song.mv || title, song.lang);
   const sameLang = <T extends LrcHit | null>(h: T): T | null => (h && hitClash(h, wantLyr) ? null : h);
   const [lyricBusy, setLyricBusy] = useState(false);
+  /** The singer pressed "get the lyrics" for this song (each song asks again). */
+  const [lyricsAsked, setLyricsAsked] = useState(false);
+  useEffect(() => setLyricsAsked(false), [song.id]);
   // a song from the charts is searched once, by its known singer and name (not again when the MV's title arrives)
   const lyricKey = hint ? `${hint.artist}|${hint.name}` : title;
   // the shared song sheet for this MV (undefined: still asking; null: nobody has made one yet)
@@ -268,7 +271,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     raw: hit.lrc, kind: 'lrc', offsetMs: 0, transpose: 0, auto: LYRICS_V, name: hit.name, dur: hit.duration, alt: 0, ref: hit.ref, ...more,
   });
   useEffect(() => {
-    if (!ytPlain || sheet === undefined) return;
+    // lyrics only when the singer asked for this song's (their computer fetches them, see core/extension)
+    if (!ytPlain || sheet === undefined || !lyricsAsked) return;
     // somebody already matched lyrics to this MV and timed them: use that (unless this singer placed their own)
     const sl = sheet?.lyr;
     if (sl && !saved?.mine) {
@@ -322,7 +326,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       window.clearTimeout(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ytPlain, saved, lyricKey, song.id, sheet]);
+  }, [ytPlain, saved, lyricKey, song.id, sheet, lyricsAsked]);
   const [diagCopied, setDiagCopied] = useState(false);
   // getting the backing ready: progress 0-100, or null while the model loads
   const [prep, setPrep] = useState<{ pct: number | null; label: string } | null>(null);
@@ -1808,7 +1812,16 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                 );
               })
             ) : (
-              <p className="lyric-next">{chart ? '♪' : ytPlain && phase === 'live' ? '這首歌還沒找到歌詞' : ''}</p>
+              ytPlain && !chart && !lyricsAsked ? (
+                <div className="lyric-ask">
+                  <button className="btn primary" onClick={() => setLyricsAsked(true)}>
+                    取得這首的歌詞
+                  </button>
+                  <small className="muted">歌詞由你的電腦向公開歌詞網站取得，只顯示在你的畫面、供你自己唱歌用；本站不儲存也不提供歌詞。</small>
+                </div>
+              ) : (
+                <p className="lyric-next">{chart ? '♪' : ytPlain && lyricsAsked && !ext.present ? '找不到可用的歌詞（裝擴充功能可以找更多來源）' : ytPlain && phase === 'live' ? '這首歌還沒找到歌詞' : ''}</p>
+              )
             )}
             {verdict && <i key={'f' + verdict.id} className={'ktv-flash ' + verdict.cls} aria-hidden="true" />}
             {verdict && (
