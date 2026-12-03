@@ -289,7 +289,11 @@ function sheetView(sh) {
     if (!best || weight > best.weight) best = { ref, name: l.name, dur: l.dur, off: median((man.length ? man : l.offs).map((o) => o.o)), votes: l.offs.length, sure: man.length > 0, weight };
   }
   if (best) delete best.weight;
-  return { lyr: best, bars: sh.bars || null };
+  // where the AI heard each character of the chosen lyric file (centiseconds of the video), line by line
+  // (the chosen file's; else the newest: a song from our lists has its lyric file chosen in advance, nobody votes on it)
+  const faRef = best && sh.fa && sh.fa[best.ref] ? best.ref : Object.keys(sh.fa || {}).sort((x, y) => sh.fa[y].at - sh.fa[x].at)[0];
+  const fa = faRef ? { ref: faRef, lines: sh.fa[faRef].lines } : null;
+  return { lyr: best, bars: sh.bars || null, fa };
 }
 async function sheetApi(req, env, id) {
   const key = 'sheet:' + id;
@@ -319,6 +323,22 @@ async function sheetApi(req, env, id) {
     // a handful of lyric files per video at most: the least used goes
     const refs = Object.keys(sh.lyrs);
     if (refs.length > 4) delete sh.lyrs[refs.sort((a, b) => sh.lyrs[a].offs.length - sh.lyrs[b].offs.length)[0]];
+    changed = true;
+  }
+  const f = p.fa;
+  if (f) {
+    // per line: the start of each character in centiseconds of the video (numbers only, no words)
+    const lines = f.lines;
+    const ok = REF.test(f.ref || '') && lines && typeof lines === 'object' && Object.keys(lines).length <= 400 &&
+      Object.entries(lines).every(([k, v]) => /^\d{1,3}$/.test(k) && Array.isArray(v) && v.length <= 120 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 360000));
+    if (!ok) return json({ error: 'fa' }, 400);
+    sh.fa ||= {};
+    const cur = (sh.fa[f.ref] ||= { lines: {}, at: 0 });
+    Object.assign(cur.lines, lines);
+    cur.at = Date.now();
+    // the lyric files no longer chosen for this video go
+    const keep = Object.keys(sh.fa).sort((x, y) => sh.fa[y].at - sh.fa[x].at).slice(0, 3);
+    for (const r of Object.keys(sh.fa)) if (!keep.includes(r)) delete sh.fa[r];
     changed = true;
   }
   const b = p.bars;

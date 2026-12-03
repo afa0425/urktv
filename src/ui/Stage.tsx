@@ -22,7 +22,7 @@ import { wantLang } from '../core/lang';
 import { AlignFrames, alignChars, alignPlan, type AlignChar } from '../core/alignFrames';
 import { parseTokens, type Vocab } from '../core/ctcAlign';
 import { onAlign } from '../core/extension';
-import { loadSheet, shareBars, shareLyricTiming, unpackBars, type Sheet } from '../core/sheet';
+import { loadSheet, shareBars, shareCharTimes, shareLyricTiming, unpackBars, type Sheet } from '../core/sheet';
 import { loadPitch, savePitch } from '../core/songCache';
 import { drawDualLane, meanOffset, type DualState } from './dualLane';
 import { useT, type I18nKey } from '../i18n';
@@ -174,6 +174,9 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   /** per line: its characters where the model heard them (media seconds) */
   const faParts = useRef(new Map<number, { start: number; end: number; text: string }[]>());
   const faDone = useRef(new Set<string>());
+  const faKey = useRef('');
+  /** lines placed by the AI here, not yet shared (line -> starts in centiseconds of the video) */
+  const faPending = useRef<Record<string, number[]>>({});
   const faStats = useRef<{ verses: number; ok: number; dev: number[]; conf: number[]; ahead: number[] }>({ verses: 0, ok: 0, dev: [], conf: [], ahead: [] });
   const chart: Chart | null = useMemo(() => {
     const useWarp = !!warp && warp.length === baseChart?.lines.length;
@@ -702,6 +705,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
           return { start: starts[i], end: Math.max(starts[i] + 0.08, Math.min(starts[i] + len * 1.6, nx)), text: p.text };
         });
         faParts.current.set(j, out);
+        faPending.current[String(j)] = out.map((p) => Math.max(0, Math.round(p.start * 100)));
         changed = true;
       }
     }
@@ -711,7 +715,13 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const alignOn = backing && saved?.kind === 'lrc' && !!baseChart?.lines.length && verNum(ext.version) >= verNum('0.6.0');
   useEffect(() => {
     alignPlanRef.current = null;
-    faParts.current.clear();
+    // another song or another lyric file: what was placed for the last one goes (the same one keeps it)
+    const planKey = `${song.id}:${saved?.ref ?? ''}`;
+    if (planKey !== faKey.current) {
+      faKey.current = planKey;
+      faParts.current.clear();
+      faPending.current = {};
+    }
     faDone.current.clear();
     faStats.current = { verses: 0, ok: 0, dev: [], conf: [], ahead: [] };
     if (!alignOn || !baseChart) return;
@@ -736,6 +746,51 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alignOn, baseChart, song.id, saved?.ref]);
   useEffect(() => onAlign((m) => alignStore.current.add(m)), []);
+  // what the AI placed goes to the shared song sheet (numbers only): the next singer of this MV has it at once
+  useEffect(() => {
+    if (phase !== 'live') return;
+    const flush = () => {
+      const ref = savedRef.current?.ref;
+      const lines = faPending.current;
+      if (!ref || !Object.keys(lines).length) return;
+      faPending.current = {};
+      shareCharTimes(song.id, ref, lines);
+    };
+    const id = window.setInterval(flush, 5000);
+    // (closing the tab runs no clean-up: the page going away sends what is left)
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, song.id]);
+  // somebody already had the AI place this lyric file on this MV: use it from the first line
+  useEffect(() => {
+    const fa = sheet?.fa;
+    if (!fa || !baseChart || saved?.kind !== 'lrc' || fa.ref !== saved.ref || saved.mine) return;
+    let n = 0;
+    for (const [k, cs] of Object.entries(fa.lines)) {
+      const j = Number(k);
+      const l = baseChart.lines[j];
+      if (!l || faParts.current.has(j)) continue;
+      const ps = l.parts.length ? l.parts : [...l.text].map((t) => ({ start: l.start, end: l.end, text: t }));
+      if (cs.length !== ps.length) continue;
+      const starts = cs.map((c) => c / 100);
+      faParts.current.set(
+        j,
+        ps.map((p, i) => {
+          const len = Math.max(0.08, p.end - p.start);
+          const nx = i + 1 < starts.length ? starts[i + 1] : Infinity;
+          return { start: starts[i], end: Math.max(starts[i] + 0.08, Math.min(starts[i] + len * 1.6, nx)), text: p.text };
+        }),
+      );
+      n++;
+    }
+    if (n) setPartsVer((v) => v + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet, baseChart, saved?.ref, saved?.mine]);
   // the engine may have been opened again (Chrome closes quiet ones): it hears the request again now and then
   useEffect(() => {
     if (phase !== 'live') return;

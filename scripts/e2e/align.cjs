@@ -14,6 +14,19 @@ const fs = require('fs');
     localStorage.setItem('urktv.midSlow3', String(Date.now()));
     localStorage.setItem('hs.charts', JSON.stringify({ faTestSong1: { raw: krc, kind: 'lrc', offsetMs: 0, transpose: 0, auto: 8, name: '測試（KTV 逐字）', dur: 21.8, locked: true, ref: 'K:1:ABCDEF12' } }));
   }, T.krc);
+  // the shared song sheet, kept here (the preview server has no Worker)
+  let sheet = null;
+  const posted = [];
+  await ctx.route('**/api/sheet/**', (r) => {
+    const q = r.request();
+    if (q.method() === 'POST') {
+      const b = JSON.parse(q.postData() || '{}');
+      posted.push(Object.keys(b).join(','));
+      if (b.fa) sheet = { lyr: null, bars: null, fa: { ref: b.fa.ref, lines: { ...(sheet?.fa?.lines ?? {}), ...b.fa.lines } } };
+      return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    }
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(sheet) });
+  });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:4173/?fakeyt&debug#');
@@ -43,6 +56,21 @@ const fs = require('fs');
   }
   errsAbs.sort((a, b) => a - b);
   console.log('characters', errsAbs.length, 'median error', errsAbs[errsAbs.length >> 1]?.toFixed(2), 's, 90%', errsAbs[Math.floor(errsAbs.length * 0.9)]?.toFixed(2), 's (file was', T.err, 's late)');
+  // a second singer of the same MV: the AI's timing comes with the shared sheet, before anything is heard
+  await p.close({ runBeforeUnload: true }); // (leaving the song shares what is left)
+  await new Promise((r) => setTimeout(r, 1000));
+  const p2 = await ctx.newPage();
+  await p2.goto('http://localhost:4173/?fakeyt&debug#');
+  await p2.waitForSelector('.h-search input');
+  await p2.fill('.h-search input', 'https://youtu.be/faTestSong1');
+  await p2.locator('.h-search button').click();
+  await p2.waitForSelector('.lead-box');
+  await p2.waitForTimeout(2500);
+  const s2 = await p2.evaluate(() => window.urktvLyricState());
+  if (process.env.DEBUG) console.log('sheet', JSON.stringify(sheet).slice(0, 300), '\nshown', JSON.stringify(s2.lines.slice(0, 2)));
+  const shown2 = s2.lines.flat();
+  const e2 = truth.map(([, t], i) => (shown2[i] ? Math.abs(shown2[i][1] - t) : 9)).sort((a, b) => a - b);
+  console.log('shared:', posted.filter((x) => x.includes('fa')).length, 'posts with character times; second visit, before start: median error', e2[e2.length >> 1].toFixed(2), 's, 90%', e2[Math.floor(e2.length * 0.9)].toFixed(2), 's');
   console.log('errors:', errs.length ? errs : 'none');
   await ctx.close();
 })();

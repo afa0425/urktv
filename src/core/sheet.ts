@@ -6,6 +6,8 @@ import type { PitchCache } from './songCache';
 export interface Sheet {
   lyr: { ref: string; name: string; dur: number; off: number; votes: number; sure: boolean } | null;
   bars: { hop: number; k0: number; q: number; cover: number; data: string } | null;
+  /** where the AI heard each character of the chosen lyric file: line -> starts in centiseconds of the video */
+  fa?: { ref: string; lines: Record<string, number[]> } | null;
 }
 
 const url = (videoId: string) => '/api/sheet/' + videoId;
@@ -56,4 +58,9 @@ export function shareBars(videoId: string, c: PitchCache, q: 1 | 2, songDur: num
   const data = packBars(c);
   if (data.length > 150 * 1024) return;
   send(videoId, { bars: { hop: c.hop, k0: c.k0, q, cover, data } });
+}
+
+/** Lines whose characters the AI placed on this video (centiseconds of the video), for everybody after. */
+export function shareCharTimes(videoId: string, ref: string, lines: Record<string, number[]>) {
+  if (Object.keys(lines).length) send(videoId, { fa: { ref, lines } });
 }
