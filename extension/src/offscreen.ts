@@ -133,13 +133,15 @@ function pitchFeed(t: number, voc: Float32Array[], inst?: Float32Array[], q = 1,
     // an intro or interlude: what is in the "vocal" is music that leaked through, not a voice
     if (inst && ve < 0.08 * ie) {
       midi.push(null);
+      leak.add(Math.round((P.t + (pos + PF / 2) / PR) / (PH / PR)));
       continue;
     }
     const r = detectPitch(w, PR, 0.9, 0.008);
     // a voice sits between about E2 and C6
     midi.push(r && r.freq > 80 && r.freq < 1050 ? Math.round(freqToMidi(r.freq) * 10) / 10 : null);
   }
-  if (midi.length) toPage({ type: 'pitch', t: P.t + PF / 2 / PR, hop: PH / PR, midi, q });
+  // (the pitch model, once it is there, gives the bars: this quick estimate only until then)
+  if (midi.length && !PZ.ready) toPage({ type: 'pitch', t: P.t + PF / 2 / PR, hop: PH / PR, midi, q });
   P.buf = P.buf.slice(pos);
   P.ibuf = P.ibuf.slice(pos);
   P.t += pos / PR;
@@ -215,6 +217,95 @@ const b64 = (u: Uint8Array) => {
   for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
   return btoa(s);
 };
+/** A second of the vocal is all here (or will never be: silence, or the song's end). */
+function blockFull(b: number) {
+  const ended = A.maxB >= 0 && performance.now() - A.fedAt > 2500;
+  return (ended && b >= A.maxB) || b < A.maxB - 3 || (A.blocks.get(b)?.n ?? 0) >= AR * (ended ? 0.4 : 0.8) * Math.max(0.05, Math.min(1, A.dur > 0 ? A.dur - b : 1));
+}
+function lastSecond() {
+  const ended = A.maxB >= 0 && performance.now() - A.fedAt > 2500;
+  return A.dur > 0 ? A.dur : ended ? A.maxB + 1 : Infinity;
+}
+function vocalBetween(from: number, to: number) {
+  const audio = new Float32Array(Math.round((to - from) * AR));
+  for (let b = Math.floor(from); b < Math.ceil(to); b++) {
+    const blk = A.blocks.get(b);
+    if (!blk) continue;
+    const o = Math.round((b - from) * AR);
+    const s0 = Math.max(0, -o);
+    const s1 = Math.min(AR, audio.length - o);
+    if (s1 > s0) audio.set(blk.x.subarray(s0, s1), o + s0);
+  }
+  return audio;
+}
+
+// ── Pitch: the pitch model (FCPE) on the same 16 kHz vocal, 2 s at a time; its pitch goes to the page on
+// the bars' own time grid (music that leaked into the vocal, as the quick estimate saw it, is no voice) ──
+const PZ = { url: '', w: null as Worker | null, ready: false, loading: false, busy: false, failed: '', done: new Set<number>(), runs: 0, ms: 0 };
+const leak = new Set<number>();
+const PW = 2;
+async function pitchLoad() {
+  if (PZ.ready || PZ.loading || !PZ.url) return;
+  PZ.loading = true;
+  try {
+    const bytes = await fetchModel(PZ.url);
+    const w = new Worker(chrome.runtime.getURL('alignworker.js'), { type: 'module' });
+    await new Promise<void>((ok, bad) => {
+      w.onmessage = (e) => (e.data.type === 'ready' ? ok() : bad(new Error(e.data.message)));
+      w.onerror = (e) => bad(new Error(e.message || 'pitch worker failed'));
+      w.postMessage({ type: 'init', name: 'pitch', bytes, wasmPaths: chrome.runtime.getURL('ort/') }, [bytes]);
+    });
+    PZ.w = w;
+    PZ.ready = true;
+  } catch (e: any) {
+    PZ.failed = String(e?.message ?? e);
+  } finally {
+    PZ.loading = false;
+  }
+}
+function pitchTick() {
+  if (!PZ.ready || PZ.busy || !PZ.w || A.maxB < 0) return;
+  const last = lastSecond();
+  let k = -1;
+  for (let kk = 0; kk * PW < Math.min(last, A.maxB + 1); kk++) {
+    if (PZ.done.has(kk)) continue;
+    const from = Math.max(0, kk * PW - 0.3);
+    const to = Math.min(last, kk * PW + PW + 0.3);
+    let ok = true;
+    for (let b = Math.floor(from); b < Math.ceil(to); b++) if (!blockFull(b)) ok = false;
+    if (ok) k = kk;
+    break; // (in order: the bars come from the start of the song on)
+  }
+  if (k < 0) return;
+  const from = Math.max(0, k * PW - 0.3);
+  const to = Math.min(lastSecond(), k * PW + PW + 0.3);
+  const audio = vocalBetween(from, to);
+  PZ.busy = true;
+  const t0 = performance.now();
+  const w = PZ.w;
+  const H = PH / PR;
+  w.onmessage = (e) => {
+    PZ.busy = false;
+    PZ.done.add(k);
+    if (e.data.type !== 'out') return;
+    PZ.runs++;
+    PZ.ms += performance.now() - t0;
+    const f0 = e.data.f0 as Float32Array;
+    const g0 = Math.ceil((k * PW) / H);
+    const g1 = Math.floor((Math.min(to, k * PW + PW) - 1e-9) / H);
+    const midi: (number | null)[] = [];
+    for (let g = g0; g <= g1; g++) {
+      const i = Math.round((g * H - from - 0.005) / 0.01);
+      const f = f0[Math.max(0, Math.min(f0.length - 1, i))];
+      // a voice sits between about E2 and C6
+      midi.push(f > 80 && f < 1050 && !leak.has(g) ? Math.round(freqToMidi(f) * 10) / 10 : null);
+    }
+    if (midi.length) toPage({ type: 'pitch', t: g0 * H, hop: H, midi, q: 2 });
+  };
+  w.postMessage({ type: 'run', name: 'pitch', id: k, audio }, [audio.buffer]);
+}
+setInterval(pitchTick, 250);
+
 function alignTick() {
   if (!A.ids || !A.ready || A.busy || !A.w) return;
   // (the song's last second is only as long as what is left of the song)
@@ -463,9 +554,26 @@ function liteRun(names: string[], spec: Float32Array, dims: number[]): Promise<F
   });
 }
 
+/**
+ * A model file: kept in this extension's own store on this computer after the first download (from
+ * the author's official page), so each model is downloaded once, and a new version (another
+ * address in the site's model list) is downloaded when it appears.
+ */
 async function fetchModel(url: string): Promise<ArrayBuffer> {
+  let store: Cache | null = null;
+  try {
+    store = await caches.open('urktv-models');
+    const hit = await store.match(url);
+    if (hit) return hit.arrayBuffer();
+  } catch {
+    /* no store here: download every time */
+  }
   const res = await fetch(url);
-  if (res.ok) return res.arrayBuffer();
+  if (res.ok) {
+    const buf = await res.arrayBuffer();
+    if (store) void store.put(url, new Response(buf.slice(0))).catch(() => {});
+    return buf;
+  }
   const man = await (await fetch(url + '.parts.json')).json();
   const buf = new Uint8Array(man.size);
   let o = 0;
@@ -617,20 +725,7 @@ async function liteStep(): Promise<boolean | 'stale'> {
 
 async function loadModel(url: string, base: string, key: string, bg = false) {
   void base;
-  let res = await fetch(url);
-  let bytes: ArrayBuffer;
-  if (res.ok) bytes = await res.arrayBuffer();
-  else {
-    const man = await (await fetch(url + '.parts.json')).json();
-    const buf = new Uint8Array(man.size);
-    let o = 0;
-    for (let i = 0; i < man.parts; i++) {
-      const b = new Uint8Array(await (await fetch(`${url}.part${i}`)).arrayBuffer());
-      buf.set(b, o);
-      o += b.length;
-    }
-    bytes = buf.buffer;
-  }
+  const bytes = await fetchModel(url);
   // which runs this model faster here, graphics card or CPU: measured once, remembered
   const remembered = localStorage.getItem('ep.' + key);
   // no real graphics adapter (most office computers' browsers, virtual machines): the CPU, without
@@ -1102,7 +1197,7 @@ setInterval(() => {
     }
     toPage({
       type: 'status', state: S.loadingModel ? 'loading' : 'running', mode: S.using, speed: S.speed, buffered: ahead,
-      diag: { hq: K ? { have: Math.round(K.haveSecs()), dur: Math.round(K.dur), used: Math.round(KS.used), live: Math.round(KS.live), cost: Math.round(B.cost * 10) / 10, bg: Math.round(B.speed * 100) / 100, bgEp: B.ep, kept: Math.round(KS.savedHave) } : null, ep: S.ep, epTimes: S.epTimes, align: { ready: A.ready, failed: A.failed || null, runs: A.runs, ms: A.runs ? Math.round(A.ms / A.runs) : 0, done: [...A.done], blocks: A.blocks.size, maxB: A.maxB, fill: [...A.blocks.entries()].sort((x, y) => x[0] - y[0]).slice(0, 24).map(([, b]) => Math.round((b.n / AR) * 100)), ids: A.ids?.length ?? 0 }, blocks: S.blocks, lastTap: S.lastTap, segments: S.segs.length, played: S.played, resets: S.resets, clock: S.clock.t, playing: S.clock.playing, ctx: ctx.state, err: S.lastError },
+      diag: { hq: K ? { have: Math.round(K.haveSecs()), dur: Math.round(K.dur), used: Math.round(KS.used), live: Math.round(KS.live), cost: Math.round(B.cost * 10) / 10, bg: Math.round(B.speed * 100) / 100, bgEp: B.ep, kept: Math.round(KS.savedHave) } : null, ep: S.ep, epTimes: S.epTimes, pitch: { ready: PZ.ready, failed: PZ.failed || null, runs: PZ.runs, ms: PZ.runs ? Math.round(PZ.ms / PZ.runs) : 0, done: PZ.done.size }, align: { ready: A.ready, failed: A.failed || null, runs: A.runs, ms: A.runs ? Math.round(A.ms / A.runs) : 0, done: [...A.done], blocks: A.blocks.size, maxB: A.maxB, fill: [...A.blocks.entries()].sort((x, y) => x[0] - y[0]).slice(0, 24).map(([, b]) => Math.round((b.n / AR) * 100)), ids: A.ids?.length ?? 0 }, blocks: S.blocks, lastTap: S.lastTap, segments: S.segs.length, played: S.played, resets: S.resets, clock: S.clock.t, playing: S.clock.playing, ctx: ctx.state, err: S.lastError },
     });
   }
 }, 250);
@@ -1178,6 +1273,12 @@ chrome.runtime.onMessage.addListener((m: any, _s: unknown, reply: (x: unknown) =
       A.blocks.clear();
       A.done.clear();
       A.maxB = -1;
+      PZ.done.clear();
+      leak.clear();
+    }
+    if ((msg as any).pitchUrl && !PZ.url) {
+      PZ.url = (msg as any).pitchUrl;
+      void pitchLoad();
     }
     A.dur = Number((msg as any).dur) || A.dur;
     P = newP();
@@ -1242,13 +1343,26 @@ chrome.runtime.onMessage.addListener((m: any, _s: unknown, reply: (x: unknown) =
     }
     A.ids = Int32Array.from([0, ...(am.ids as number[])]);
     if (Number(am.dur) > 0) A.dur = Number(am.dur);
-    if (am.modelUrl) A.url = am.modelUrl;
+    // another model chosen (fast / strongest): that one is loaded instead
+    if (am.modelUrl && am.modelUrl !== A.url) {
+      if (A.url && A.w) {
+        A.w.terminate();
+        A.w = null;
+        A.ready = false;
+        A.done.clear();
+      }
+      A.url = am.modelUrl;
+    }
     void alignLoad();
   } else if ((msg as any).type === 'preload') {
     // (the lyrics aligner too, so it is ready before the song starts)
     if ((msg as any).alignUrl && !A.url) {
       A.url = (msg as any).alignUrl;
       void alignLoad();
+    }
+    if ((msg as any).pitchUrl && !PZ.url) {
+      PZ.url = (msg as any).pitchUrl;
+      void pitchLoad();
     }
     // a song page opened: get the light AI ready before the singer presses start
     if (!S.lite && !S.liteLoading && (msg as any).liteBase) {

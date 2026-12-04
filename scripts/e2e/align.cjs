@@ -43,7 +43,7 @@ const fs = require('fs');
     s = await p.evaluate(() => window.urktvLyricState && window.urktvLyricState());
     if (i >= 28) break; // (the test song is 22 s)
   }
-  console.log('check', JSON.stringify(s.check), 'plan', s.plan, 'frames', s.frames, 'fa', JSON.stringify(s.fa), 'offset', s.offset, 'warp', JSON.stringify(s.warp), 'heard', JSON.stringify(s.heard), 'vdur', s.vdur, '\nengine', JSON.stringify(s.eng), s.mode);
+  console.log('pitch model', JSON.stringify(s.pitch), 'bars', s.bars, '\ncheck', JSON.stringify(s.check), 'plan', s.plan, 'frames', s.frames, 'fa', JSON.stringify(s.fa), 'offset', s.offset, 'warp', JSON.stringify(s.warp), 'heard', JSON.stringify(s.heard), 'vdur', s.vdur, '\nengine', JSON.stringify(s.eng), s.mode);
   const shown = s.lines.flat();
   const truth = T.truth.flat();
   // compare character by character, in order

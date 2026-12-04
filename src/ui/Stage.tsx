@@ -22,6 +22,7 @@ import { wantLang } from '../core/lang';
 import { AlignFrames, alignChars, alignPlan, type AlignChar } from '../core/alignFrames';
 import { parseTokens, type Vocab } from '../core/ctcAlign';
 import { onAlign } from '../core/extension';
+import { loadModels, type ModelInfo } from '../core/models';
 import { loadSheet, shareBars, shareCharTimes, shareLyricTiming, unpackBars, type Sheet } from '../core/sheet';
 import { loadPitch, savePitch } from '../core/songCache';
 import { drawDualLane, meanOffset, type DualState } from './dualLane';
@@ -241,13 +242,21 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   useEffect(() => {
     if (ext.present && !ext.consent) extPost({ type: 'consent', ok: true });
   }, [ext.present, ext.consent]);
-  // get the light AI ready while the singer looks at the page (it is then instant on start)
+  // the models and their official download addresses (public/models.json)
+  const [reg, setReg] = useState<Record<string, ModelInfo>>({});
+  useEffect(() => void loadModels().then(setReg), []);
+  /** where the singer's computer downloads a model: its author's page (the site's own copy until the list is read) */
+  const mUrl = (key: string, fallback: string) => reg[key]?.url || fallback;
+  const alignUrl = () => mUrl(localStorage.getItem('urktv.align') === 'best' ? 'align.best' : 'align.fast', MODEL_BASE + ALIGN_MODEL);
+  const backingUrl = (key: string) => (key === 'mid' ? mUrl('backing.fast', MODEL_BASE + MODELS.mid.file) : MODEL_BASE + MODELS[key as keyof typeof MODELS].file);
+  // get the AI ready while the singer looks at the page (it is then instant on start)
   useEffect(() => {
-    if (backing) {
+    if (backing && Object.keys(reg).length) {
       const key = localStorage.getItem('urktv.hq') === '1' ? 'inst_hq3' : 'mid';
-      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: new URLSearchParams(location.search).get('midurl') || MODEL_BASE + MODELS[key].file, model: key, ortBase: ORT_BASE, alignUrl: MODEL_BASE + ALIGN_MODEL });
+      extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: new URLSearchParams(location.search).get('midurl') || backingUrl(key), model: key, ortBase: ORT_BASE, alignUrl: alignUrl(), pitchUrl: mUrl('pitch', '') });
     }
-  }, [backing]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backing, reg]);
   const [backingFailed, setBackingFailed] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
   const triedLyrics = useRef('');
@@ -479,7 +488,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   };
   // tests (?debug): the lyrics as shown (media seconds = chart time + offset) and the alignment's numbers
   if (typeof window !== 'undefined' && /[?&]debug\b/.test(location.search))
-    (window as any).urktvLyricState = () => ({ offset: live.current.offset, lines: live.current.chart?.lines.map((l) => l.parts.map((p) => [p.text, Math.round((p.start + live.current.offset) * 100) / 100])), fa: faStats.current, frames: alignStore.current.size, plan: !!alignPlanRef.current, warp: warpRef.current, heard: [liveNotes.current.heardFrom(), liveNotes.current.edge], vdur: transport.current?.duration(), eng: (extRef.current.status?.diag as { align?: unknown } | undefined)?.align, mode: extRef.current.status?.mode, check: { tried: Object.fromEntries(lyricCheck.current.tried), tries: lyricCheck.current.tries, done: lyricCheck.current.done } });
+    (window as any).urktvLyricState = () => ({ offset: live.current.offset, lines: live.current.chart?.lines.map((l) => l.parts.map((p) => [p.text, Math.round((p.start + live.current.offset) * 100) / 100])), fa: faStats.current, frames: alignStore.current.size, plan: !!alignPlanRef.current, warp: warpRef.current, heard: [liveNotes.current.heardFrom(), liveNotes.current.edge], vdur: transport.current?.duration(), eng: (extRef.current.status?.diag as { align?: unknown } | undefined)?.align, pitch: (extRef.current.status?.diag as { pitch?: unknown } | undefined)?.pitch, bars: liveNotes.current.all().length, mode: extRef.current.status?.mode, check: { tried: Object.fromEntries(lyricCheck.current.tried), tries: lyricCheck.current.tries, done: lyricCheck.current.done } });
 
   useEffect(() => {
     const s = guide ? new GuideScorer(chart!, cfg.difficulty) : new FreeScorer();
@@ -803,7 +812,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       const tag = `${song.id}:${saved?.ref ?? ''}:${plan.ids.length}`;
       alignStore.current.reset(tag);
       alignPlanRef.current = { tag, chars: plan.chars, ids: plan.ids, col: new Map(plan.ids.map((id, i) => [id, i + 1])) };
-      extPost({ type: 'align-ids', tag, ids: plan.ids, modelUrl: MODEL_BASE + ALIGN_MODEL, dur: transport.current?.duration() || 0 });
+      extPost({ type: 'align-ids', tag, ids: plan.ids, modelUrl: alignUrl(), dur: transport.current?.duration() || 0 });
     })();
     return () => {
       off = true;
@@ -861,7 +870,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     if (phase !== 'live') return;
     const id = window.setInterval(() => {
       const pl = alignPlanRef.current;
-      if (pl) extPost({ type: 'align-ids', tag: pl.tag, ids: pl.ids, modelUrl: MODEL_BASE + ALIGN_MODEL, dur: transport.current?.duration() || 0 });
+      if (pl) extPost({ type: 'align-ids', tag: pl.tag, ids: pl.ids, modelUrl: alignUrl(), dur: transport.current?.duration() || 0 });
     }, 8000);
     return () => window.clearInterval(id);
   }, [phase]);
@@ -1505,13 +1514,12 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const hqOn = () => localStorage.getItem('urktv.hq') === '1';
   const liveModel = () => (hqOn() ? 'inst_hq3' : 'mid');
   const startMsg = () => {
-    const md = MODELS[liveModel()];
     // tests: a model that answers at once stands in for a fast computer (?midurl=…)
     const testUrl = new URLSearchParams(location.search).get('midurl');
     // the video and its length: the backing worked out here is kept on this computer per video
     const vid = ytCat ? live.current.layered?.video?.id : song.id;
     const tr0 = transport.current;
-    return { type: 'start', lead: LEAD, vocal: extRef.current.fellBack ? 1 : vocalRef.current, mode: engineMode(), modelUrl: testUrl || MODEL_BASE + md.file, ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: MODEL_BASE + MODELS.mid.file, bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
+    return { type: 'start', lead: LEAD, vocal: extRef.current.fellBack ? 1 : vocalRef.current, mode: engineMode(), modelUrl: testUrl || backingUrl(liveModel()), ortBase: ORT_BASE, model: liveModel(), liteBase: MODEL_BASE, bgUrl: backingUrl('mid'), pitchUrl: mUrl('pitch', ''), bgModel: 'mid', video: vid, dur: tr0?.duration() || (tr0 instanceof DualTransport ? tr0.lead.duration() : 0) || 0, bgAlways: /[?&]bgalways\b/.test(location.search) };
   };
   /** How far ahead the lead player should run, and how much backing to have before (re)starting. */
   const plan = (_left: number) => {

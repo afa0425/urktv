@@ -1,0 +1,48 @@
+{
+  "note": "URKTV's AI models. Each is downloaded by the singer's own computer from its author's official page (the site keeps none of them). To update a model: change its url, size and version here; nothing else changes.",
+  "models": {
+    "backing.fast": {
+      "name": "UVR-MDX-NET 9703",
+      "version": "1_9703",
+      "url": "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR_MDXNET_1_9703.onnx",
+      "size": 29704436,
+      "license": "MIT (Ultimate Vocal Remover)",
+      "source": "https://github.com/Anjok07/ultimatevocalremovergui"
+    },
+    "backing.best": {
+      "name": "Mel-Band RoFormer (Kimberley Jensen vocals), float16 for the GPU",
+      "version": "audiojs fp16",
+      "url": "https://huggingface.co/audiojs/mel-roformer/resolve/main/mel-roformer.fp16.onnx",
+      "size": 464050097,
+      "license": "MIT",
+      "source": "https://huggingface.co/audiojs/mel-roformer",
+      "needs": "webgpu"
+    },
+    "align.fast": {
+      "name": "k2-fsa Zipformer CTC Chinese, small, int8",
+      "version": "2025-07-16",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16/resolve/main/model.int8.onnx",
+      "tokens": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16/resolve/main/tokens.txt",
+      "size": 62666860,
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16"
+    },
+    "align.best": {
+      "name": "k2-fsa Zipformer CTC Chinese, large, int8",
+      "version": "2025-07-03",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/resolve/main/model.int8.onnx",
+      "tokens": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/resolve/main/tokens.txt",
+      "size": 367074356,
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03"
+    },
+    "pitch": {
+      "name": "FCPE (Fast Context-based Pitch Estimation)",
+      "version": "torchfcpe 0.0.4 fcpe_c_v001",
+      "url": "https://huggingface.co/Scicom-intl/fcpe-onnx/resolve/main/fcpe.onnx",
+      "size": 47798721,
+      "license": "MIT",
+      "source": "https://huggingface.co/Scicom-intl/fcpe-onnx"
+    }
+  }
+}
