@@ -725,6 +725,16 @@ async function liteStep(): Promise<boolean | 'stale'> {
 
 async function loadModel(url: string, base: string, key: string, bg = false) {
   void base;
+  // the strongest model runs on a graphics card only (on the CPU it is several times too slow to sing to)
+  if (key === 'roformer') {
+    let ok = false;
+    try {
+      ok = !!(await (navigator as any).gpu?.requestAdapter({ powerPreference: 'high-performance' }));
+    } catch {
+      ok = false;
+    }
+    if (!ok) throw new Error('needs-gpu');
+  }
   const bytes = await fetchModel(url);
   // which runs this model faster here, graphics card or CPU: measured once, remembered
   const remembered = localStorage.getItem('ep.' + key);
@@ -738,7 +748,7 @@ async function loadModel(url: string, base: string, key: string, bg = false) {
       gpu = false;
     }
   }
-  const eps = remembered ? [remembered] : gpu ? ['webgpu', 'wasm'] : ['wasm'];
+  const eps = key === 'roformer' ? ['webgpu'] : remembered ? [remembered] : gpu ? ['webgpu', 'wasm'] : ['wasm'];
   const cfg0 = MODELS[key];
   const w = new Worker(chrome.runtime.getURL('aiworker.js'), { type: 'module' });
   await new Promise<void>((ok, bad) => {

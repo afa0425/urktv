@@ -3451,3 +3451,14 @@ a.btn {
   line-height: 1.6;
   font-size: 0.82rem;
 }
+
+/* fast / strongest choices */
+.c-group.tier {
+  flex-wrap: wrap;
+}
+.tier-note {
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+}

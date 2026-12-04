@@ -248,7 +248,32 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   /** where the singer's computer downloads a model: its author's page (the site's own copy until the list is read) */
   const mUrl = (key: string, fallback: string) => reg[key]?.url || fallback;
   const alignUrl = () => mUrl(localStorage.getItem('urktv.align') === 'best' ? 'align.best' : 'align.fast', MODEL_BASE + ALIGN_MODEL);
-  const backingUrl = (key: string) => (key === 'mid' ? mUrl('backing.fast', MODEL_BASE + MODELS.mid.file) : MODEL_BASE + MODELS[key as keyof typeof MODELS].file);
+  const backingUrl = (key: string) =>
+    key === 'mid' ? mUrl('backing.fast', MODEL_BASE + MODELS.mid.file) : key === 'roformer' ? mUrl('backing.best', '') : MODEL_BASE + MODELS[key as keyof typeof MODELS].file;
+  /** fast / strongest, for the backing and for placing the lyrics (kept on this computer) */
+  const [tiers, setTiers] = useState(() => ({ backing: localStorage.getItem('urktv.backing') === 'best' ? 'best' : 'fast', align: localStorage.getItem('urktv.align') === 'best' ? 'best' : 'fast' }));
+  const [tierNote, setTierNote] = useState<string | null>(null);
+  useEffect(() => {
+    const st = ext.status;
+    if (!st || st.state !== 'fallback' || localStorage.getItem('urktv.backing') !== 'best') return;
+    // the strongest backing cannot run on this computer (no graphics card for it, or it failed to load): the fast one, at once
+    localStorage.setItem('urktv.backing', 'fast');
+    setTiers((t) => ({ ...t, backing: 'fast' }));
+    setTierNote(/needs-gpu/.test(st.message ?? '') ? '這台電腦沒有可用的顯示卡跑「最強」伴唱，已改用「快速」' : '「最強」伴唱在這台電腦載入失敗，已改用「快速」');
+    if (phase === 'live' && backing) extPost(startMsg());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ext.status]);
+  const chooseTier = (what: 'backing' | 'align', v: 'fast' | 'best') => {
+    localStorage.setItem('urktv.' + what, v);
+    setTiers((t) => ({ ...t, [what]: v }));
+    setTierNote(null);
+    if (what === 'align') {
+      const pl = alignPlanRef.current;
+      if (pl) extPost({ type: 'align-ids', tag: pl.tag + ':' + v, ids: pl.ids, modelUrl: alignUrl(), dur: transport.current?.duration() || 0 });
+      if (pl) alignStore.current.reset((pl.tag = pl.tag + ':' + v));
+      faDone.current.clear();
+    } else if (phase === 'live' && backing) restart();
+  };
   // get the AI ready while the singer looks at the page (it is then instant on start)
   useEffect(() => {
     if (backing && Object.keys(reg).length) {
@@ -1505,14 +1530,18 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     if (extRef.current.fellBack) return;
     extRef.current.fellBack = true;
     // the high-quality model was the slow one: it is switched off, the standard model gets its chance next song
-    if (hqOn()) localStorage.removeItem('urktv.hq');
+    if (hqOn()) {
+      localStorage.setItem('urktv.backing', 'fast');
+      setTierNote('這台電腦跑「最強」伴唱跟不上歌，已改回「快速」（下一首起）');
+    }
     else if (remember) localStorage.setItem('urktv.midSlow3', String(Date.now()));
     setBasic(true);
     extPost({ ...startMsg(), type: 'setmode' });
   };
   /** The singer switched on the high-quality model on the test page (their graphics card does the work). */
-  const hqOn = () => localStorage.getItem('urktv.hq') === '1';
-  const liveModel = () => (hqOn() ? 'inst_hq3' : 'mid');
+  /** The singer chose the strongest backing (their graphics card does the work); else the fast one. */
+  const hqOn = () => localStorage.getItem('urktv.backing') === 'best';
+  const liveModel = () => (hqOn() ? 'roformer' : 'mid');
   const startMsg = () => {
     // tests: a model that answers at once stands in for a fast computer (?midurl=…)
     const testUrl = new URLSearchParams(location.search).get('midurl');
@@ -2112,16 +2141,38 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                     </div>
                   </div>
                   {backing && (
-                    <div className="c-group" title="高音質伴奏由你自己的顯示卡計算；先測一次，夠快才開得起來">
-                      <span className="c-label">伴奏音質</span>
+                    <div className="c-group tier" title="伴唱由你的電腦計算：快速＝一般電腦都行；最強＝去人聲最乾淨，要高階獨立顯卡">
+                      <span className="c-label">伴唱</span>
                       <div className="c-seg">
-                        <button className={!hqOn() ? 'on' : ''} onClick={() => (localStorage.removeItem('urktv.hq'), setTools(false))}>
-                          標準
+                        <button className={tiers.backing === 'fast' ? 'on' : ''} onClick={() => chooseTier('backing', 'fast')}>
+                          快速
                         </button>
-                        <a className={'c-seg-link' + (hqOn() ? ' on' : '')} href="bench.html" target="_blank" rel="noopener">
-                          {hqOn() ? '高音質（顯示卡）' : '高音質 · 測我的顯示卡'}
-                        </a>
+                        <button className={tiers.backing === 'best' ? 'on' : ''} onClick={() => chooseTier('backing', 'best')}>
+                          最強
+                        </button>
                       </div>
+                      <small className="tier-note">
+                        最強：需要高階獨立顯卡（估計 NVIDIA RTX 3060／Apple M 系列 Pro 以上，以測速為準），第一次下載 {Math.round((reg['backing.best']?.size ?? 464e6) / 1e6)}MB ·{' '}
+                        <a href="bench.html" target="_blank" rel="noopener">
+                          測我的電腦
+                        </a>
+                      </small>
+                    </div>
+                  )}
+                  {backing && (
+                    <div className="c-group tier" title="AI 聽原唱、把歌詞的每個字放到唱的時間">
+                      <span className="c-label">歌詞對齊</span>
+                      <div className="c-seg">
+                        <button className={tiers.align === 'fast' ? 'on' : ''} onClick={() => chooseTier('align', 'fast')}>
+                          快速
+                        </button>
+                        <button className={tiers.align === 'best' ? 'on' : ''} onClick={() => chooseTier('align', 'best')}>
+                          最強
+                        </button>
+                      </div>
+                      <small className="tier-note">
+                        快速下載 {Math.round((reg['align.fast']?.size ?? 63e6) / 1e6)}MB；最強更準，下載 {Math.round((reg['align.best']?.size ?? 367e6) / 1e6)}MB（一般電腦可用，第一次較久）
+                      </small>
                     </div>
                   )}
                   <div className="c-group" title="聽自己的聲音時變聲（建議戴耳機）">
@@ -2256,6 +2307,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                       {ext.status.buffered !== undefined && phase === 'live' ? ' · ' + t('ext.ahead', { s: Math.max(0, ext.status.buffered).toFixed(1) }) : ''}
                     </small>
                   )}
+                  {tierNote && <div className="notice small">{tierNote}</div>}
                   {basic && !backingFailed && (
                     <div className="notice warn small">
                       這台電腦算乾淨伴奏比歌慢，所以改成「原唱小聲陪唱」（不給悶悶的伴奏）。

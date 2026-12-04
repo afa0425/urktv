@@ -18,6 +18,10 @@ export const MODELS: Record<string, MdxConfig & { file: string; label: string }>
   // SDR median 14.20 dB (its sibling 9482: 13.94, Spleeter about 11), vocals 9.74 dB. Removes every voice.
   mid: { file: 'UVR_MDXNET_1_9703.onnx', label: 'MDX 9703', nFft: 6144, dimF: 2048, dimT: 256, hop: 1024, compensate: 1.03, primary: 'vocals' },
   kara2: { file: 'UVR_MDXNET_KARA_2.onnx', label: 'Karaoke 2', nFft: 5120, dimF: 2048, dimT: 256, hop: 1024, compensate: 1.065, primary: 'instrumental' },
+  // the strongest (graphics card): Mel-Band RoFormer, Kimberley Jensen's vocals model (MIT), float16 for the GPU
+  // (audiojs). Same shape of input and output as the MDX models: the complex STFT (n 2048, hop 441, Hann,
+  // centred) of 8 s, L re, L im, R re, R im in; the vocals' STFT out. Downloaded from its own page (models.json).
+  roformer: { file: 'mel-roformer.fp16.onnx', label: 'Mel-Band RoFormer', nFft: 2048, dimF: 1025, dimT: 801, hop: 441, compensate: 1, primary: 'vocals' },
 };
 
 /** Runs the network on one [1, 4, dimF, dimT] spectrogram and returns the same shape. */

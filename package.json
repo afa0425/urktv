@@ -14,7 +14,7 @@
     "ext": "node scripts/pack-extension.mjs"
   },
   "dependencies": {
-    "onnxruntime-web": "^1.20.1",
+    "onnxruntime-web": "^1.31.1",
     "opencc-js": "^1.0.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

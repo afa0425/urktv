@@ -4,14 +4,16 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MODELS } from './separate/mdx';
 import { MODEL_BASE, ORT_BASE, runWorker } from './separate/client';
+import { loadModels } from './core/models';
 import './styles.css';
 
 type Row = { model: string; label: string; status: string; backend?: string; secs?: number; x?: number; download?: number };
 
-// the standard model everybody gets, and the high-quality one for computers with a real graphics card
-const CANDIDATES = ['mid', 'inst_hq3'] as const;
-const NAMES: Record<string, string> = { mid: '標準伴奏（預設，一般電腦就能跑）', inst_hq3: '高音質伴奏（建議有獨立顯示卡）' };
-const HQ_KEY = 'urktv.hq';
+// the fast model everybody gets, and the strongest one for computers with a strong graphics card
+const CANDIDATES = ['mid', 'roformer'] as const;
+const NAMES: Record<string, string> = { mid: '快速伴唱（一般電腦就能跑）', roformer: '最強伴唱（要高階獨立顯卡）' };
+const REG: Record<string, string> = { mid: 'backing.fast', roformer: 'backing.best' };
+const HQ_KEY = 'urktv.backing';
 
 async function adapterName(gpu: any, pref: 'high-performance' | 'low-power'): Promise<string> {
   const a = await gpu.requestAdapter({ powerPreference: pref });
@@ -57,10 +59,9 @@ async function decodeClip(): Promise<[Float32Array, Float32Array]> {
 function Bench() {
   const [gpu, setGpu] = useState('');
   const [rows, setRows] = useState<Row[]>(CANDIDATES.map((m) => ({ model: m, label: NAMES[m] ?? MODELS[m].label, status: '等待' })));
-  const [hq, setHq] = useState(() => localStorage.getItem(HQ_KEY) === '1');
+  const [hq, setHq] = useState(() => localStorage.getItem(HQ_KEY) === 'best');
   const setHqOn = (on: boolean) => {
-    if (on) localStorage.setItem(HQ_KEY, '1');
-    else localStorage.removeItem(HQ_KEY);
+    localStorage.setItem(HQ_KEY, on ? 'best' : 'fast');
     setHq(on);
   };
   const [busy, setBusy] = useState(false);
@@ -80,8 +81,10 @@ function Bench() {
       const t0 = performance.now();
       let tDownloaded = 0;
       try {
+        // from the model's official page (models.json); the site's own copy if the list cannot be read
+        const url = (await loadModels())[REG[m]]?.url || MODEL_BASE + MODELS[m].file;
         const out = await runWorker(
-          { type: 'separate', left: L.slice(), right: R.slice(), model: m, modelUrl: MODEL_BASE + MODELS[m].file, ortBase: ORT_BASE },
+          { type: 'separate', left: L.slice(), right: R.slice(), model: m, modelUrl: url, ortBase: ORT_BASE },
           (p) => {
             if (p.stage === 'download') set(i, { status: `下載模型 ${p.total ? Math.round((100 * p.done) / p.total) : 0}%` });
             else if (p.stage === 'load') {
@@ -115,9 +118,9 @@ function Bench() {
       </header>
       <main className="page narrow">
         <section>
-          <h1 className="import-title">測我的電腦：能不能開高音質伴奏</h1>
+          <h1 className="import-title">測我的電腦：能不能用「最強」伴唱</h1>
           <p className="lead">
-            URKTV 的伴奏是你自己的電腦算出來的。標準伴奏一般電腦就跑得動；高音質伴奏更乾淨，但要靠你的顯示卡算。按下面的按鈕測一次（約一分鐘，第一次要下載模型約 100MB，聲音不會上傳），夠快就能打開高音質。
+            URKTV 的伴唱是你自己的電腦算出來的。「快速」一般電腦就跑得動；「最強」去人聲最乾淨（Mel-Band RoFormer），但要靠高階獨立顯卡（估計 NVIDIA RTX 3060／Apple M 系列 Pro 以上）。按下面的按鈕測一次（第一次要下載模型約 500MB，模型從作者的官方頁面下載，聲音不會上傳），比歌快 1.5 倍以上就能開「最強」。
           </p>
         </section>
         <button className="btn primary big" disabled={busy} onClick={go}>
@@ -139,26 +142,26 @@ function Bench() {
           ))}
         </div>
         {(() => {
-          const h = rows.find((r) => r.model === 'inst_hq3');
+          const h = rows.find((r) => r.model === 'roformer');
           if (busy || (!h?.x && !hq)) return null;
           const ok = (h?.x ?? 0) >= 1.5;
           return (
             <div className="card col">
-              <strong>{hq ? '高音質伴奏：已開啟' : ok ? '這台電腦可以開高音質伴奏' : h?.x ? '這台電腦開高音質會跟不上歌' : '高音質伴奏'}</strong>
+              <strong>{hq ? '最強伴唱：已開啟' : ok ? '這台電腦可以用「最強」伴唱' : h?.x ? '這台電腦用「最強」會跟不上歌' : '最強伴唱'}</strong>
               <p className="muted small">
                 {ok || hq
-                  ? '開啟後，下一首歌起用高音質模型，由你的顯示卡計算。如果唱的時候跟不上，會自動改回標準伴奏。'
-                  : `高音質要比歌快 1.5 倍以上才順（這台是 ${h?.x?.toFixed(2)} 倍）。標準伴奏照常可用。`}
+                  ? '開啟後，下一首歌起用「最強」，由你的顯示卡計算。如果唱的時候跟不上，會自動改回「快速」。'
+                  : `「最強」要比歌快 1.5 倍以上才順（這台是 ${h?.x?.toFixed(2)} 倍）。「快速」照常可用。`}
               </p>
               <div className="row wrap">
                 {!hq && ok && (
                   <button className="btn primary" onClick={() => setHqOn(true)}>
-                    開啟高音質伴奏
+                    開啟「最強」伴唱
                   </button>
                 )}
                 {hq && (
                   <button className="btn" onClick={() => setHqOn(false)}>
-                    關閉，用標準伴奏
+                    改回「快速」
                   </button>
                 )}
               </div>

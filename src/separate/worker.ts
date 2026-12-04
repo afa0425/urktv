@@ -101,7 +101,10 @@ async function getSession(key: string, url: string, ortBase: string) {
   (ort.env.webgpu as any).powerPreference = 'high-performance';
   const bytes = await fetchModel(url);
   post({ type: 'progress', stage: 'load', done: 0, total: 1 });
-  const tries: string[] = (await hasRealGpu()) ? ['webgpu', 'wasm'] : ['wasm'];
+  const gpu = await hasRealGpu();
+  // (the strongest model is for a graphics card only: on the CPU it is far too slow to sing to)
+  if (key === 'roformer' && !gpu) throw new Error('沒有可用的顯示卡');
+  const tries: string[] = key === 'roformer' ? ['webgpu'] : gpu ? ['webgpu', 'wasm'] : ['wasm'];
   let last: unknown;
   for (const ep of tries) {
     try {
