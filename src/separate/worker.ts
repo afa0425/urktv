@@ -7,12 +7,14 @@ import { pitchShift } from './pitchshift';
 
 export type WorkerIn =
   | { type: 'separate'; left: Float32Array; right: Float32Array; model: string; modelUrl: string; ortBase: string }
-  | { type: 'shift'; channels: Float32Array[]; semitones: number };
+  | { type: 'shift'; channels: Float32Array[]; semitones: number }
+  | { type: 'probe'; url: string; ortBase: string };
 
 export type WorkerOut =
   | { type: 'progress'; stage: 'download' | 'load' | 'separate' | 'notes' | 'shift'; done: number; total: number; info?: string }
   | { type: 'separated'; instrumental: Float32Array[]; vocals: Float32Array[]; notes: any[]; lines: any[]; backend: string; seconds: number }
   | { type: 'shifted'; channels: Float32Array[] }
+  | { type: 'probed'; gflops: number; backend: string }
   | { type: 'error'; message: string };
 
 const post = (m: WorkerOut, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(m, transfer);
@@ -122,6 +124,22 @@ async function getSession(key: string, url: string, ortBase: string) {
 if (self.name !== 'em-pthread') self.onmessage = async (ev: MessageEvent<WorkerIn>) => {
   const m = ev.data;
   try {
+    if (m.type === 'probe') {
+      // how fast this computer's graphics card multiplies matrices (what the separation models are made of)
+      ort.env.wasm.wasmPaths = m.ortBase;
+      if (!(await hasRealGpu())) throw new Error('no-gpu');
+      (ort.env.webgpu as any).powerPreference = 'high-performance';
+      const s = await ort.InferenceSession.create(new Uint8Array(await (await fetch(m.url)).arrayBuffer()), { executionProviders: ['webgpu'] });
+      const x = new ort.Tensor('float32', new Float32Array(8 * 512 * 512).fill(0.001), [8, 512, 512]);
+      const w = new ort.Tensor('float32', new Float32Array(512 * 512).fill(0.001), [512, 512]);
+      await s.run({ x, w });
+      await s.run({ x, w });
+      const t0 = performance.now();
+      for (let i = 0; i < 4; i++) await s.run({ x, w });
+      const sec = (performance.now() - t0) / 4000;
+      post({ type: 'probed', gflops: (8 * 2 * 8 * 512 ** 3) / 1e9 / sec, backend: 'webgpu' });
+      return;
+    }
     if (m.type === 'separate') {
       const cfg = MODELS[m.model];
       const { s, backend } = await getSession(m.model, m.modelUrl, m.ortBase);

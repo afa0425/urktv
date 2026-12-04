@@ -70,6 +70,8 @@ const gpuName = () =>
       return 'error';
     }
   })());
+/** A graphics card does a whole model a little less well than a plain matrix test: kept until real reports say more. */
+const GPU_MARGIN = 0.7;
 /** what each model is for, in the singer's words */
 const MODEL_USE: Record<string, string> = { 'backing.fast': '伴唱（快速）', 'backing.best': '伴唱（最強）', pitch: '音高條', 'align.fast': 'AI 對歌詞（快速）', 'align.best': 'AI 對歌詞（最強）' };
 /** The singer agreed (once) that their computer prepares the songs they choose. */
@@ -280,6 +282,44 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const [tiers, setTiers] = useState(() => ({ backing: localStorage.getItem('urktv.backing') === 'best' ? 'best' : 'fast', align: localStorage.getItem('urktv.align') === 'best' ? 'best' : 'fast' }));
   const [tierNote, setTierNote] = useState<string | null>(null);
   const gpuCache = useRef('');
+  /**
+   * This computer's graphics card, measured (a second or two, after the singer agreed; kept a week):
+   * how many billions of operations a second it does, so it is known before any download whether
+   * the strongest backing can keep up. (On this kind of work the measure matched the real model on
+   * a CPU to 1 %; on graphics cards a margin is kept until the reports say more.)
+   */
+  const [probe, setProbe] = useState<{ gflops: number; at: number } | { none: true; at: number } | null>(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('urktv.probe') || 'null');
+      return p && Date.now() - p.at < 7 * 86400e3 ? p : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!prepared || !backing || probe) return;
+    const job = runWorker({ type: 'probe', url: new URL('bench/speed-probe.onnx', document.baseURI).href, ortBase: ORT_BASE });
+    void job.done
+      .then((r) => (r.type === 'probed' ? { gflops: Math.round(r.gflops), at: Date.now() } : { none: true as const, at: Date.now() }))
+      .catch(() => ({ none: true as const, at: Date.now() }))
+      .then((p) => {
+        setProbe(p);
+        try {
+          localStorage.setItem('urktv.probe', JSON.stringify(p));
+        } catch {
+          /* kept for this visit only */
+        }
+      });
+    return () => job.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prepared, backing]);
+  /** how many times the song's own speed the strongest backing would run here (null: not measured yet) */
+  const bestSpeed = (): number | null => {
+    if (!probe) return null;
+    if ('none' in probe) return 0;
+    const w = reg['backing.best']?.work ?? { gflop: 3187.7, seconds: 7.953 };
+    return (probe.gflops * GPU_MARGIN) / (w.gflop / w.seconds);
+  };
   useEffect(() => void gpuName().then((g) => (gpuCache.current = g)), []);
   useEffect(() => {
     const st = ext.status;
@@ -294,6 +334,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   const chooseTier = (what: 'backing' | 'align', v: 'fast' | 'best') => {
     const info = reg[what + '.' + v];
     if (v === 'best' && tiers[what] !== 'best' && info) {
+      const x = what === 'backing' ? bestSpeed() : null;
+      if (x !== null && x < 1.5 && !window.confirm(x === 0 ? '這台電腦沒有可用的顯示卡，「最強」伴唱跑不動。還是要試嗎？' : `這台電腦實測「最強」伴唱約 ${x.toFixed(1)} 倍速，跟不上歌（要 1.5 倍以上），會自動改回「快速」。還是要試嗎？`)) return;
       const ok = window.confirm(`要從官方頁面下載「${MODEL_USE[what + '.best']}」模型到你的電腦嗎？\n\n${info.name}\n${Math.round(info.size / 1e6)}MB，${info.license}\n官方頁面：${info.source}\n\n只下載一次，之後直接用。`);
       if (!ok) return;
     }
@@ -1633,7 +1675,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
               why: 'start', song: song.id, waitMs: Math.round(performance.now() - t0), mode: st?.mode, state: st?.state, speed: st?.speed,
               basic: !!extRef.current.fellBack, ext: extRef.current.version, ep: dg.ep ?? null, epTimes: dg.epTimes ?? null,
               cores: navigator.hardwareConcurrency, mem: (navigator as { deviceMemory?: number }).deviceMemory ?? null, preroll: prerolled.current,
-              tiers, model: liveModel(), gpu: gpuCache.current,
+              tiers, model: liveModel(), gpu: gpuCache.current, probe,
             }) }).catch(() => {});
           } catch {
             /* diagnostics are never in the way */
@@ -2196,9 +2238,15 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                         </button>
                       </div>
                       <small className="tier-note">
-                        最強：需要高階獨立顯卡（估計 NVIDIA RTX 3060／Apple M 系列 Pro 以上，以測速為準），第一次下載 {Math.round((reg['backing.best']?.size ?? 464e6) / 1e6)}MB ·{' '}
+                        最強：顯示卡實測要約 {Math.round((((reg['backing.best']?.work?.gflop ?? 3187.7) / (reg['backing.best']?.work?.seconds ?? 7.953)) * 1.5) / GPU_MARGIN)} GFLOPS（每秒十億次運算）以上，第一次下載 {Math.round((reg['backing.best']?.size ?? 464e6) / 1e6)}MB。
+                        {(() => {
+                          const x = bestSpeed();
+                          if (x === null) return ' 正在測這台電腦…';
+                          if (x === 0) return ' 這台電腦：沒有可用的顯示卡，只能用「快速」。';
+                          return ` 這台電腦實測：顯示卡約 ${(probe as { gflops: number }).gflops} GFLOPS → 「最強」約 ${x.toFixed(1)} 倍速，${x >= 1.5 ? '✅ 可以用' : '❌ 不夠（要 1.5 倍以上）'}。`;
+                        })()}{' '}
                         <a href="bench.html" target="_blank" rel="noopener">
-                          測我的電腦
+                          完整測速
                         </a>
                       </small>
                     </div>

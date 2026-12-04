@@ -9,6 +9,8 @@ export interface ModelInfo {
   license: string;
   source: string;
   needs?: string;
+  /** what one run computes (billions of operations) and how many seconds of song it covers */
+  work?: { gflop: number; seconds: number };
 }
 export type ModelKey = 'backing.fast' | 'backing.best' | 'align.fast' | 'align.best' | 'pitch';
 

@@ -7,7 +7,12 @@
       "url": "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR_MDXNET_1_9703.onnx",
       "size": 29704436,
       "license": "MIT (Ultimate Vocal Remover)",
-      "source": "https://github.com/Anjok07/ultimatevocalremovergui"
+      "source": "https://github.com/Anjok07/ultimatevocalremovergui",
+      "work": {
+        "gflop": 219.9,
+        "seconds": 5.782,
+        "note": "per run: 2 x 2048 x 256 STFT frames, 254976 new samples"
+      }
     },
     "backing.best": {
       "name": "Mel-Band RoFormer (Kimberley Jensen vocals), float16 for the GPU",
@@ -16,7 +21,12 @@
       "size": 464050097,
       "license": "MIT",
       "source": "https://huggingface.co/audiojs/mel-roformer",
-      "needs": "webgpu"
+      "needs": "webgpu",
+      "work": {
+        "gflop": 3187.7,
+        "seconds": 7.953,
+        "note": "per run: 8 s segment, 350752 new samples"
+      }
     },
     "align.fast": {
       "name": "k2-fsa Zipformer CTC Chinese, small, int8",
