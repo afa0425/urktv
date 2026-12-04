@@ -1,0 +1,266 @@
+"""
+Train the lyric-alignment model on pieces of singing (cut by prep.py), starting from a published
+checkpoint.  Plain PyTorch on one GPU, Windows included.
+
+  python train.py --icefall C:/Users/AFA/urktv-work/code/icefall \
+      --data C:/Users/AFA/urktv-work/data/align-cmnA \
+      --init C:/Users/AFA/urktv-work/models/align/ckpt-small-0401/pretrained.pt \
+      --out C:/Users/AFA/urktv-work/exp/align-r1
+
+What it does:
+  - pieces whose teacher score is below --min-conf are left out (the song did not sing its lyrics there)
+  - some whole songs are held back for validation (--valid-pct), never trained on
+  - each piece: random speed (0.9 / 1 / 1.1), random level, Kaldi fbank at the correct scale
+    (samples in [-1, 1], as the model was trained), light masking in time and frequency
+  - loss: CTC against the piece's lyric tokens; optimizer and schedule as in icefall's fine-tuning
+    recipe (ScaledAdam, base lr 0.0045, slow decay)
+  - after every epoch: validation loss and character error rate, a checkpoint, and a running average
+    of the epochs from --avg-from on (OUT/averaged.pt is what export.py should be given)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import sys
+import time
+import warnings
+import zlib
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / 'aisongs'))
+from zipctc import build, load_checkpoint, use_icefall  # noqa: E402
+
+SR = 16000
+
+
+def log(msg: str, file=None) -> None:
+    line = f'[{time.strftime("%H:%M:%S")}] {msg}'
+    print(line, flush=True)
+    if file:
+        with open(file, 'a', encoding='utf-8') as f:
+            f.write(line + '\n')
+
+
+def set_batch_count(model, count: float) -> None:
+    for name, module in model.named_modules():
+        if hasattr(module, 'batch_count'):
+            module.batch_count = count
+        if hasattr(module, 'name'):
+            module.name = name
+
+
+class Pieces:
+    def __init__(self, dirs: list[Path], min_conf: float, valid_pct: float, max_s: float):
+        self.audio: dict[str, np.ndarray] = {}
+        self.train, self.valid = [], []
+        dropped = 0
+        for d in dirs:
+            for line in (d / 'pieces.jsonl').read_text(encoding='utf-8').splitlines():
+                r = json.loads(line)
+                dur = r['end'] - r['start']
+                if dur > max_s or len(r['tokens']) > 0.8 * dur * 25:  # too long, or sung faster than the model's frame rate allows
+                    dropped += 1
+                    continue
+                r['dir'] = d
+                held = zlib.crc32(r['song'].encode()) % 1000 < valid_pct * 10
+                if held:
+                    if r['conf'] >= min_conf:
+                        self.valid.append(r)
+                elif r['conf'] >= min_conf:
+                    self.train.append(r)
+                else:
+                    dropped += 1
+        self.dropped = dropped
+
+    def wave(self, r: dict) -> torch.Tensor:
+        key = f'{r["dir"]}|{r["song"]}'
+        if key not in self.audio:
+            self.audio[key] = np.load(r['dir'] / 'audio' / f'{r["song"]}.npy', mmap_mode='r')
+        y = self.audio[key][int(r['start'] * SR): int(r['end'] * SR)]
+        return torch.from_numpy(np.asarray(y, dtype=np.float32) / 32768.0)
+
+    @staticmethod
+    def batches(rows: list[dict], max_duration: float, rng: random.Random | None) -> list[list[dict]]:
+        """Pieces of similar length together, at most max_duration seconds of padded audio per batch."""
+        rows = sorted(rows, key=lambda r: (r['end'] - r['start']) * (rng.uniform(0.9, 1.1) if rng else 1.0))
+        out, cur, longest = [], [], 0.0
+        for r in rows:
+            dur = r['end'] - r['start']
+            if cur and max(longest, dur) * (len(cur) + 1) > max_duration:
+                out.append(cur)
+                cur, longest = [], 0.0
+            cur.append(r)
+            longest = max(longest, dur)
+        if cur:
+            out.append(cur)
+        if rng:
+            rng.shuffle(out)
+        return out
+
+
+def features(waves: list[torch.Tensor], device, train: bool, rng: random.Random) -> tuple[torch.Tensor, torch.Tensor]:
+    import torchaudio
+
+    feats = []
+    for y in waves:
+        y = y.to(device)
+        if train:
+            speed = rng.choice([0.9, 1.0, 1.0, 1.1])
+            if speed != 1.0:
+                y = torchaudio.functional.resample(y, int(SR * speed), SR)
+            y = y * 10 ** (rng.uniform(-18.0, 6.0) / 20)
+        f = torchaudio.compliance.kaldi.fbank(y[None], num_mel_bins=80, sample_frequency=SR, frame_length=25,
+                                              frame_shift=10, dither=0.0, snip_edges=False, low_freq=20,
+                                              high_freq=-400, energy_floor=0.0, window_type='povey')
+        if train:
+            fill = f.mean()
+            for _ in range(2):
+                w = rng.randint(0, 10)
+                a = rng.randint(0, 80 - w)
+                f[:, a:a + w] = fill
+            for _ in range(max(1, len(f) // 250)):
+                w = rng.randint(0, 20)
+                a = rng.randint(0, max(0, len(f) - w))
+                f[a:a + w] = fill
+        feats.append(f)
+    lens = torch.tensor([len(f) for f in feats], device=device)
+    x = torch.nn.utils.rnn.pad_sequence(feats, batch_first=True, padding_value=math.log(1e-10))
+    return x, lens
+
+
+def ctc_loss(model, x, lens, rows, device):
+    log_probs, out_lens = model(x, lens)
+    targets = torch.tensor([t for r in rows for t in r['tokens']], dtype=torch.long, device=device)
+    target_lens = torch.tensor([len(r['tokens']) for r in rows], dtype=torch.long, device=device)
+    loss = F.ctc_loss(log_probs.permute(1, 0, 2).float(), targets, out_lens, target_lens, blank=0,
+                      reduction='sum', zero_infinity=True)
+    return loss, log_probs, out_lens
+
+
+@torch.no_grad()
+def validate(model, data: Pieces, device, max_duration: float) -> dict:
+    from rapidfuzz.distance import Levenshtein
+
+    model.eval()
+    rng = random.Random(0)
+    loss_sum = frames = errs = chars = 0
+    for rows in Pieces.batches(data.valid, max_duration, None):
+        x, lens = features([data.wave(r) for r in rows], device, False, rng)
+        loss, log_probs, out_lens = ctc_loss(model, x, lens, rows, device)
+        loss_sum += float(loss)
+        frames += int(out_lens.sum())
+        best = log_probs.argmax(-1).cpu().numpy()
+        for k, r in enumerate(rows):
+            ids = best[k, : int(out_lens[k])]
+            heard = [int(i) for j, i in enumerate(ids) if i != 0 and (j == 0 or i != ids[j - 1])]
+            errs += Levenshtein.distance(heard, r['tokens'])
+            chars += len(r['tokens'])
+    model.train()
+    return {'loss_per_frame': loss_sum / max(frames, 1), 'token_err': errs / max(chars, 1)}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--icefall', required=True, type=Path)
+    ap.add_argument('--data', required=True, help='one or more prep.py output folders, comma-separated')
+    ap.add_argument('--init', required=True, type=Path)
+    ap.add_argument('--out', required=True, type=Path)
+    ap.add_argument('--min-conf', type=float, default=-4.0)
+    ap.add_argument('--valid-pct', type=float, default=5.0)
+    ap.add_argument('--epochs', type=int, default=20)
+    ap.add_argument('--avg-from', type=int, default=0, help='first epoch in the average (default: the second half)')
+    ap.add_argument('--max-duration', type=float, default=240.0, help='seconds of padded audio per batch')
+    ap.add_argument('--max-piece', type=float, default=20.0)
+    ap.add_argument('--base-lr', type=float, default=0.0045)
+    ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--max-steps', type=int, default=0, help='stop early (for a quick try)')
+    args = ap.parse_args()
+
+    warnings.filterwarnings('ignore')
+    use_icefall(args.icefall)
+    from optim import Eden, ScaledAdam
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    logfile = args.out / 'train.log'
+    torch.manual_seed(args.seed)
+    rng = random.Random(args.seed)
+    device = torch.device('cuda')
+
+    data = Pieces([Path(p) for p in args.data.split(',')], args.min_conf, args.valid_pct, args.max_piece)
+    hours = sum(r['end'] - r['start'] for r in data.train) / 3600
+    log(f'train {len(data.train)} pieces ({hours:.1f} h) from {len({r["song"] for r in data.train})} songs, '
+        f'valid {len(data.valid)} pieces from {len({r["song"] for r in data.valid})} songs, '
+        f'{data.dropped} pieces left out', logfile)
+
+    model = build()
+    left = load_checkpoint(model, args.init)
+    if left['missing'] or left['unexpected']:
+        sys.exit(f'checkpoint does not fit the model: {left}')
+    model.to(device).train()
+    optimizer = ScaledAdam(model.parameters(), lr=args.base_lr, clipping_scale=2.0)
+    scheduler = Eden(optimizer, lr_batches=100000, lr_epochs=100)
+
+    start_avg = args.avg_from or args.epochs // 2 + 1
+    avg, n_avg, step = None, 0, 0
+    v = validate(model, data, device, args.max_duration)
+    log(f'before training: valid loss/frame {v["loss_per_frame"]:.3f}, token error {v["token_err"]:.3f}', logfile)
+    history = [{'epoch': 0, **v}]
+
+    for epoch in range(1, args.epochs + 1):
+        scheduler.step_epoch(epoch - 1)
+        t0, loss_sum, frames = time.time(), 0.0, 0
+        batches = Pieces.batches(data.train, args.max_duration, rng)
+        for k, rows in enumerate(batches, 1):
+            step += 1
+            set_batch_count(model, 100000 + step)
+            x, lens = features([data.wave(r) for r in rows], device, True, rng)
+            loss, _, out_lens = ctc_loss(model, x, lens, rows, device)
+            if not torch.isfinite(loss):
+                log(f'epoch {epoch} batch {k}: loss is not a number, batch skipped', logfile)
+                optimizer.zero_grad()
+                continue
+            loss.backward()
+            scheduler.step_batch(step)
+            optimizer.step()
+            optimizer.zero_grad()
+            loss_sum += float(loss)
+            frames += int(out_lens.sum())
+            if k % 50 == 0 or k == len(batches):
+                log(f'epoch {epoch} batch {k}/{len(batches)}: loss/frame {loss_sum / frames:.3f}, '
+                    f'lr {scheduler.get_last_lr()[0]:.5f}, {time.time() - t0:.0f} s, '
+                    f'VRAM {torch.cuda.max_memory_allocated() / 2**30:.1f} GB', logfile)
+            if args.max_steps and step >= args.max_steps:
+                break
+        v = validate(model, data, device, args.max_duration)
+        history.append({'epoch': epoch, 'train_loss_per_frame': loss_sum / max(frames, 1), **v})
+        log(f'epoch {epoch} done in {time.time() - t0:.0f} s: train loss/frame {loss_sum / max(frames, 1):.3f}, '
+            f'valid loss/frame {v["loss_per_frame"]:.3f}, token error {v["token_err"]:.3f}', logfile)
+        state = {k: t.detach().cpu().clone() for k, t in model.state_dict().items()}
+        torch.save({'model': state, 'epoch': epoch, 'args': {k: str(x) for k, x in vars(args).items()}},
+                   args.out / f'epoch-{epoch}.pt')
+        if epoch >= start_avg:
+            n_avg += 1
+            if avg is None:
+                avg = {k: t.clone().double() if t.is_floating_point() else t.clone() for k, t in state.items()}
+            else:
+                for k, t in state.items():
+                    if t.is_floating_point():
+                        avg[k] += (t.double() - avg[k]) / n_avg
+            torch.save({'model': {k: t.float() if t.is_floating_point() else t for k, t in avg.items()},
+                        'epochs': [start_avg, epoch]}, args.out / 'averaged.pt')
+        (args.out / 'history.json').write_text(json.dumps(history, indent=1), encoding='utf-8')
+        if args.max_steps and step >= args.max_steps:
+            break
+    log('training done', logfile)
+
+
+if __name__ == '__main__':
+    main()

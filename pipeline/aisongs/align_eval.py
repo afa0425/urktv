@@ -14,6 +14,9 @@ byte-level BPE tokens, CTC Viterbi per line) and reports, per song:
                (the .lrc comes from the song generator and is itself not verified, so this
                measures how well the two agree, not the truth)
 
+--wrong-lyrics scores every song against another song's lyrics: the gap between those scores and
+the real ones is where the site's thresholds have to sit.
+
 Run the same songs through the current online model and a new one and compare the rows:
   python align_eval.py --songs C:/Users/AFA/urktv-work/songs/pilot100 --lyrics pilot/songs \
       --model C:/Users/AFA/urktv-work/models/align/small/model.int8.onnx \
@@ -183,6 +186,8 @@ def main() -> None:
     ap.add_argument('--langs', default='cmn')
     ap.add_argument('--scale', type=float, default=32768.0, help='sample scale before fbank (the site uses 32768)')
     ap.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
+    ap.add_argument('--wrong-lyrics', action='store_true',
+                    help="give every song the NEXT song's .lrc: what scores do wrong lyrics get? (for setting thresholds)")
     ap.add_argument('--force', action='store_true')
     args = ap.parse_args()
 
@@ -206,7 +211,8 @@ def main() -> None:
         # 1. free listening
         ids = logp.argmax(axis=1)
         heard = vocab.decode([int(i) for k, i in enumerate(ids) if i > 2 and (k == 0 or i != ids[k - 1])])
-        lines = [(t, t2s.convert(text)) for t, text in lrc_lines(d / args.lrc)]
+        src = dirs[(dirs.index(d) + 1) % len(dirs)] if args.wrong_lyrics else d
+        lines = [(t, t2s.convert(text)) for t, text in lrc_lines(src / args.lrc) if t < len(y) / 16000 - 2]
         ref = ''.join(HAN.findall(''.join(text for _, text in lines)))
         cer = Levenshtein.distance(ref, ''.join(HAN.findall(heard))) / max(len(ref), 1)
 
