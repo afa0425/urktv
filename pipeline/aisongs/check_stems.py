@@ -42,6 +42,13 @@ JUDGES = ['vocals_mel_band_roformer.ckpt', 'htdemucs_ft.yaml']  # both MIT
 EPS = 1e-12
 
 
+def is_clean(row: dict, max_in_vocals_db: float = -25.0, max_in_acc_db: float = -30.0, judge: str = JUDGES[0]) -> bool:
+    """A song's stems are usable as the answer when the judge finds almost nothing of the other
+    part in each.  The two limits are a first guess (not yet checked against human ears)."""
+    r = row.get('judges', {}).get(judge)
+    return bool(r) and r['leak_in_vocals_db'] <= max_in_vocals_db and r['leak_in_acc_db'] <= max_in_acc_db
+
+
 def log(msg: str) -> None:
     print(f'[{time.strftime("%H:%M:%S")}] {msg}', flush=True)
 
