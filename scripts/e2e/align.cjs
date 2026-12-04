@@ -35,7 +35,7 @@ const fs = require('fs');
   await p.locator('.h-search button').click();
   await p.waitForSelector('.lead-box');
   await p.waitForTimeout(1500);
-  await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   let s = null;
   for (let i = 0; i < 40; i++) {
@@ -43,7 +43,7 @@ const fs = require('fs');
     s = await p.evaluate(() => window.urktvLyricState && window.urktvLyricState());
     if (i >= 28) break; // (the test song is 22 s)
   }
-  console.log('plan', s.plan, 'frames', s.frames, 'fa', JSON.stringify(s.fa), 'offset', s.offset, 'warp', JSON.stringify(s.warp), 'heard', JSON.stringify(s.heard), 'vdur', s.vdur, '\nengine', JSON.stringify(s.eng), s.mode);
+  console.log('check', JSON.stringify(s.check), 'plan', s.plan, 'frames', s.frames, 'fa', JSON.stringify(s.fa), 'offset', s.offset, 'warp', JSON.stringify(s.warp), 'heard', JSON.stringify(s.heard), 'vdur', s.vdur, '\nengine', JSON.stringify(s.eng), s.mode);
   const shown = s.lines.flat();
   const truth = T.truth.flat();
   // compare character by character, in order

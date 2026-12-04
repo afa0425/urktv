@@ -56,6 +56,15 @@ const loadVocab = () =>
     .then(parseTokens)
     .catch(() => ((vocabP = null), null)));
 const ALIGN_MODEL = 'zh-align-ctc.int8.onnx';
+/** The singer agreed (once) that their computer prepares the songs they choose. */
+const AGREE_KEY = 'urktv.agree1';
+const agreedBefore = () => {
+  try {
+    return !!localStorage.getItem(AGREE_KEY);
+  } catch {
+    return false;
+  }
+};
 const verNum = (v?: string) => (v ?? '0').split('.').reduce((a, x) => a * 1000 + (Number(x) || 0), 0);
 /** Longest wait for the AI after start is pressed (ms): then the song starts anyway. */
 const START_WAIT = 8000;
@@ -256,9 +265,17 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
    * anything worked out — the backing (the original singer taken out), the pitch bars, the lyrics
    * fetched and placed on the singer. Before, the page only shows the MV.
    */
-  const [prepared, setPrepared] = useState(false);
+  // agreed once (the first time), remembered on this computer: from then on choosing a song is asking for it
+  const [prepared, setPrepared] = useState(() => agreedBefore());
   const lyricsAsked = prepared;
-  useEffect(() => setPrepared(false), [song.id]);
+  const agree = () => {
+    try {
+      localStorage.setItem(AGREE_KEY, String(Date.now()));
+    } catch {
+      /* private window: asked again next time */
+    }
+    setPrepared(true);
+  };
   // a song from the charts is searched once, by its known singer and name (not again when the MV's title arrives)
   const lyricKey = hint ? `${hint.artist}|${hint.name}` : title;
   // the shared song sheet for this MV (undefined: still asking; null: nobody has made one yet)
@@ -462,7 +479,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   };
   // tests (?debug): the lyrics as shown (media seconds = chart time + offset) and the alignment's numbers
   if (typeof window !== 'undefined' && /[?&]debug\b/.test(location.search))
-    (window as any).urktvLyricState = () => ({ offset: live.current.offset, lines: live.current.chart?.lines.map((l) => l.parts.map((p) => [p.text, Math.round((p.start + live.current.offset) * 100) / 100])), fa: faStats.current, frames: alignStore.current.size, plan: !!alignPlanRef.current, warp: warpRef.current, heard: [liveNotes.current.heardFrom(), liveNotes.current.edge], vdur: transport.current?.duration(), eng: (extRef.current.status?.diag as { align?: unknown } | undefined)?.align, mode: extRef.current.status?.mode });
+    (window as any).urktvLyricState = () => ({ offset: live.current.offset, lines: live.current.chart?.lines.map((l) => l.parts.map((p) => [p.text, Math.round((p.start + live.current.offset) * 100) / 100])), fa: faStats.current, frames: alignStore.current.size, plan: !!alignPlanRef.current, warp: warpRef.current, heard: [liveNotes.current.heardFrom(), liveNotes.current.edge], vdur: transport.current?.duration(), eng: (extRef.current.status?.diag as { align?: unknown } | undefined)?.align, mode: extRef.current.status?.mode, check: { tried: Object.fromEntries(lyricCheck.current.tried), tries: lyricCheck.current.tries, done: lyricCheck.current.done } });
 
   useEffect(() => {
     const s = guide ? new GuideScorer(chart!, cfg.difficulty) : new FreeScorer();
@@ -720,6 +737,45 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     }
     return changed;
   };
+  /**
+   * Is this lyric file the song the original singer sings? The speech model's confidence tells:
+   * the right words score about -2 or better, another song's words about -8 to -11, another version
+   * with a few words changed about -2.5. Lyrics that clearly do not fit are replaced by the next file
+   * found for the song, which is checked the same way; after a few tries the best one stays.
+   */
+  const lyricCheck = useRef<{ song: string; tried: Map<string, number>; busy: boolean; tries: number; done: boolean }>({ song: '', tried: new Map(), busy: false, tries: 0, done: false });
+  const checkLyrics = () => {
+    const sv = savedRef.current;
+    const lc = lyricCheck.current;
+    if (lc.song !== song.id) Object.assign(lc, { song: song.id, tried: new Map(), busy: false, tries: 0, done: false });
+    const confs = faStats.current.conf;
+    if (!sv?.ref || sv.mine || lc.busy || lc.done || confs.length < 5) return;
+    const med = [...confs].sort((a, b) => a - b)[confs.length >> 1];
+    lc.tried.set(sv.ref, med);
+    if (med >= -5) return void (lc.done = true); // these are the words being sung
+    const best = () => [...lc.tried.entries()].sort((a, b) => b[1] - a[1])[0];
+    const settle = () => {
+      lc.done = true;
+      const [ref, score] = best();
+      // none fits well: the one that fitted best stays (if it is not the one showing, it comes back)
+      if (ref !== sv.ref && score > med) {
+        void lyricsByRef(ref, sv.name ?? title, sv.dur ?? 0).then((hit) => hit && charts.set((c) => ({ ...c, [song.id]: fromHit(hit, { alt: sv.alt ?? 0 }) })));
+      }
+    };
+    if (lc.tries >= 3) return settle();
+    lc.busy = true;
+    lc.tries++;
+    const alt = (sv.alt ?? 0) + 1;
+    void findLyrics(song.mv || title, transport.current?.duration() || 0, hint, alt, wantLyr)
+      .then((hit) => {
+        if (!hit || !hit.ref || lc.tried.has(hit.ref)) return settle();
+        manualLyrics.current = false;
+        alignHist.current = [];
+        charts.set((c) => ({ ...c, [song.id]: fromHit(hit, { alt }) }));
+      })
+      .catch(() => settle())
+      .finally(() => (lc.busy = false));
+  };
   // the speech-alignment model (extension 0.6.0 and later): which lyric characters it should listen for
   const alignOn = backing && saved?.kind === 'lrc' && !!baseChart?.lines.length && verNum(ext.version) >= verNum('0.6.0');
   useEffect(() => {
@@ -827,6 +883,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       );
       const next = per.map((o) => Math.round((o - off0) * 10) / 10);
       if (placeVerses(chart, per)) setPartsVer((v) => v + 1);
+      checkLyrics();
       // lines heard to their end: where the voice is, character by character (worked out once per place)
       let fresh = false;
       chart.lines.forEach((l, j) => {
@@ -971,7 +1028,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       lines: lines.slice(0, 30).map((l) => Math.round(l.start * 100) / 100),
       // how far each verse was moved from the whole-song shift (KTV lyrics over the original singer)
       warp: warpRef.current ? [...new Set(warpRef.current)].slice(0, 12) : null,
-      fa: alignPlanRef.current ? { ...faStats.current, frames: alignStore.current.size, eng: (st?.diag as { align?: unknown } | undefined)?.align ?? null } : null,
+      fa: alignPlanRef.current ? { ...faStats.current, frames: alignStore.current.size, eng: (st?.diag as { align?: unknown } | undefined)?.align ?? null, tried: Object.fromEntries(lyricCheck.current.tried) } : null,
       heard: { from: Math.round(ln.heardFrom() * 10) / 10, edge: Math.round(ln.edge * 10) / 10, secs: Math.round(ln.heard()), first: ln.firstSinging(), onsets: ln.onsets(0.35, 60), notes: ln.all().length },
       align,
       ua: navigator.userAgent.slice(0, 160),
@@ -1782,15 +1839,16 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
             {own && !local && !localErr && <div className="overlay">{t('mine.loading')}</div>}
             {phase === 'ready' && !ytErr && ytPlain && !prepared && (
               <div className="overlay prepare">
-                <p className="prepare-title">這首歌由你的電腦準備</p>
-                <button className="btn primary big start-btn" onClick={() => setPrepared(true)}>
-                  用我的電腦準備這首歌
-                </button>
+                <p className="prepare-title">開始之前，請先同意</p>
                 <small className="muted prepare-note">
-                  按下後，你的電腦會：{ext.present ? '去掉原唱做成伴唱、算出音高條、' : ''}向公開歌詞網站取得歌詞{ext.present ? '並對準原唱' : ''}。
+                  之後你點的每一首歌，都由<b>你自己的電腦</b>準備：{ext.present ? '去掉原唱做成伴唱、算出音高條、' : ''}向公開歌詞網站取得歌詞{ext.present ? '並對準原唱' : ''}。
                   全部只在你的電腦上進行、只供你自己唱歌用；本站不儲存也不提供任何音樂或歌詞。
                   {!ext.present && ' （伴唱要裝擴充功能）'}
                 </small>
+                <button className="btn primary big start-btn" onClick={agree}>
+                  我同意，用我的電腦準備我點的歌
+                </button>
+                <small className="muted">只需要同意一次</small>
               </div>
             )}
             {phase === 'ready' && !ytErr && (!own || local) && (!ytPlain || prepared) && (
@@ -1831,7 +1889,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
               })
             ) : (
               ytPlain && !chart && !lyricsAsked ? (
-                <p className="lyric-next">按「用我的電腦準備這首歌」後，歌詞會出現在這裡</p>
+                <p className="lyric-next">同意後，歌詞會出現在這裡</p>
               ) : (
                 <p className="lyric-next">{chart ? '♪' : ytPlain && lyricsAsked && !ext.present ? '找不到可用的歌詞（裝擴充功能可以找更多來源）' : ytPlain && phase === 'live' ? '這首歌還沒找到歌詞' : ''}</p>
               )

@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
     await p.waitForSelector('.lead-box');
     await p.waitForTimeout(round === 1 ? 1000 : 3000); // the singer looks at the page a moment
     const t0 = Date.now();
-    await p.getByRole('button', { name: '用我的電腦準備這首歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+    await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
     await p.getByRole('button', { name: /開始演唱/ }).first().click();
     let started = 0;
     for (let i = 0; i < 300; i++) {

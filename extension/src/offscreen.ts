@@ -264,10 +264,7 @@ function alignTick() {
     const f1 = Math.min(T, Math.round((k * AW + AW - from) * 25));
     if (f1 <= f0) return;
     toPage({ type: 'align', tag, t0: from + f0 / 25, fps: 25, n: f1 - f0, k: K, q: b64(q.subarray(f0 * K, f1 * K)) } as any);
-    // blocks no window needs any more (all windows before them done)
-    let low = 0;
-    while (A.done.has(low)) low++;
-    for (const b of [...A.blocks.keys()]) if (b < low * AW - 2) A.blocks.delete(b);
+    // (the vocal is kept for the whole song: another lyric file may be tried on it — see the page)
   };
   w.postMessage({ type: 'run', id: k, audio, ids }, [audio.buffer]);
 }
