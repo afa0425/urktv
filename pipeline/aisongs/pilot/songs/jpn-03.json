@@ -1,0 +1,19 @@
+{
+  "id": "jpn-03",
+  "lang": "jpn",
+  "language": "日文",
+  "era": "1990s",
+  "genre": "演歌",
+  "voice": "女聲・沙啞",
+  "mv_like": [
+    "伴奏很滿"
+  ],
+  "title": "雪明かりの港",
+  "caption": "Japanese female vocals, 1990s enka, slow wintry harbor ballad, dense full arrangement, lush string section, shakuhachi, koto, crying electric guitar lead, piano, soft rhythm section, slow tempo, lonely longing mood, husky raspy female voice with deep kobushi ornamentation and wide vibrato, dramatic pauses, polished 1990s studio production with rich reverb",
+  "bpm": 72,
+  "key": "A minor",
+  "duration": 120,
+  "lyrics": "[intro]\n\n[verse]\n凍える指に 息を吹き\n今日も波止場に 立つ女\n沖のかもめよ 伝えておくれ\n春まで待つと あの人に\n\n[chorus]\nああ 雪が舞う\nああ 波が泣く\n北の波止場の 雪明かり\nあなたの船を 待ちわびる\n\n[verse]\nついだお酒は 冷めたまま\nふたつ並べた 盃に\n酔えば泣けると 知りながら\n今夜もひとり 夢を見る\n\n[chorus]\nああ 雪が舞う\nああ 波が泣く\n霧笛ひと声 胸に沁む\n海を見つめて 春を待つ\n\n[outro]",
+  "romanization": "[intro]\n\n[verse]\nこごえるゆびに いきをふき\nきょうもはとばに たつおんな\nおきのかもめよ つたえておくれ\nはるまでまつと あのひとに\n\n[chorus]\nああ ゆきがまう\nああ なみがなく\nきたのはとばの ゆきあかり\nあなたのふねを まちわびる\n\n[verse]\nついだおさけは さめたまま\nふたつならべた さかずきに\nよえばなけると しりながら\nこんやもひとり ゆめをみる\n\n[chorus]\nああ ゆきがまう\nああ なみがなく\nむてきひとこえ むねにしむ\nうみをみつめて はるをまつ\n\n[outro]",
+  "notes": "A woman waits through winter at a northern harbor for her love's ship; classic enka 7-5 diction in verse-refrain form."
+}

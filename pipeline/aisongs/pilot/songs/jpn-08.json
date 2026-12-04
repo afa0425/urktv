@@ -1,0 +1,20 @@
+{
+  "id": "jpn-08",
+  "lang": "jpn",
+  "language": "日文",
+  "era": "1980s",
+  "genre": "演歌",
+  "voice": "女聲・高音",
+  "mv_like": [
+    "和聲很多",
+    "伴奏很滿"
+  ],
+  "title": "母さんの背中",
+  "caption": "Japanese female vocals, 1980s enka, heartfelt homesick ballad, dense full orchestral arrangement, lush strings, koto, shakuhachi, brass, vibrato electric guitar, rhythm section, rich backing harmonies with a female chorus answering the refrain, slow-medium tempo, tender nostalgic and grateful mood, bright high female voice with delicate kobushi ornaments and controlled vibrato, warm 1980s studio production",
+  "bpm": 76,
+  "key": "G minor",
+  "duration": 120,
+  "lyrics": "[intro]\n\n[verse]\nビルの谷間に 雪が降る\n帰りそびれて 三度目の冬\n元気かと書く 震える字\n母さんの手が 目に浮かぶ\n\n[chorus]\nああ 母さん 母さん\n雪の夜道を 照らす人\nあなたの背中を 追いかけて\nわたしは今日も 生きてます\n\n[verse]\n雪が溶けたら 帰ります\nあの縁側で 待っていて\n苦労ばかりの その肩を\n今度はわたしが さすります\n\n[chorus]\nああ 母さん 母さん\n北の夜空に 祈る星\nあなたがくれた この命\n大事に咲かせて 見せるから\n\n[outro]",
+  "romanization": "[intro]\n\n[verse]\nびるのたにまに ゆきがふる\nかえりそびれて さんどめのふゆ\nげんきかとかく ふるえるじ\nかあさんのてが めにうかぶ\n\n[chorus]\nああ かあさん かあさん\nゆきのよみちを てらすひと\nあなたのせなかを おいかけて\nわたしはきょうも いきてます\n\n[verse]\nゆきがとけたら かえります\nあのえんがわで まっていて\nくろうばかりの そのかたを\nこんどはわたしが さすります\n\n[chorus]\nああ かあさん かあさん\nきたのよぞらに いのるほし\nあなたがくれた このいのち\nだいじにさかせて みせるから\n\n[outro]",
+  "notes": "A daughter in the city longs for her mother back in the snow country; 1980s enka 7-5 diction in verse-refrain form."
+}
