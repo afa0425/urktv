@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   await p.locator('.h-search button').click();
   await p.waitForSelector('.lead-box');
   await p.waitForTimeout(1500);
-  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /我同意/ }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(4000);
   await p.getByRole('radio', { name: '伴唱' }).click();

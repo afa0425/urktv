@@ -35,7 +35,8 @@ const fs = require('fs');
   await p.locator('.h-search button').click();
   await p.waitForSelector('.lead-box');
   await p.waitForTimeout(1500);
-  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /我同意/ }).click({ timeout: 5000 }).catch((e) => console.log('agree:', e.message.split('\n')[0])); await p.waitForTimeout(1500);
+  if (process.env.DEBUG) { console.log('buttons', await p.locator('.overlay button').allInnerTexts()); await p.screenshot({ path: '/tmp/urktv-e2e/align-after-agree.png' }); }
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   let s = null;
   for (let i = 0; i < 40; i++) {

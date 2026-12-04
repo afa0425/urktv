@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     await p.waitForSelector('.lead-box');
   };
   await open(1);
-  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /我同意/ }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(20000);
   await p.getByRole('button', { name: /離開/ }).click(); // leaving saves
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   await open(2);
   await p.waitForTimeout(800);
   console.log('notes known before starting:', await p.evaluate(() => window.urktvLive.between(0, 30).map((n) => n.start.toFixed(1)).join(' ')));
-  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /我同意/ }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(3000); // backing not ready yet: bars must come from the saved copy
   await p.locator('.lane-wrap').screenshot({ path: process.argv[2] });

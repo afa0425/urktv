@@ -3462,3 +3462,27 @@ a.btn {
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* the models the singer agrees to download, with their official pages */
+.model-list {
+  max-width: 600px;
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.model-list ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.model-list a {
+  color: var(--accent, #ff8fb1);
+}
+
+/* the screen's own messages and buttons (agree, start, errors) are above the lyrics and the bars */
+.stage.t4 .screen .overlay {
+  z-index: 6;
+}

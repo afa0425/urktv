@@ -57,6 +57,21 @@ const loadVocab = () =>
     .then(parseTokens)
     .catch(() => ((vocabP = null), null)));
 const ALIGN_MODEL = 'zh-align-ctc.int8.onnx';
+/** This computer's graphics card, as the browser names it (for the speed table: which cards run the strongest). */
+let gpuP: Promise<string> | null = null;
+const gpuName = () =>
+  (gpuP ??= (async () => {
+    try {
+      const a = await (navigator as { gpu?: { requestAdapter: (o: object) => Promise<any> } }).gpu?.requestAdapter({ powerPreference: 'high-performance' });
+      if (!a) return 'none';
+      const i = a.info || (a.requestAdapterInfo ? await a.requestAdapterInfo() : {});
+      return [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(' ').slice(0, 120) || 'unnamed';
+    } catch {
+      return 'error';
+    }
+  })());
+/** what each model is for, in the singer's words */
+const MODEL_USE: Record<string, string> = { 'backing.fast': '伴唱（快速）', 'backing.best': '伴唱（最強）', pitch: '音高條', 'align.fast': 'AI 對歌詞（快速）', 'align.best': 'AI 對歌詞（最強）' };
 /** The singer agreed (once) that their computer prepares the songs they choose. */
 const AGREE_KEY = 'urktv.agree1';
 const agreedBefore = () => {
@@ -242,6 +257,17 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   useEffect(() => {
     if (ext.present && !ext.consent) extPost({ type: 'consent', ok: true });
   }, [ext.present, ext.consent]);
+  // agreed once (the first time), remembered on this computer: from then on choosing a song is asking for it
+  const [prepared, setPrepared] = useState(() => agreedBefore());
+  const lyricsAsked = prepared;
+  const agree = () => {
+    try {
+      localStorage.setItem(AGREE_KEY, String(Date.now()));
+    } catch {
+      /* private window: asked again next time */
+    }
+    setPrepared(true);
+  };
   // the models and their official download addresses (public/models.json)
   const [reg, setReg] = useState<Record<string, ModelInfo>>({});
   useEffect(() => void loadModels().then(setReg), []);
@@ -253,6 +279,8 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   /** fast / strongest, for the backing and for placing the lyrics (kept on this computer) */
   const [tiers, setTiers] = useState(() => ({ backing: localStorage.getItem('urktv.backing') === 'best' ? 'best' : 'fast', align: localStorage.getItem('urktv.align') === 'best' ? 'best' : 'fast' }));
   const [tierNote, setTierNote] = useState<string | null>(null);
+  const gpuCache = useRef('');
+  useEffect(() => void gpuName().then((g) => (gpuCache.current = g)), []);
   useEffect(() => {
     const st = ext.status;
     if (!st || st.state !== 'fallback' || localStorage.getItem('urktv.backing') !== 'best') return;
@@ -264,6 +292,11 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ext.status]);
   const chooseTier = (what: 'backing' | 'align', v: 'fast' | 'best') => {
+    const info = reg[what + '.' + v];
+    if (v === 'best' && tiers[what] !== 'best' && info) {
+      const ok = window.confirm(`要從官方頁面下載「${MODEL_USE[what + '.best']}」模型到你的電腦嗎？\n\n${info.name}\n${Math.round(info.size / 1e6)}MB，${info.license}\n官方頁面：${info.source}\n\n只下載一次，之後直接用。`);
+      if (!ok) return;
+    }
     localStorage.setItem('urktv.' + what, v);
     setTiers((t) => ({ ...t, [what]: v }));
     setTierNote(null);
@@ -276,12 +309,12 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
   };
   // get the AI ready while the singer looks at the page (it is then instant on start)
   useEffect(() => {
-    if (backing && Object.keys(reg).length) {
+    if (backing && prepared && Object.keys(reg).length) {
       const key = localStorage.getItem('urktv.hq') === '1' ? 'inst_hq3' : 'mid';
       extPost({ type: 'preload', liteBase: MODEL_BASE, modelUrl: new URLSearchParams(location.search).get('midurl') || backingUrl(key), model: key, ortBase: ORT_BASE, alignUrl: alignUrl(), pitchUrl: mUrl('pitch', '') });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [backing, reg]);
+  }, [backing, reg, prepared]);
   const [backingFailed, setBackingFailed] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
   const triedLyrics = useRef('');
@@ -299,17 +332,6 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
    * anything worked out — the backing (the original singer taken out), the pitch bars, the lyrics
    * fetched and placed on the singer. Before, the page only shows the MV.
    */
-  // agreed once (the first time), remembered on this computer: from then on choosing a song is asking for it
-  const [prepared, setPrepared] = useState(() => agreedBefore());
-  const lyricsAsked = prepared;
-  const agree = () => {
-    try {
-      localStorage.setItem(AGREE_KEY, String(Date.now()));
-    } catch {
-      /* private window: asked again next time */
-    }
-    setPrepared(true);
-  };
   // a song from the charts is searched once, by its known singer and name (not again when the MV's title arrives)
   const lyricKey = hint ? `${hint.artist}|${hint.name}` : title;
   // the shared song sheet for this MV (undefined: still asking; null: nobody has made one yet)
@@ -1057,7 +1079,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
       title: live.current.title,
       t: Math.round(tr.time()),
       vdur: Math.round(tr.duration() || 0),
-      ext: { present: extRef.current.present, v: extRef.current.version, mode: st?.mode, speed: st?.speed, fellBack: !!extRef.current.fellBack, hq: (st?.diag as any)?.hq ?? null },
+      ext: { present: extRef.current.present, v: extRef.current.version, mode: st?.mode, speed: st?.speed, fellBack: !!extRef.current.fellBack, hq: (st?.diag as any)?.hq ?? null, model: liveModel(), tiers, gpu: gpuCache.current, ep: (st?.diag as any)?.ep ?? null },
       lyr: sv?.kind === 'lrc' ? { name: sv.name, ref: sv.ref, dur: sv.dur, off: (sv.offsetMs ?? 0) / 1000, locked: !!sv.locked, mine: !!sv.mine, shared: !!sv.shared, pinned: !!song.lrcRef, n: lines.length } : null,
       lines: lines.slice(0, 30).map((l) => Math.round(l.start * 100) / 100),
       // how far each verse was moved from the whole-song shift (KTV lyrics over the original singer)
@@ -1611,6 +1633,7 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
               why: 'start', song: song.id, waitMs: Math.round(performance.now() - t0), mode: st?.mode, state: st?.state, speed: st?.speed,
               basic: !!extRef.current.fellBack, ext: extRef.current.version, ep: dg.ep ?? null, epTimes: dg.epTimes ?? null,
               cores: navigator.hardwareConcurrency, mem: (navigator as { deviceMemory?: number }).deviceMemory ?? null, preroll: prerolled.current,
+              tiers, model: liveModel(), gpu: gpuCache.current,
             }) }).catch(() => {});
           } catch {
             /* diagnostics are never in the way */
@@ -1882,8 +1905,29 @@ export function Stage({ song, nextTitle, onNext, onExit, onDone }: Props) {
                   全部只在你的電腦上進行、只供你自己唱歌用；本站不儲存也不提供任何音樂或歌詞。
                   {!ext.present && ' （伴唱要裝擴充功能）'}
                 </small>
+                {ext.present && (
+                  <div className="model-list">
+                    <b>同意後，會從各模型作者的官方頁面下載到你的電腦（只下載一次）：</b>
+                    <ul>
+                      {(['backing.fast', 'pitch', 'align.fast'] as const).map((k) =>
+                        reg[k] ? (
+                          <li key={k}>
+                            {MODEL_USE[k]}：{reg[k].name}（{Math.round(reg[k].size / 1e6)}MB，{reg[k].license}）·{' '}
+                            <a href={reg[k].source} target="_blank" rel="noopener">
+                              官方頁面
+                            </a>
+                          </li>
+                        ) : null,
+                      )}
+                    </ul>
+                    <small className="muted">
+                      共約 {Math.round((['backing.fast', 'pitch', 'align.fast'] as const).reduce((n, k) => n + (reg[k]?.size ?? 0), 0) / 1e6)}MB。
+                      之後若選「最強」，會再問一次才下載。也可以自己到官方頁面下載。
+                    </small>
+                  </div>
+                )}
                 <button className="btn primary big start-btn" onClick={agree}>
-                  我同意，用我的電腦準備我點的歌
+                  {ext.present ? '我同意，一鍵從官方下載並準備我點的歌' : '我同意，用我的電腦準備我點的歌'}
                 </button>
                 <small className="muted">只需要同意一次</small>
               </div>

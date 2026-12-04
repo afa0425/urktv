@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   await p.waitForSelector('.lead-box', { timeout: 20000 });
   await p.waitForTimeout(2000);
   await p.screenshot({ path: out.replace('.png', '-ready.png') });
-  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /我同意/ }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(Number(process.argv[5] || 17000));
   await p.screenshot({ path: out });

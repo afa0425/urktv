@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   await p.goto('http://localhost:4173/'); await p.waitForTimeout(1000);
   await p.getByRole('button', { name: /開嗓/ }).first().click();
   await p.waitForTimeout(1500);
-  await p.getByRole('button', { name: '我同意，用我的電腦準備我點的歌' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /我同意/ }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /開始演唱/ }).first().click();
   await p.waitForTimeout(Number(process.argv[4] || 9000));
   await p.locator('.lane-wrap').screenshot({ path: process.argv[2] });
