@@ -72,6 +72,16 @@ def song_inputs(song: dict, args) -> tuple[str, str, str]:
     return ace_lyrics(lyrics), code, caption
 
 
+VOCAL_WORDS = re.compile(r'(?i)\b(vocals?|voice|voices|singer|sung|singing|harmon(y|ies)|choir|duet|a cappella|falsetto|vibrato|rap|rapping|belting|whisper\w*)\b')
+
+
+def vocal_caption(caption: str) -> str:
+    """Only the parts of the caption that describe the singing: a lego vocal must not be told about instruments."""
+    parts = [t.strip() for t in caption.split(',')]
+    keep = [t for t in parts if VOCAL_WORDS.search(t)]
+    return ', '.join(keep + ['isolated lead vocal stem', 'no instruments', 'dry studio vocal'])
+
+
 def seed_of(song_id: str, route: str, take: int) -> int:
     h = hashlib.sha256(f'{song_id}|{route}|{take}'.encode()).digest()
     return int.from_bytes(h[:4], 'big') % 2_000_000_000
@@ -94,6 +104,10 @@ def main() -> None:
     ap.add_argument('--no-lm', action='store_true', help='skip the planner LM (DiT alone)')
     ap.add_argument('--lm', default='acestep-5Hz-lm-1.7B')
     ap.add_argument('--src-tag', default='', help='lego: take accompaniment.wav from <id>@SRC_TAG')
+    ap.add_argument('--lego-caption', default='vocal', choices=['vocal', 'full'],
+                    help="lego: describe only the singing (default) or pass the whole song caption")
+    ap.add_argument('--caption-prefix', default='', help='text put in front of every caption (full and lego)')
+    ap.add_argument('--offload', action='store_true', help='XL models on 16 GB: keep idle parts on the CPU')
     ap.add_argument('--force', action='store_true')
     args = ap.parse_args()
 
@@ -125,7 +139,7 @@ def main() -> None:
     t0 = time.time()
     msg, ok = dit.initialize_service(project_root=str(ace), config_path=model, device='cuda',
                                      use_flash_attention=False, compile_model=False,
-                                     offload_to_cpu=False, offload_dit_to_cpu=False, quantization=None)
+                                     offload_to_cpu=args.offload, offload_dit_to_cpu=False, quantization=None)
     if not ok:
         sys.exit(f'DiT init failed: {msg}')
     log(f'DiT {model} loaded in {time.time() - t0:.0f} s')
@@ -148,6 +162,7 @@ def main() -> None:
         out = args.out / (song['id'] + suffix)
         out.mkdir(parents=True, exist_ok=True)
         lyrics, code, caption = song_inputs(song, args)
+        caption = args.caption_prefix + caption
         seed = seed_of(song['id'], args.route, args.take)
         common = dict(bpm=int(song['bpm']), keyscale=song['key'], timesignature='4',
                       inference_steps=steps, guidance_scale=args.guidance,
@@ -163,13 +178,15 @@ def main() -> None:
                                       lyrics='[Instrumental]', vocal_language='unknown',
                                       duration=float(song['duration']), thinking=llm is not None, **common)
         else:
-            src = args.out / (song['id'] + (f'@{args.src_tag}' if args.src_tag else suffix)) / 'accompaniment.wav'
+            src_dir = args.out / (song['id'] + (f'@{args.src_tag}' if args.src_tag else ''))
+            src = src_dir / 'accompaniment.wav'
             if not src.exists():
                 log(f'{song["id"]}: no {src}, skipped')
                 continue
             params = GenerationParams(task_type='lego', src_audio=str(src),
                                       instruction='Generate the vocals track based on the audio context:',
-                                      caption=caption, lyrics=lyrics, vocal_language=code,
+                                      caption=caption if args.lego_caption == 'full' else vocal_caption(caption),
+                                      lyrics=lyrics, vocal_language=code,
                                       repainting_start=0.0, repainting_end=-1, thinking=False, **common)
         config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format='wav')
         t0 = time.time()
@@ -187,6 +204,9 @@ def main() -> None:
         wav = audio['tensor'].detach().cpu().float().numpy().T
         sr = int(audio['sample_rate'])
         sf.write(str(out / f'{name}.wav'), wav, sr, subtype='PCM_24')
+        if args.route == 'lego' and src_dir != out:  # keep the pair together so check_stems finds both
+            import shutil
+            shutil.copyfile(src, out / 'accompaniment.wav')
         took = time.time() - t0
         meta = {'id': song['id'], 'route': args.route, 'model': model, 'steps': steps, 'seed': seed,
                 'vocal_language': code, 'nan_mode': args.nan if song['lang'] == 'nan' else None,

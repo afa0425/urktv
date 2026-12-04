@@ -38,7 +38,7 @@ import soundfile as sf
 
 SR = 44100
 FRAME = SR // 10
-JUDGES = ['vocals_mel_band_roformer.ckpt', 'model_bs_roformer_ep_317_sdr_12.9755.ckpt']
+JUDGES = ['vocals_mel_band_roformer.ckpt', 'htdemucs_ft.yaml']  # both MIT
 EPS = 1e-12
 
 
@@ -99,21 +99,15 @@ class Judge:
         src = self.work / 'in.wav'
         sf.write(str(src), y, SR, subtype='FLOAT')
         files = self.sep.separate(str(src))
-        voc = rest = None
+        voc = None
         for f in files:
             p = self.work / Path(f).name
-            part = fit(load(p), len(y))
             if '(vocals)' in p.name.lower():
-                voc = part
-            else:
-                rest = part
+                voc = fit(load(p), len(y))
             p.unlink(missing_ok=True)
-        if voc is None and rest is not None:
-            voc = y - rest
-        if rest is None and voc is not None:
-            rest = y - voc
         if voc is None:
-            raise RuntimeError(f'{self.name}: no output for {src}')
+            raise RuntimeError(f'{self.name}: no vocals output for {src}')
+        rest = y - voc
         return voc, rest
 
 
