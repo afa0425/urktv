@@ -200,7 +200,7 @@ def ref_clash(ref: str, want, name: str = '') -> bool | None:
     return lang_clash(want, name, t)
 
 
-def krc_near(title: str, artist: str, dur: float, want=None) -> dict | None:
+def krc_near(title: str, artist: str, dur: float, want=None, exclude=()) -> dict | None:
     """The KTV lyric file (every character timed) for this song whose recording is closest to `dur`
     seconds, in the video's language (`want`, see lang.py)."""
     if not artist or not dur:
@@ -224,6 +224,8 @@ def krc_near(title: str, artist: str, dur: float, want=None) -> dict | None:
     # closest in length first; each one's words are read to make sure it is in the video's language
     for _, best in sorted(ok, key=lambda x: x[0])[:5]:
         ref = f"K:{best['id']}:{best['accesskey']}"
+        if ref in exclude:  # singers' computers heard that this file is not what is sung
+            continue
         if ref_clash(ref, want, best.get('song') or ''):
             continue
         return {'ref': ref, 'dur': round(best['duration'] / 1000, 1)}
@@ -356,6 +358,38 @@ def pin_lyrics(path: str) -> None:
     print('pinned', n, 'new;', sum(1 for l in c['lists'] for it in l['items'] if it.get('lrc')), 'of', tot, 'songs have KTV lyrics;', fit, 'as long as their video')
 
 
+def heard_wrong() -> dict:
+    """From singers' computers (the site's summary, numbers only): per video, the lyric files the AI
+    heard are not what is sung (score below -5)."""
+    try:
+        d = json.load(urllib.request.urlopen(urllib.request.Request(f'{SITE}/api/diag/summary', headers={'User-Agent': UA}), timeout=30))
+    except Exception:
+        return {}
+    out = {}
+    for s in d.get('all', []) + d.get('suspect', []):
+        bad = {r for r, sc in (s.get('scores') or {}).items() if sc is not None and sc < -5}
+        if bad:
+            out.setdefault(s['id'], set()).update(bad)
+    return out
+
+
+def fix_heard(path: str) -> None:
+    """Chart songs whose lyric file singers' computers heard was wrong: another file, not that one."""
+    bad = heard_wrong()
+    c = json.load(open(path, encoding='utf-8'))
+    n = 0
+    for l in c['lists']:
+        for it in l['items']:
+            refs = bad.get(it.get('video') or '')
+            if not refs or not it.get('lrc') or it['lrc']['ref'] not in refs:
+                continue
+            it['lrc'] = krc_near(it['title'], '' if it['artist'] == 'Various Artists' else it['artist'], it.get('duration') or 0, want_lang(it.get('videoTitle') or ''), exclude=refs)
+            n += 1
+            print('  heard wrong:', l['key'], it['title'], '-', it['artist'], '->', it['lrc'], flush=True)
+    json.dump(c, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('lyric files replaced because singers heard them wrong:', n)
+
+
 def audit_lang(path: str) -> None:
     """Every pinned lyric file of an existing chart file is read: one in another language than its
     video is replaced by the closest one in the right language (or none)."""
@@ -394,7 +428,10 @@ def main() -> None:
     ap.add_argument('--extra', action='store_true', help='only build the extra lists (today, new releases) into the existing file')
     ap.add_argument('--recheck', action='store_true', help='check every video of an existing chart file, replace the wrong ones')
     ap.add_argument('--lang', action='store_true', help='check the language of every pinned lyric file of the existing file')
+    ap.add_argument('--heard', action='store_true', help="replace lyric files singers' computers heard were wrong")
     a = ap.parse_args()
+    if a.heard:
+        return fix_heard(a.out)
     if a.lang:
         return audit_lang(a.out)
     if a.pin:

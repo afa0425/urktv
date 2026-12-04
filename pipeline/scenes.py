@@ -17,7 +17,7 @@ import urllib.request
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (so it also runs with python -I)
-from charts import find_video, krc_near, name_fit, pair_video, ref_clash, title_fit
+from charts import find_video, heard_wrong, krc_near, name_fit, pair_video, ref_clash, title_fit
 from lang import lang_clash, marked_lang, want_lang
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -118,6 +118,10 @@ def main() -> None:
         for s in json.load(open(a.out, encoding='utf-8')).get('scenes', []):
             for i in s['items']:
                 known.setdefault(i['title'] + '|' + i['artist'], i)  # (the same name by another singer is another song)
+    # what singers' computers heard (the site's summary): lyric files that are not what is sung
+    heard = heard_wrong()
+    if heard:
+        print('lyric files heard wrong, by video:', sum(len(x) for x in heard.values()), flush=True)
     songs = []
     for b in book():
         who = '' if b['artist'] == '群星' else b['artist']
@@ -132,6 +136,10 @@ def main() -> None:
             if vl and vl != (L or 'zh') and not marked_lang(b['title']):
                 print('  language: video', b['title'], '-', b['artist'], '|', v['title'][:50], flush=True)
                 v = lrc = None
+        if v is not None and lrc and lrc.get('ref') in heard.get(v['id'], ()):
+            # singers' computers heard that this lyric file is not what is sung in this video
+            print('  heard wrong:', b['title'], '-', b['artist'], lrc['ref'], flush=True)
+            lrc = None
         if v is not None:
             # lyrics in another language than the video: not these
             if lrc and a.lang_check and ref_clash(lrc['ref'], want_lang(v['title'], L)):
@@ -140,7 +148,7 @@ def main() -> None:
                 time.sleep(0.2)
             # no KTV lyrics yet for the video we have: look for them
             if who and not (lrc and str(lrc.get('ref', '')).startswith('K:')):
-                kk = krc_near(b['title'], who, v.get('duration') or 0, want_lang(v['title'], L))
+                kk = krc_near(b['title'], who, v.get('duration') or 0, want_lang(v['title'], L), exclude=heard.get(v['id'], ()))
                 time.sleep(0.4)
                 if kk:
                     lrc = kk

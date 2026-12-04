@@ -252,6 +252,59 @@ async function sheetApi(req, env, id) {
   return json({ ok: true, saved: changed });
 }
 
+// ---------- what singers' pages report, summed up ----------
+const push = (a, v, n) => {
+  a.push(v);
+  if (a.length > n) a.splice(0, a.length - n);
+  return a;
+};
+const med = (a) => {
+  const s = (a || []).filter((x) => typeof x === 'number' && isFinite(x)).sort((x, y) => x - y);
+  return s.length ? s[s.length >> 1] : null;
+};
+function summarize(sum, d) {
+  const ext = d.ext && typeof d.ext === 'object' ? d.ext : {};
+  if (d.why === 'start') {
+    if (typeof d.waitMs === 'number') push(sum.waits, Math.round(d.waitMs), 200);
+    const g = String(d.gpu || ext.gpu || 'unknown').slice(0, 120);
+    const row = (sum.gpus[g] ||= { probe: [], best: [], fast: [], n: 0 });
+    row.n++;
+    if (d.probe && typeof d.probe.gflops === 'number') push(row.probe, Math.round(d.probe.gflops), 20);
+  }
+  if (typeof d.song === 'string' && /^[A-Za-z0-9_-]{11}$/.test(d.song) && d.title) {
+    const s = (sum.songs[d.song] ||= { title: '', n: 0, refs: {}, offs: [], faOk: 0, faN: 0, at: 0 });
+    s.title = String(d.title).slice(0, 120);
+    s.n++;
+    s.at = Date.now();
+    if (d.lyr && typeof d.lyr.off === 'number') push(s.offs, Math.round(d.lyr.off * 100) / 100, 10);
+    if (d.lyr && d.lyr.ref) s.ref = String(d.lyr.ref).slice(0, 80);
+    if (d.fa) {
+      s.faOk += Number(d.fa.ok) || 0;
+      s.faN += Number(d.fa.verses) || 0;
+      for (const [ref, sc] of Object.entries(d.fa.tried || {})) if (typeof sc === 'number') push((s.refs[ref.slice(0, 80)] ||= []), Math.round(sc * 100) / 100, 5);
+    }
+    // the graphics card's real speed on the model it ran
+    const g = String(ext.gpu || 'unknown').slice(0, 120);
+    if (typeof ext.speed === 'number' && ext.speed > 0 && ext.mode === 'ai') {
+      const row = (sum.gpus[g] ||= { probe: [], best: [], fast: [], n: 0 });
+      push(ext.model === 'roformer' ? row.best : row.fast, Math.round(ext.speed * 100) / 100, 20);
+    }
+    // at most 3000 songs: the ones not sung for longest go
+    const ids = Object.keys(sum.songs);
+    if (ids.length > 3000) ids.sort((a, b) => sum.songs[a].at - sum.songs[b].at).slice(0, ids.length - 3000).forEach((k) => delete sum.songs[k]);
+  }
+}
+function summaryView(sum) {
+  const songs = Object.entries(sum.songs).map(([id, s]) => {
+    const cur = s.ref && s.refs[s.ref] ? med(s.refs[s.ref]) : null;
+    return { id, title: s.title, sung: s.n, ref: s.ref || null, score: cur, scores: Object.fromEntries(Object.entries(s.refs).map(([r, a]) => [r, med(a)])), placed: s.faN ? Math.round((100 * s.faOk) / s.faN) : null, offset: med(s.offs) };
+  });
+  // the AI's verdict: below -5 the lyric file is not what is sung
+  const suspect = songs.filter((s) => s.score !== null && s.score < -5).sort((a, b) => a.score - b.score);
+  const gpus = Object.entries(sum.gpus).map(([gpu, r]) => ({ gpu, starts: r.n, probe: med(r.probe), best: med(r.best), fast: med(r.fast) })).sort((a, b) => b.starts - a.starts);
+  return { songs: songs.length, sung: songs.reduce((n, s) => n + s.sung, 0), suspect, gpus, startWaitMs: med(sum.waits), starts: sum.waits.length, all: songs.sort((a, b) => b.sung - a.sung).slice(0, 300) };
+}
+
 async function api(req, env, url) {
   const path = url.pathname.replace(/^\/api\/?/, '');
   const rm = /^room\/([A-Za-z0-9]+)$/.exec(path);
@@ -272,8 +325,21 @@ async function api(req, env, url) {
     }
     const list = (await env.SONGS.get('diag:list', { type: 'json' })) || [];
     list.push({ at: new Date().toISOString(), ...d });
-    await env.SONGS.put('diag:list', JSON.stringify(list.slice(-80)));
+    await env.SONGS.put('diag:list', JSON.stringify(list.slice(-300)));
+    // the running summary: which songs' lyrics look wrong, which graphics cards run what how fast
+    try {
+      const sum = (await env.SONGS.get('diag:summary', { type: 'json' })) || { songs: {}, gpus: {}, waits: [] };
+      summarize(sum, d);
+      await env.SONGS.put('diag:summary', JSON.stringify(sum));
+    } catch {
+      /* the record itself is kept above */
+    }
     return json({ ok: true });
+  }
+  // the summary (numbers only, nobody named): public, so the weekly content update can read it
+  if (path === 'diag/summary' && req.method === 'GET') {
+    const sum = (await env.SONGS.get('diag:summary', { type: 'json' })) || { songs: {}, gpus: {}, waits: [] };
+    return json(summaryView(sum));
   }
   if (path === 'diag' && req.method === 'GET') {
     if (!env.DIAG_KEY || req.headers.get('x-diag-key') !== env.DIAG_KEY) return json({ error: 'forbidden' }, 403);

@@ -22,7 +22,7 @@
    - 新紅的歌加進去，標對年代和標籤；「現在最常點」用 `now` 標籤（拿掉已經不在榜上的 `now`）。
    - 「正在紅」的情境跟著換：節目播完超過兩個月就換掉，換成現在在播、在紅的；節慶情境在節日前三週上、節日過後一週下。
    - 每個情境維持 8 首以上；每個年代都要有歌。不確定發行年代就查，不要猜。
-5. `cd pipeline && python3 -I scenes.py`（沿用已配好的 MV，只配新歌）。看輸出：`NO VIDEO` 的歌留在歌本沒關係；歌手對不上的（輸出裡 MV 標題沒有歌手名）逐首判斷，錯的從歌本拿掉再跑一次。**新歌不是國語就在歌本第五欄寫語言**（`yue` 粵語、`nan` 台語、`ja`、`ko`、`en`；台語情境自動當台語）——影片和歌詞都會被要求是這個語言。每次跑完再跑 `python3 -I charts.py --lang --out ../public/charts.json` 檢查排行榜歌詞語言。**官方 MV 不換成別人轉載的影片**（就算長度比較合歌詞）；`--pair` 已內建這條，手動改時也一樣。
+5. `cd pipeline && python3 -I scenes.py`（沿用已配好的 MV，只配新歌）。看輸出：`NO VIDEO` 的歌留在歌本沒關係；歌手對不上的（輸出裡 MV 標題沒有歌手名）逐首判斷，錯的從歌本拿掉再跑一次。**新歌不是國語就在歌本第五欄寫語言**（`yue` 粵語、`nan` 台語、`ja`、`ko`、`en`；台語情境自動當台語）——影片和歌詞都會被要求是這個語言。每次跑完再跑 `python3 -I charts.py --lang --out ../public/charts.json` 檢查排行榜歌詞語言。另外每次都跑 `python3 -I charts.py --heard --out ../public/charts.json`：唱過的人的電腦 AI 判斷「歌詞檔不是這首」（分數低於 -5）的歌，自動換另一份歌詞檔（`scenes.py` 每次跑也會自動避開這些）。數據在 https://urktv.afa0425.workers.dev/api/diag/summary（只有數字）：`suspect` 是歌詞可疑的歌，`gpus` 是各顯示卡實測速度；在紀錄裡寫一行這週可疑幾首、修了幾首。**官方 MV 不換成別人轉載的影片**（就算長度比較合歌詞）；`--pair` 已內建這條，手動改時也一樣。
 6. 測試：`npm ci && npm run models && npm test && npm run build`；然後
    ```bash
    npx vite preview --port 4173 --strictPort &
