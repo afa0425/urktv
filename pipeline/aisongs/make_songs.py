@@ -75,11 +75,40 @@ def song_inputs(song: dict, args) -> tuple[str, str, str]:
 VOCAL_WORDS = re.compile(r'(?i)\b(vocals?|voice|voices|singer|sung|singing|harmon(y|ies)|choir|duet|a cappella|falsetto|vibrato|rap|rapping|belting|whisper\w*)\b')
 
 
-def vocal_caption(caption: str) -> str:
-    """Only the parts of the caption that describe the singing: a lego vocal must not be told about instruments."""
+VOCAL_PROSE = re.compile(VOCAL_WORDS.pattern.replace('singer|', 'singers?|vocalists?|'))
+INSTRUMENT_WORDS = re.compile(
+    r'(?i)\b(instrument\w*|guitars?|piano|keys|keyboards?|synth\w*|drums?|beats?|bass\w*|strings?|violins?|cellos?|'
+    r'pads?|percussion|organ|sax\w*|trumpets?|horns?|brass|flutes?|guzheng|erhu|pipa|chimes?|bells?|arrangement|'
+    r'production|groove|riffs?|solos?|band|orchestra\w*|808s?|claps?|snaps?|arpeggi\w*|drops?|loops?|samples?)\b')
+SENTENCES = re.compile(r'(?<=[.!?;])\s+')
+LANG_EN = {'cmn': 'Mandarin', 'yue': 'Cantonese', 'eng': 'English', 'jpn': 'Japanese', 'kor': 'Korean', 'nan': 'Taiwanese'}
+VOCAL_STEM_TAGS = ['isolated lead vocal stem', 'no instruments', 'dry studio vocal']
+
+
+def vocal_caption(caption: str, song: dict | None = None) -> str:
+    """Only the parts of the caption that describe the singing: a lego vocal must not be told about instruments.
+    Hand-written captions are tag lists (split on commas).  Captions written by the LM (make_lyrics.py) are
+    prose: there whole sentences about the singing are kept, unless they also name an instrument, and the
+    requested voice is the fallback."""
+    if song and song.get('written_by'):
+        keep = [t.strip().rstrip('.') for t in SENTENCES.split(caption.strip().strip("'\""))
+                if VOCAL_PROSE.search(t) and not INSTRUMENT_WORDS.search(t)]
+        head = [f'{LANG_EN.get(song.get("lang"), "")} vocals'.strip()]
+        if not keep and song.get('voice'):
+            keep = [song['voice']]
+        return ', '.join(head + keep + VOCAL_STEM_TAGS)
     parts = [t.strip() for t in caption.split(',')]
     keep = [t for t in parts if VOCAL_WORDS.search(t)]
-    return ', '.join(keep + ['isolated lead vocal stem', 'no instruments', 'dry studio vocal'])
+    return ', '.join(keep + VOCAL_STEM_TAGS)
+
+
+def inst_caption(caption: str, song: dict | None = None) -> str:
+    """The caption without anything about singing, for the accompaniment alone."""
+    if song and song.get('written_by'):  # LM prose: drop whole sentences about the singing
+        keep = [t.strip() for t in SENTENCES.split(caption.strip().strip("'\"")) if not VOCAL_PROSE.search(t)]
+        return ' '.join(keep).strip(' ,') + ', instrumental, no vocals'
+    out = re.sub(r'(?i)\b[^,]*\b(vocals?|voice|singer|sung|singing|harmon(y|ies)|choir|duet|a cappella)\b[^,]*,?\s*', '', caption)
+    return out.strip(' ,') + ', instrumental, no vocals'
 
 
 def seed_of(song_id: str, route: str, take: int) -> int:
@@ -173,8 +202,7 @@ def main() -> None:
                                       vocal_language=code, duration=float(song['duration']),
                                       thinking=llm is not None, **common)
         elif args.route == 'inst':
-            inst_caption = re.sub(r'(?i)\b[^,]*\b(vocals?|voice|singer|sung|singing|harmon(y|ies)|choir|duet|a cappella)\b[^,]*,?\s*', '', caption)
-            params = GenerationParams(task_type='text2music', caption=inst_caption.strip(' ,') + ', instrumental, no vocals',
+            params = GenerationParams(task_type='text2music', caption=inst_caption(caption, song),
                                       lyrics='[Instrumental]', vocal_language='unknown',
                                       duration=float(song['duration']), thinking=llm is not None, **common)
         else:
@@ -185,7 +213,7 @@ def main() -> None:
                 continue
             params = GenerationParams(task_type='lego', src_audio=str(src),
                                       instruction='Generate the vocals track based on the audio context:',
-                                      caption=caption if args.lego_caption == 'full' else vocal_caption(caption),
+                                      caption=caption if args.lego_caption == 'full' else vocal_caption(caption, song),
                                       lyrics=lyrics, vocal_language=code,
                                       repainting_start=0.0, repainting_end=-1, thinking=False, **common)
         config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format='wav')
