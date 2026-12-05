@@ -7,6 +7,7 @@ It only drives the existing tools, one GPU job at a time, in rounds of songs:
   lyrics   make_lyrics.py   (ACE-Step's own LM)        tops up the lyric folder when it runs low
   inst     make_songs.py --route inst                  accompaniment.wav
   lego     make_songs.py --route lego                  vocals.wav sung over accompaniment.wav
+           (stem settings: make_songs.py --recipe, v2 by default, v1 = the old ones; see pilot/STEM_SETTINGS.md)
   check    check_stems.py (Mel-RoFormer judge)         is_clean(): vocal leak <= -25 dB, acc leak <= -30 dB
   retry    unclean songs get another take (up to --max-takes in total): only the vocal again when
            only the vocal stem failed, both stems when the accompaniment failed
@@ -421,7 +422,8 @@ class Factory:
             t0 = time.time()
             rc = self.run([str(self.a.ace_python), str(HERE / 'make_songs.py'), '--ace', str(self.a.ace),
                            '--route', route, '--lyrics', str(self.a.lyrics), '--out', str(self.out),
-                           '--only', ','.join(group), '--take', str(take), '--force'], f'{route} take {take}')
+                           '--only', ','.join(group), '--take', str(take), '--force', '--recipe', self.a.recipe],
+                          f'{route} take {take}')
             made = [sid for sid in group if self.stem_ok(sid, route)]
             self.add_timing(route, time.time() - t0, len(made))
             if not made and rc != 0:
@@ -550,7 +552,7 @@ class Factory:
                         'timing': 'vocals.timing.json' if (d / 'vocals.timing.json').exists() else None, 'mixes': mixes,
                         'takes': x['takes'], 'acc_take': x['acc_take'], 'voc_take': x['voc_take'],
                         'acc_seed': seed_of(sid, 'inst', x['acc_take']), 'voc_seed': seed_of(sid, 'lego', x['voc_take']),
-                        'judge': JUDGE, 'check': x['verdicts'][-1], 'finished': time.strftime('%Y-%m-%d %H:%M:%S')}
+                        'judge': JUDGE, 'check': x['verdicts'][-1], 'recipe': self.a.recipe, 'finished': time.strftime('%Y-%m-%d %H:%M:%S')}
                 write_atomic(d / 'song.json', json.dumps(song, ensure_ascii=False, indent=1))
                 x['done'] = True
                 self.add_timing('mix', time.time() - t0, 1)
@@ -632,6 +634,8 @@ def main() -> None:
     ap.add_argument('--target', type=int, default=500, help='qualified songs wanted')
     ap.add_argument('--round-size', type=int, default=40)
     ap.add_argument('--max-takes', type=int, default=3)
+    ap.add_argument('--recipe', default='v2', choices=['v1', 'v2'],
+                    help="make_songs.py stem settings: v2 (default since 2026-12-06) or v1 (the old ones)")
     ap.add_argument('--mixes', type=int, default=3, help='random remixes per qualified song')
     ap.add_argument('--out', type=Path, default=W / 'songs/cmn-v1')
     ap.add_argument('--lyrics', type=Path, default=W / 'lyrics/cmnA')

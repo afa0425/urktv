@@ -8,8 +8,14 @@ loaded):
   inst   the accompaniment alone (text2music, "[Instrumental]") -> <id>/accompaniment.wav
   lego   a vocal track sung over accompaniment.wav (base model) -> <id>/vocals.wav (+ vocals.lrc)
 
-"inst" then "lego" is the only way ACE-Step makes a vocal stem and an accompaniment stem as two
-separate generations.  Whether the lego vocal is really clean is what check_stems.py measures.
+  vocal  the vocal alone from text (base, a cappella caption)    -> <id>/vocals.wav      (experiment)
+  complete  accompaniment added to vocals.wav (base, "complete") -> <id>/accompaniment.wav (experiment)
+
+"inst" then "lego" is the way to make a vocal stem and an accompaniment stem as two separate
+generations.  Whether the lego vocal is really clean is what check_stems.py measures.  --recipe v2
+(default) is the setting that measured cleanest on 2026-12-06, mainly because the LM's section tags
+lose their instrument hints ("[Intro - Synth Arpeggio]" -> "[Intro]"); --recipe v1 is the old one.
+See pilot/STEM_SETTINGS.md.  ("vocal" then "complete" was tried and was worse.)
 
 usage:
   ACE\\.venv\\Scripts\\python.exe pipeline\\aisongs\\make_songs.py --ace ACE --route full \\
@@ -33,8 +39,10 @@ from pathlib import Path
 LANG = {'cmn': 'zh', 'yue': 'yue', 'eng': 'en', 'jpn': 'ja', 'kor': 'ko', 'nan': 'zh'}
 TAGS = {'intro': 'Intro', 'verse': 'Verse', 'pre-chorus': 'Pre-Chorus', 'chorus': 'Chorus',
         'bridge': 'Bridge', 'outro': 'Outro'}
-DEFAULT_MODEL = {'full': 'acestep-v15-turbo', 'inst': 'acestep-v15-turbo', 'lego': 'acestep-v15-base'}
-OUT_NAME = {'full': 'full', 'inst': 'accompaniment', 'lego': 'vocals'}
+DEFAULT_MODEL = {'full': 'acestep-v15-turbo', 'inst': 'acestep-v15-turbo', 'lego': 'acestep-v15-base',
+                 'vocal': 'acestep-v15-base', 'complete': 'acestep-v15-base'}
+OUT_NAME = {'full': 'full', 'inst': 'accompaniment', 'lego': 'vocals', 'vocal': 'vocals', 'complete': 'accompaniment'}
+SECTION = re.compile(r'(?i)^(intro|verse|pre-chorus|chorus|post-chorus|bridge|outro|hook|refrain|interlude|break|rap|instrumental)\b')
 
 
 def log(msg: str) -> None:
@@ -102,13 +110,62 @@ def vocal_caption(caption: str, song: dict | None = None) -> str:
     return ', '.join(keep + VOCAL_STEM_TAGS)
 
 
-def inst_caption(caption: str, song: dict | None = None) -> str:
-    """The caption without anything about singing, for the accompaniment alone."""
+ANY_VOICE = re.compile(VOCAL_PROSE.pattern.replace('rap|rapping|', 'rap|raps|rapp\w*|spoken|speech|monologue|narrat\w*|'
+                                                   'chant\w*|ad-libs?|hum\w*|lyrics?|verses?|mc|'))
+
+
+def inst_caption(caption: str, song: dict | None = None, broad: bool = False) -> str:
+    """The caption without anything about singing, for the accompaniment alone.  broad: also drop sentences about
+    rappers, spoken word, monologues, verses and lyrics (the old filter let "A male rapper delivers verses" through)."""
     if song and song.get('written_by'):  # LM prose: drop whole sentences about the singing
-        keep = [t.strip() for t in SENTENCES.split(caption.strip().strip("'\"")) if not VOCAL_PROSE.search(t)]
+        pat = ANY_VOICE if broad else VOCAL_PROSE
+        keep = [t.strip() for t in SENTENCES.split(caption.strip().strip("'\"")) if not pat.search(t)]
         return ' '.join(keep).strip(' ,') + ', instrumental, no vocals'
     out = re.sub(r'(?i)\b[^,]*\b(vocals?|voice|singer|sung|singing|harmon(y|ies)|choir|duet|a cappella)\b[^,]*,?\s*', '', caption)
     return out.strip(' ,') + ', instrumental, no vocals'
+
+
+def plain_tags(lyrics: str, strict: bool = False) -> str:
+    """Section tags without the instrument hints the LM writes into them: "[Intro - Synth Arpeggio]" -> "[Intro]",
+    "[Instrumental Break - Synth Lead]" -> "[Interlude]", and tag lines that are not a section at all
+    ("[Synth arpeggio and beat fade out]") are dropped.  A vocal stem must not be told about instruments.
+    strict: also split "[Intro: Spoken Word]" at the colon and drop instrumental sections entirely."""
+    out = []
+    for line in lyrics.splitlines():
+        m = re.match(r'^\s*\[([^\]]*)\]\s*$', line)
+        if not m:
+            out.append(line)
+            continue
+        cut = r'\s*:\s*|\s+[-\u2013]\s*|\s*\(' if strict else r'\s+[-\u2013:]\s*|\s*\('
+        head = re.split(cut, m.group(1).strip())[0].strip()
+        if not SECTION.match(head):
+            continue
+        if re.match(r'(?i)instrumental|break|interlude', head):
+            if strict:  # no instrumental sections at all: nothing in the lyrics speaks of instruments
+                continue
+            head = 'Interlude'
+        out.append(f'[{head}]')
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(out)).strip()
+
+
+def fixed_vocal_caption(song: dict) -> str:
+    """A short fixed tag caption for a vocal stem: only the kind of voice, nothing from the song caption."""
+    voice = (song.get('voice') or '').lower()
+    if 'duet' in voice:
+        who = 'male and female duet vocals'
+    else:
+        who = f"solo {'female' if 'female' in voice else 'male'} vocal"
+    return f'{who}, a cappella, dry, no instruments'
+
+
+# Stem settings.  v1 = what the factory used until 2026-12-06 (1 of 12 test songs clean on the first take);
+# v2 = the winner of the 12-song comparison in pipeline/aisongs/pilot/STEM_SETTINGS.md.
+RECIPES = {
+    'v1': dict(lego_caption='vocal', lego_instr='lower', chunk_mask='auto', lyric_tags='keep', inst_caption='derived'),
+    'v2': dict(lego_caption='fixed', lego_instr='upper', chunk_mask='explicit', lyric_tags='plain', inst_caption='derived'),
+}
+
+STRICT_INST_TAGS = 'pure instrumental, no vocals, no singing, no humming, no choir, no vocal chops'
 
 
 def seed_of(song_id: str, route: str, take: int) -> int:
@@ -119,7 +176,7 @@ def seed_of(song_id: str, route: str, take: int) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--ace', required=True, type=Path, help='ACE-Step-1.5 checkout')
-    ap.add_argument('--route', required=True, choices=['full', 'inst', 'lego'])
+    ap.add_argument('--route', required=True, choices=['full', 'inst', 'lego', 'vocal', 'complete'])
     ap.add_argument('--lyrics', required=True, type=Path)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--only', default='')
@@ -133,12 +190,30 @@ def main() -> None:
     ap.add_argument('--no-lm', action='store_true', help='skip the planner LM (DiT alone)')
     ap.add_argument('--lm', default='acestep-5Hz-lm-1.7B')
     ap.add_argument('--src-tag', default='', help='lego: take accompaniment.wav from <id>@SRC_TAG')
-    ap.add_argument('--lego-caption', default='vocal', choices=['vocal', 'full'],
-                    help="lego: describe only the singing (default) or pass the whole song caption")
+    ap.add_argument('--recipe', default='v2', choices=sorted(RECIPES),
+                    help='stem settings: v2 (default, measured 2026-12-06) or v1 (the settings before that); '
+                         'the five options below override single parts of it')
+    ap.add_argument('--lego-caption', default=None, choices=['vocal', 'full', 'fixed'],
+                    help="lego: the singing parts of the song caption, the whole caption, or a short fixed tag caption")
+    ap.add_argument('--lego-instr', default=None, choices=['lower', 'upper'],
+                    help="lego instruction: 'vocals' (old) or 'VOCALS' as ACE-Step's own generate_instruction() writes it")
+    ap.add_argument('--chunk-mask', default=None, choices=['auto', 'explicit'],
+                    help="lego/complete: ACE-Step's chunk_mask_mode (auto = 2.0 'model decides', explicit = 0/1 mask)")
+    ap.add_argument('--lyric-tags', default=None, choices=['keep', 'plain', 'strict'],
+                    help="lego/vocal: keep the LM's section tags, strip instrument hints from them, or (strict) also drop instrumental sections")
+    ap.add_argument('--inst-caption', default=None, choices=['derived', 'strict'],
+                    help="inst: the caption without singing (old) or that plus explicit 'no vocals' tags")
+    ap.add_argument('--shift', type=float, default=0.0, help='0 = 3.0 for turbo, 1.0 otherwise')
+    ap.add_argument('--cfg-start', type=float, default=0.0)
+    ap.add_argument('--cfg-end', type=float, default=1.0)
+    ap.add_argument('--adg', action='store_true', help='base models: Adaptive Dual Guidance instead of APG')
     ap.add_argument('--caption-prefix', default='', help='text put in front of every caption (full and lego)')
     ap.add_argument('--offload', action='store_true', help='XL models on 16 GB: keep idle parts on the CPU')
     ap.add_argument('--force', action='store_true')
     args = ap.parse_args()
+    for k, v in RECIPES[args.recipe].items():
+        if getattr(args, k) is None:
+            setattr(args, k, v)
 
     ace = args.ace.resolve()
     os.environ.setdefault('ACESTEP_PROJECT_ROOT', str(ace))
@@ -174,7 +249,7 @@ def main() -> None:
     log(f'DiT {model} loaded in {time.time() - t0:.0f} s')
 
     llm = None
-    if args.route != 'lego' and not args.no_lm:
+    if args.route in ('full', 'inst') and not args.no_lm:
         llm = LLMHandler()
         t0 = time.time()
         for backend in ('vllm', 'pt'):
@@ -195,27 +270,46 @@ def main() -> None:
         seed = seed_of(song['id'], args.route, args.take)
         common = dict(bpm=int(song['bpm']), keyscale=song['key'], timesignature='4',
                       inference_steps=steps, guidance_scale=args.guidance,
-                      shift=3.0 if turbo else 1.0, seed=seed,
+                      shift=args.shift or (3.0 if turbo else 1.0), seed=seed,
+                      cfg_interval_start=args.cfg_start, cfg_interval_end=args.cfg_end, use_adg=args.adg,
                       use_cot_metas=False, use_cot_caption=False, use_cot_language=False)
         if args.route == 'full':
             params = GenerationParams(task_type='text2music', caption=caption, lyrics=lyrics,
                                       vocal_language=code, duration=float(song['duration']),
                                       thinking=llm is not None, **common)
         elif args.route == 'inst':
-            params = GenerationParams(task_type='text2music', caption=inst_caption(caption, song),
+            cap = inst_caption(caption, song, broad=args.inst_caption == 'strict')
+            if args.inst_caption == 'strict':
+                cap = cap.removesuffix(', instrumental, no vocals') + ', ' + STRICT_INST_TAGS
+            params = GenerationParams(task_type='text2music', caption=cap,
                                       lyrics='[Instrumental]', vocal_language='unknown',
                                       duration=float(song['duration']), thinking=llm is not None, **common)
+        elif args.route == 'vocal':  # the vocal alone, from text (reverse order: accompaniment comes after)
+            params = GenerationParams(task_type='text2music', caption=fixed_vocal_caption(song),
+                                      lyrics=(plain_tags(lyrics, args.lyric_tags == 'strict') if args.lyric_tags != 'keep' else lyrics),
+                                      vocal_language=code, duration=float(song['duration']), thinking=False, **common)
         else:
+            src_name = 'vocals.wav' if args.route == 'complete' else 'accompaniment.wav'
             src_dir = args.out / (song['id'] + (f'@{args.src_tag}' if args.src_tag else ''))
-            src = src_dir / 'accompaniment.wav'
+            src = src_dir / src_name
             if not src.exists():
                 log(f'{song["id"]}: no {src}, skipped')
                 continue
-            params = GenerationParams(task_type='lego', src_audio=str(src),
-                                      instruction='Generate the vocals track based on the audio context:',
-                                      caption=caption if args.lego_caption == 'full' else vocal_caption(caption, song),
-                                      lyrics=lyrics, vocal_language=code,
-                                      repainting_start=0.0, repainting_end=-1, thinking=False, **common)
+            if args.route == 'complete':
+                params = GenerationParams(task_type='complete', src_audio=str(src),
+                                          instruction='Complete the input track with DRUMS | BASS | KEYBOARD | GUITAR | SYNTH:',
+                                          caption=inst_caption(caption, song), lyrics='[Instrumental]',
+                                          vocal_language='unknown', duration=float(song['duration']),
+                                          chunk_mask_mode=args.chunk_mask, thinking=False, **common)
+            else:
+                cap = {'full': caption, 'fixed': fixed_vocal_caption(song)}.get(args.lego_caption) \
+                    or vocal_caption(caption, song)
+                track = 'VOCALS' if args.lego_instr == 'upper' else 'vocals'
+                params = GenerationParams(task_type='lego', src_audio=str(src),
+                                          instruction=f'Generate the {track} track based on the audio context:',
+                                          caption=cap, lyrics=(plain_tags(lyrics, args.lyric_tags == 'strict') if args.lyric_tags != 'keep' else lyrics),
+                                          vocal_language=code, chunk_mask_mode=args.chunk_mask,
+                                          repainting_start=0.0, repainting_end=-1, thinking=False, **common)
         config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format='wav')
         t0 = time.time()
         try:
@@ -232,19 +326,22 @@ def main() -> None:
         wav = audio['tensor'].detach().cpu().float().numpy().T
         sr = int(audio['sample_rate'])
         sf.write(str(out / f'{name}.wav'), wav, sr, subtype='PCM_24')
-        if args.route == 'lego' and src_dir != out:  # keep the pair together so check_stems finds both
+        if args.route in ('lego', 'complete') and src_dir != out:  # keep the pair together so check_stems finds both
             import shutil
-            shutil.copyfile(src, out / 'accompaniment.wav')
+            shutil.copyfile(src, out / src_name)
         took = time.time() - t0
         meta = {'id': song['id'], 'route': args.route, 'model': model, 'steps': steps, 'seed': seed,
                 'vocal_language': code, 'nan_mode': args.nan if song['lang'] == 'nan' else None,
                 'yue_mode': args.yue if song['lang'] == 'yue' else None,
                 'lm': None if llm is None else args.lm, 'caption': params.caption,
+                'instruction': params.instruction, 'guidance': args.guidance, 'shift': params.shift,
+                'chunk_mask': params.chunk_mask_mode, 'recipe': args.recipe, 'lyric_tags': args.lyric_tags,
+                'inst_caption_mode': args.inst_caption, 'cfg_interval': [args.cfg_start, args.cfg_end],
                 'lyrics_fed': params.lyrics, 'seconds': round(len(wav) / sr, 2),
                 'made_in_seconds': round(took, 1), 'sample_rate': sr}
 
         # Lyric timing from the model's own cross-attention (per tokenizer token and per line).
-        if args.route != 'inst':
+        if args.route not in ('inst', 'complete'):
             try:
                 x = result.extra_outputs
                 lrc = dit.get_lyric_timestamp(

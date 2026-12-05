@@ -1,0 +1,1148 @@
+{
+ "date": "2026-12-06",
+ "test_set": [
+  "cmnA-00025",
+  "cmnA-00032",
+  "cmnA-00038",
+  "cmnA-00051",
+  "cmnA-00057",
+  "cmnA-00069",
+  "cmnA-00088",
+  "cmnA-00215",
+  "cmnA-00217",
+  "cmnA-00254",
+  "cmnA-00322",
+  "cmnA-00333"
+ ],
+ "note": "12 LM-written Mandarin lyrics from lyrics/cmnA, 200 s each; all lego variants sung over the same 12 accompaniments (one inst run) with the same lego seed; judge Mel-Band RoFormer, pass = vocal leak <= -25 dB and acc leak <= -30 dB; no human listening",
+ "variants": {
+  "A": {
+   "what": "v1 baseline (factory default before 12-06)",
+   "n": 12,
+   "passed": 1,
+   "vocal_ok": 1,
+   "acc_ok": 9,
+   "med_leak_vocals": -2.15,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@A": [
+     -0.8,
+     -29.6
+    ],
+    "cmnA-00032@A": [
+     -1.9,
+     -61.5
+    ],
+    "cmnA-00038@A": [
+     -6.2,
+     -36.5
+    ],
+    "cmnA-00051@A": [
+     -0.5,
+     -44.0
+    ],
+    "cmnA-00057@A": [
+     -2.4,
+     -47.9
+    ],
+    "cmnA-00069@A": [
+     -0.5,
+     -57.7
+    ],
+    "cmnA-00088@A": [
+     -9.8,
+     -31.4
+    ],
+    "cmnA-00215@A": [
+     -1.3,
+     -14.6
+    ],
+    "cmnA-00217@A": [
+     -15.3,
+     -39.0
+    ],
+    "cmnA-00254@A": [
+     -1.5,
+     -15.0
+    ],
+    "cmnA-00322@A": [
+     -11.5,
+     -65.4
+    ],
+    "cmnA-00333@A": [
+     -37.5,
+     -57.9
+    ]
+   }
+  },
+  "accN": {
+   "what": "accompaniment: broad voice filter + no-vocal tags, no LM",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 1,
+   "acc_ok": 7,
+   "med_leak_vocals": -2.15,
+   "med_leak_acc": -45.0,
+   "gen_s_per_song": 0.0,
+   "per_song": {
+    "cmnA-00025@accN": [
+     -0.8,
+     -28.5
+    ],
+    "cmnA-00032@accN": [
+     -1.9,
+     -57.8
+    ],
+    "cmnA-00038@accN": [
+     -6.2,
+     -66.2
+    ],
+    "cmnA-00051@accN": [
+     -0.5,
+     -24.5
+    ],
+    "cmnA-00057@accN": [
+     -2.4,
+     -41.0
+    ],
+    "cmnA-00069@accN": [
+     -0.5,
+     -68.8
+    ],
+    "cmnA-00088@accN": [
+     -9.8,
+     -20.1
+    ],
+    "cmnA-00215@accN": [
+     -1.3,
+     -75.2
+    ],
+    "cmnA-00217@accN": [
+     -15.3,
+     -49.0
+    ],
+    "cmnA-00254@accN": [
+     -1.5,
+     -24.3
+    ],
+    "cmnA-00322@accN": [
+     -11.5,
+     -61.4
+    ],
+    "cmnA-00333@accN": [
+     -37.5,
+     -19.9
+    ]
+   }
+  },
+  "accS": {
+   "what": "accompaniment: + explicit no-vocal tags (vocal stems copied from A; only acc leak meaningful)",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 1,
+   "acc_ok": 10,
+   "med_leak_vocals": -2.15,
+   "med_leak_acc": -40.7,
+   "gen_s_per_song": 0.0,
+   "per_song": {
+    "cmnA-00025@accS": [
+     -0.8,
+     -43.3
+    ],
+    "cmnA-00032@accS": [
+     -1.9,
+     -34.7
+    ],
+    "cmnA-00038@accS": [
+     -6.2,
+     -39.7
+    ],
+    "cmnA-00051@accS": [
+     -0.5,
+     -62.0
+    ],
+    "cmnA-00057@accS": [
+     -2.4,
+     -41.7
+    ],
+    "cmnA-00069@accS": [
+     -0.5,
+     -43.5
+    ],
+    "cmnA-00088@accS": [
+     -9.8,
+     -30.7
+    ],
+    "cmnA-00215@accS": [
+     -1.3,
+     -31.2
+    ],
+    "cmnA-00217@accS": [
+     -15.3,
+     -54.2
+    ],
+    "cmnA-00254@accS": [
+     -1.5,
+     -11.1
+    ],
+    "cmnA-00322@accS": [
+     -11.5,
+     -61.2
+    ],
+    "cmnA-00333@accS": [
+     -37.5,
+     -23.1
+    ]
+   }
+  },
+  "accX": {
+   "what": "accompaniment: broad voice filter + no-vocal tags, with LM",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 1,
+   "acc_ok": 7,
+   "med_leak_vocals": -2.15,
+   "med_leak_acc": -31.65,
+   "gen_s_per_song": 0.0,
+   "per_song": {
+    "cmnA-00025@accX": [
+     -0.8,
+     -31.3
+    ],
+    "cmnA-00032@accX": [
+     -1.9,
+     -20.1
+    ],
+    "cmnA-00038@accX": [
+     -6.2,
+     -32.0
+    ],
+    "cmnA-00051@accX": [
+     -0.5,
+     -58.7
+    ],
+    "cmnA-00057@accX": [
+     -2.4,
+     -53.4
+    ],
+    "cmnA-00069@accX": [
+     -0.5,
+     -54.8
+    ],
+    "cmnA-00088@accX": [
+     -9.8,
+     -18.0
+    ],
+    "cmnA-00215@accX": [
+     -1.3,
+     -27.8
+    ],
+    "cmnA-00217@accX": [
+     -15.3,
+     -36.8
+    ],
+    "cmnA-00254@accX": [
+     -1.5,
+     -18.6
+    ],
+    "cmnA-00322@accX": [
+     -11.5,
+     -50.3
+    ],
+    "cmnA-00333@accX": [
+     -37.5,
+     -19.6
+    ]
+   }
+  },
+  "B": {
+   "what": "A + fixed short vocal caption",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 0,
+   "acc_ok": 9,
+   "med_leak_vocals": -2.0,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@B": [
+     -0.6,
+     -29.6
+    ],
+    "cmnA-00032@B": [
+     -1.9,
+     -61.5
+    ],
+    "cmnA-00038@B": [
+     -4.4,
+     -36.5
+    ],
+    "cmnA-00051@B": [
+     -0.6,
+     -44.0
+    ],
+    "cmnA-00057@B": [
+     -2.0,
+     -47.9
+    ],
+    "cmnA-00069@B": [
+     -0.4,
+     -57.7
+    ],
+    "cmnA-00088@B": [
+     -10.9,
+     -31.4
+    ],
+    "cmnA-00215@B": [
+     -1.3,
+     -14.6
+    ],
+    "cmnA-00217@B": [
+     -14.4,
+     -39.0
+    ],
+    "cmnA-00254@B": [
+     -2.0,
+     -15.0
+    ],
+    "cmnA-00322@B": [
+     -9.7,
+     -65.4
+    ],
+    "cmnA-00333@B": [
+     -20.2,
+     -57.9
+    ]
+   }
+  },
+  "C1": {
+   "what": "B + instruction \"VOCALS\" (upper case)",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 0,
+   "acc_ok": 9,
+   "med_leak_vocals": -3.45,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@C1": [
+     -0.9,
+     -29.6
+    ],
+    "cmnA-00032@C1": [
+     -2.5,
+     -61.5
+    ],
+    "cmnA-00038@C1": [
+     -5.9,
+     -36.5
+    ],
+    "cmnA-00051@C1": [
+     -0.7,
+     -44.0
+    ],
+    "cmnA-00057@C1": [
+     -4.4,
+     -47.9
+    ],
+    "cmnA-00069@C1": [
+     -0.6,
+     -57.7
+    ],
+    "cmnA-00088@C1": [
+     -11.1,
+     -31.4
+    ],
+    "cmnA-00215@C1": [
+     -1.7,
+     -14.6
+    ],
+    "cmnA-00217@C1": [
+     -16.7,
+     -39.0
+    ],
+    "cmnA-00254@C1": [
+     -2.1,
+     -15.0
+    ],
+    "cmnA-00322@C1": [
+     -11.9,
+     -65.4
+    ],
+    "cmnA-00333@C1": [
+     -19.3,
+     -57.9
+    ]
+   }
+  },
+  "C2": {
+   "what": "C1 + chunk_mask_mode explicit",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 0,
+   "acc_ok": 9,
+   "med_leak_vocals": -3.5,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.8,
+   "per_song": {
+    "cmnA-00025@C2": [
+     -0.9,
+     -29.6
+    ],
+    "cmnA-00032@C2": [
+     -2.5,
+     -61.5
+    ],
+    "cmnA-00038@C2": [
+     -5.9,
+     -36.5
+    ],
+    "cmnA-00051@C2": [
+     -0.7,
+     -44.0
+    ],
+    "cmnA-00057@C2": [
+     -4.5,
+     -47.9
+    ],
+    "cmnA-00069@C2": [
+     -0.6,
+     -57.7
+    ],
+    "cmnA-00088@C2": [
+     -11.5,
+     -31.4
+    ],
+    "cmnA-00215@C2": [
+     -1.6,
+     -14.6
+    ],
+    "cmnA-00217@C2": [
+     -17.9,
+     -39.0
+    ],
+    "cmnA-00254@C2": [
+     -2.2,
+     -15.0
+    ],
+    "cmnA-00322@C2": [
+     -12.0,
+     -65.4
+    ],
+    "cmnA-00333@C2": [
+     -19.2,
+     -57.9
+    ]
+   }
+  },
+  "C3": {
+   "what": "C2 + lyric section tags without instrument hints (= v2)",
+   "n": 12,
+   "passed": 5,
+   "vocal_ok": 5,
+   "acc_ok": 9,
+   "med_leak_vocals": -20.85,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@C3": [
+     -1.6,
+     -29.6
+    ],
+    "cmnA-00032@C3": [
+     -25.9,
+     -61.5
+    ],
+    "cmnA-00038@C3": [
+     -27.5,
+     -36.5
+    ],
+    "cmnA-00051@C3": [
+     -0.8,
+     -44.0
+    ],
+    "cmnA-00057@C3": [
+     -36.9,
+     -47.9
+    ],
+    "cmnA-00069@C3": [
+     -0.8,
+     -57.7
+    ],
+    "cmnA-00088@C3": [
+     -30.4,
+     -31.4
+    ],
+    "cmnA-00215@C3": [
+     -2.5,
+     -14.6
+    ],
+    "cmnA-00217@C3": [
+     -36.9,
+     -39.0
+    ],
+    "cmnA-00254@C3": [
+     -5.2,
+     -15.0
+    ],
+    "cmnA-00322@C3": [
+     -18.2,
+     -65.4
+    ],
+    "cmnA-00333@C3": [
+     -23.5,
+     -57.9
+    ]
+   }
+  },
+  "C4": {
+   "what": "C3 but strict tags (instrumental sections dropped)",
+   "n": 12,
+   "passed": 5,
+   "vocal_ok": 5,
+   "acc_ok": 9,
+   "med_leak_vocals": -20.0,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@C4": [
+     -1.7,
+     -29.6
+    ],
+    "cmnA-00032@C4": [
+     -24.0,
+     -61.5
+    ],
+    "cmnA-00038@C4": [
+     -29.1,
+     -36.5
+    ],
+    "cmnA-00051@C4": [
+     -0.8,
+     -44.0
+    ],
+    "cmnA-00057@C4": [
+     -36.1,
+     -47.9
+    ],
+    "cmnA-00069@C4": [
+     -0.7,
+     -57.7
+    ],
+    "cmnA-00088@C4": [
+     -16.0,
+     -31.4
+    ],
+    "cmnA-00215@C4": [
+     -3.1,
+     -14.6
+    ],
+    "cmnA-00217@C4": [
+     -42.2,
+     -39.0
+    ],
+    "cmnA-00254@C4": [
+     -5.8,
+     -15.0
+    ],
+    "cmnA-00322@C4": [
+     -26.8,
+     -65.4
+    ],
+    "cmnA-00333@C4": [
+     -38.6,
+     -57.9
+    ]
+   }
+  },
+  "D": {
+   "what": "reverse: vocal alone (text2music base, a cappella caption) then complete for accompaniment",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 0,
+   "acc_ok": 5,
+   "med_leak_vocals": -4.75,
+   "med_leak_acc": -27.3,
+   "gen_s_per_song": 23.1,
+   "per_song": {
+    "cmnA-00025@D": [
+     -1.0,
+     -46.2
+    ],
+    "cmnA-00032@D": [
+     -14.0,
+     -19.1
+    ],
+    "cmnA-00038@D": [
+     -5.3,
+     -35.4
+    ],
+    "cmnA-00051@D": [
+     -4.9,
+     -43.6
+    ],
+    "cmnA-00057@D": [
+     -5.1,
+     -41.5
+    ],
+    "cmnA-00069@D": [
+     -1.5,
+     -25.9
+    ],
+    "cmnA-00088@D": [
+     -4.6,
+     -35.5
+    ],
+    "cmnA-00215@D": [
+     -6.9,
+     -26.5
+    ],
+    "cmnA-00217@D": [
+     -3.2,
+     -22.6
+    ],
+    "cmnA-00254@D": [
+     -4.1,
+     -28.1
+    ],
+    "cmnA-00322@D": [
+     -2.1,
+     -7.7
+    ],
+    "cmnA-00333@D": [
+     -5.0,
+     -18.8
+    ]
+   }
+  },
+  "E": {
+   "what": "A + plain lyric tags only",
+   "n": 12,
+   "passed": 3,
+   "vocal_ok": 3,
+   "acc_ok": 9,
+   "med_leak_vocals": -10.3,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@E": [
+     -1.1,
+     -29.6
+    ],
+    "cmnA-00032@E": [
+     -21.7,
+     -61.5
+    ],
+    "cmnA-00038@E": [
+     -15.4,
+     -36.5
+    ],
+    "cmnA-00051@E": [
+     -0.6,
+     -44.0
+    ],
+    "cmnA-00057@E": [
+     -5.2,
+     -47.9
+    ],
+    "cmnA-00069@E": [
+     -0.5,
+     -57.7
+    ],
+    "cmnA-00088@E": [
+     -46.3,
+     -31.4
+    ],
+    "cmnA-00215@E": [
+     -1.7,
+     -14.6
+    ],
+    "cmnA-00217@E": [
+     -33.5,
+     -39.0
+    ],
+    "cmnA-00254@E": [
+     -2.3,
+     -15.0
+    ],
+    "cmnA-00322@E": [
+     -23.0,
+     -65.4
+    ],
+    "cmnA-00333@E": [
+     -30.3,
+     -57.9
+    ]
+   }
+  },
+  "G12": {
+   "what": "C3 + guidance 12",
+   "n": 12,
+   "passed": 5,
+   "vocal_ok": 5,
+   "acc_ok": 9,
+   "med_leak_vocals": -21.200000000000003,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@G12": [
+     -1.6,
+     -29.6
+    ],
+    "cmnA-00032@G12": [
+     -20.6,
+     -61.5
+    ],
+    "cmnA-00038@G12": [
+     -21.8,
+     -36.5
+    ],
+    "cmnA-00051@G12": [
+     -1.0,
+     -44.0
+    ],
+    "cmnA-00057@G12": [
+     -44.8,
+     -47.9
+    ],
+    "cmnA-00069@G12": [
+     -0.9,
+     -57.7
+    ],
+    "cmnA-00088@G12": [
+     -46.8,
+     -31.4
+    ],
+    "cmnA-00215@G12": [
+     -2.0,
+     -14.6
+    ],
+    "cmnA-00217@G12": [
+     -41.6,
+     -39.0
+    ],
+    "cmnA-00254@G12": [
+     -6.3,
+     -15.0
+    ],
+    "cmnA-00322@G12": [
+     -25.2,
+     -65.4
+    ],
+    "cmnA-00333@G12": [
+     -40.4,
+     -57.9
+    ]
+   }
+  },
+  "S": {
+   "what": "C3 with acestep-v15-sft for lego",
+   "n": 12,
+   "passed": 0,
+   "vocal_ok": 0,
+   "acc_ok": 9,
+   "med_leak_vocals": -0.05,
+   "med_leak_acc": -41.5,
+   "gen_s_per_song": 23.7,
+   "per_song": {
+    "cmnA-00025@S": [
+     -0.0,
+     -29.6
+    ],
+    "cmnA-00032@S": [
+     -0.0,
+     -61.5
+    ],
+    "cmnA-00038@S": [
+     -0.0,
+     -36.5
+    ],
+    "cmnA-00051@S": [
+     -0.0,
+     -44.0
+    ],
+    "cmnA-00057@S": [
+     -0.0,
+     -47.9
+    ],
+    "cmnA-00069@S": [
+     -0.1,
+     -57.7
+    ],
+    "cmnA-00088@S": [
+     -0.1,
+     -31.4
+    ],
+    "cmnA-00215@S": [
+     -0.7,
+     -14.6
+    ],
+    "cmnA-00217@S": [
+     -4.3,
+     -39.0
+    ],
+    "cmnA-00254@S": [
+     -0.2,
+     -15.0
+    ],
+    "cmnA-00322@S": [
+     -0.0,
+     -65.4
+    ],
+    "cmnA-00333@S": [
+     -0.3,
+     -57.9
+    ]
+   }
+  }
+ },
+ "judge_sanity": {
+  "cmnA-00051@A": {
+   "stem_rms_db": -12.5,
+   "judge_voice_rms_db": -22.1,
+   "judge_rest_rms_db": -13.0,
+   "stem_below_60Hz_db": -7.5,
+   "acc_below_60Hz_db": -4.0,
+   "stem_percussive_db": -9.9,
+   "acc_percussive_db": -9.8,
+   "corr_stem_vs_accompaniment": 0.244,
+   "acc_copy_share_db": -12.2
+  },
+  "cmnA-00069@A": {
+   "stem_rms_db": -12.4,
+   "judge_voice_rms_db": -22.4,
+   "judge_rest_rms_db": -12.8,
+   "stem_below_60Hz_db": -5.9,
+   "acc_below_60Hz_db": -5.7,
+   "stem_percussive_db": -14.1,
+   "acc_percussive_db": -11.1,
+   "corr_stem_vs_accompaniment": 0.217,
+   "acc_copy_share_db": -13.3
+  },
+  "cmnA-00025@A": {
+   "stem_rms_db": -20.2,
+   "judge_voice_rms_db": -28.3,
+   "judge_rest_rms_db": -21.0,
+   "stem_below_60Hz_db": -8.0,
+   "acc_below_60Hz_db": -6.1,
+   "stem_percussive_db": -9.5,
+   "acc_percussive_db": -9.8,
+   "corr_stem_vs_accompaniment": 0.409,
+   "acc_copy_share_db": -7.8
+  },
+  "cmnA-00333@A": {
+   "stem_rms_db": -17.7,
+   "judge_voice_rms_db": -17.8,
+   "judge_rest_rms_db": -55.2,
+   "stem_below_60Hz_db": -44.4,
+   "acc_below_60Hz_db": -3.8,
+   "stem_percussive_db": -12.5,
+   "acc_percussive_db": -11.9,
+   "corr_stem_vs_accompaniment": 0.001,
+   "acc_copy_share_db": -61.8
+  },
+  "cmnA-00057@C3": {
+   "stem_rms_db": -19.1,
+   "judge_voice_rms_db": -19.1,
+   "judge_rest_rms_db": -56.0,
+   "stem_below_60Hz_db": -40.7,
+   "acc_below_60Hz_db": -6.1,
+   "stem_percussive_db": -13.2,
+   "acc_percussive_db": -13.1,
+   "corr_stem_vs_accompaniment": 0.001,
+   "acc_copy_share_db": -57.6
+  }
+ },
+ "factory_confirmation": {
+  "recipe": "v2",
+  "timing": {
+   "inst": {
+    "seconds": 340.4,
+    "songs": 17,
+    "runs": 3
+   },
+   "lego": {
+    "seconds": 756.4,
+    "songs": 29,
+    "runs": 3
+   },
+   "check": {
+    "seconds": 521.8,
+    "songs": 29,
+    "runs": 3
+   },
+   "mix": {
+    "seconds": 38.4,
+    "songs": 6,
+    "runs": 6
+   }
+  },
+  "active_seconds": 1657.8,
+  "songs": {
+   "cmnA-00025": {
+    "status": "qualified",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -44.5,
+      "leak_in_acc_db": -34.5,
+      "clean": true
+     }
+    ]
+   },
+   "cmnA-00032": {
+    "status": "qualified",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -33.7,
+      "leak_in_acc_db": -53.0,
+      "clean": true
+     }
+    ]
+   },
+   "cmnA-00038": {
+    "status": "rejected",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -8.2,
+      "leak_in_acc_db": -41.0,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 1,
+      "leak_in_vocals_db": -8.0,
+      "leak_in_acc_db": -41.0,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 2,
+      "leak_in_vocals_db": -3.9,
+      "leak_in_acc_db": -41.0,
+      "clean": false
+     }
+    ]
+   },
+   "cmnA-00051": {
+    "status": "qualified",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -1.0,
+      "leak_in_acc_db": -53.6,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 1,
+      "leak_in_vocals_db": -15.7,
+      "leak_in_acc_db": -53.6,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 2,
+      "leak_in_vocals_db": -36.9,
+      "leak_in_acc_db": -53.6,
+      "clean": true
+     }
+    ]
+   },
+   "cmnA-00057": {
+    "status": "rejected",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -23.6,
+      "leak_in_acc_db": -65.4,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 1,
+      "leak_in_vocals_db": -1.9,
+      "leak_in_acc_db": -65.4,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 2,
+      "leak_in_vocals_db": -11.7,
+      "leak_in_acc_db": -65.4,
+      "clean": false
+     }
+    ]
+   },
+   "cmnA-00069": {
+    "status": "rejected",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -0.4,
+      "leak_in_acc_db": -60.4,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 1,
+      "leak_in_vocals_db": -18.8,
+      "leak_in_acc_db": -60.4,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 2,
+      "leak_in_vocals_db": -0.6,
+      "leak_in_acc_db": -60.4,
+      "clean": false
+     }
+    ]
+   },
+   "cmnA-00088": {
+    "status": "rejected",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -39.2,
+      "leak_in_acc_db": -28.6,
+      "clean": false
+     },
+     {
+      "acc_take": 1,
+      "voc_take": 1,
+      "leak_in_vocals_db": -2.0,
+      "leak_in_acc_db": -30.8,
+      "clean": false
+     },
+     {
+      "acc_take": 1,
+      "voc_take": 2,
+      "leak_in_vocals_db": -2.8,
+      "leak_in_acc_db": -30.8,
+      "clean": false
+     }
+    ]
+   },
+   "cmnA-00215": {
+    "status": "qualified",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -5.6,
+      "leak_in_acc_db": -25.1,
+      "clean": false
+     },
+     {
+      "acc_take": 1,
+      "voc_take": 1,
+      "leak_in_vocals_db": -37.9,
+      "leak_in_acc_db": -26.8,
+      "clean": false
+     },
+     {
+      "acc_take": 2,
+      "voc_take": 2,
+      "leak_in_vocals_db": -36.0,
+      "leak_in_acc_db": -34.2,
+      "clean": true
+     }
+    ]
+   },
+   "cmnA-00217": {
+    "status": "qualified",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -38.7,
+      "leak_in_acc_db": -49.1,
+      "clean": true
+     }
+    ]
+   },
+   "cmnA-00254": {
+    "status": "rejected",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -7.9,
+      "leak_in_acc_db": -17.2,
+      "clean": false
+     },
+     {
+      "acc_take": 1,
+      "voc_take": 1,
+      "leak_in_vocals_db": -35.3,
+      "leak_in_acc_db": -19.4,
+      "clean": false
+     },
+     {
+      "acc_take": 2,
+      "voc_take": 2,
+      "leak_in_vocals_db": -1.7,
+      "leak_in_acc_db": -16.5,
+      "clean": false
+     }
+    ]
+   },
+   "cmnA-00322": {
+    "status": "rejected",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -15.0,
+      "leak_in_acc_db": -60.6,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 1,
+      "leak_in_vocals_db": -0.2,
+      "leak_in_acc_db": -60.6,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 2,
+      "leak_in_vocals_db": -2.1,
+      "leak_in_acc_db": -60.6,
+      "clean": false
+     }
+    ]
+   },
+   "cmnA-00333": {
+    "status": "qualified",
+    "verdicts": [
+     {
+      "acc_take": 0,
+      "voc_take": 0,
+      "leak_in_vocals_db": -6.4,
+      "leak_in_acc_db": -46.1,
+      "clean": false
+     },
+     {
+      "acc_take": 0,
+      "voc_take": 1,
+      "leak_in_vocals_db": -38.8,
+      "leak_in_acc_db": -46.1,
+      "clean": true
+     }
+    ]
+   }
+  }
+ }
+}
