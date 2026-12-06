@@ -31,4 +31,8 @@ venv-msst/Scripts/python.exe pipeline/sepmodel/eval_sdr.py --ckpt <exp/sep/ft_ki
 venv-msst/Scripts/python.exe pipeline/sepmodel/train_ft.py --preset student
 venv-msst/Scripts/python.exe pipeline/sepmodel/student_onnx.py --ckpt <best student ckpt> --out student_fast.onnx
 ```
-MUSDB18-HQ: eval_sdr.py `--acc-ref mix_minus_vocals`; licence not yet checked, not downloaded.
+MUSDB18-HQ (zenodo 3338373): licence "Other (Non-Commercial)", "provided for educational purposes only",
+no commercial use without the copyright holders' permission -> not MIT/Apache/BSD/CC-BY, so NOT used, not
+downloaded. (eval_sdr.py `--acc-ref mix_minus_vocals` exists for any cleared multitrack set.)
+
+Split: pipeline/alignmodel/split-cmn-v1.json (shared with the align model; split.py reads it first).

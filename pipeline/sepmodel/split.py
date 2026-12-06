@@ -1,8 +1,9 @@
 """
 The fixed train / held-out split of the cmn-v1 songs, shared by the separation and pitch models.
 
-If C:/Users/AFA/urktv-work/data/cmn-v1-split.json exists it is used as is (another tool may have
-written it).  Otherwise it is made deterministically: sort the finished song ids, every 10th one
+The repo's shared split pipeline/alignmodel/split-cmn-v1.json (written by the align-model work,
+seeded, 453 train / 50 "test") is used first, so all three own models hold out the same songs.
+Else C:/Users/AFA/urktv-work/data/cmn-v1-split.json if it exists.  Otherwise it is made deterministically: sort the finished song ids, every 10th one
 (index 9, 19, 29, ... of the sorted list) is held out, and the file is written.  With 503 songs
 that gives 453 train / 50 held out.
 
@@ -16,6 +17,7 @@ from pathlib import Path
 W = Path('C:/Users/AFA/urktv-work')
 SONGS = W / 'songs' / 'cmn-v1'
 SPLIT = W / 'data' / 'cmn-v1-split.json'
+SHARED = Path(__file__).resolve().parent.parent / 'alignmodel' / 'split-cmn-v1.json'
 
 
 def finished_ids(songs: Path = SONGS) -> list[str]:
@@ -24,6 +26,8 @@ def finished_ids(songs: Path = SONGS) -> list[str]:
 
 def load_split(songs: Path = SONGS, path: Path = SPLIT) -> dict:
     """{'train': [...ids], 'heldout': [...ids], ...}"""
+    if path == SPLIT and SHARED.exists():
+        path = SHARED
     if path.exists():
         s = json.loads(path.read_text(encoding='utf-8'))
         # accept a few spellings another tool might use

@@ -20,4 +20,9 @@ python pipeline/pitchmodel/eval.py --ckpt C:/Users/AFA/urktv-work/exp/pitch/rmvp
 python pipeline/pitchmodel/export_onnx.py --ckpt C:/Users/AFA/urktv-work/exp/pitch/rmvpe_ft_v1/best.pt --out urktv-pitch-v1.onnx
 ```
 SwiftF0 (lars76/swift-f0, MIT): inference package with model.onnx; training code is in a separate repo
-lars76/swift-f0-training (its licence not checked yet).
+lars76/swift-f0-training (GitHub licence field: MIT), so it can be trained / distilled from our RMVPE.
+
+Split: pipeline/alignmodel/split-cmn-v1.json (shared with the align model), read by ../sepmodel/split.py.
+CPU-measured baseline (original RMVPE, 5 held-out songs, whole mix1, vs labels from the clean vocal):
+RPA 0.928, RCA 0.960, VR 0.987, VFA 0.252, OA 0.861 (exp/pitch/cpu_baseline_5songs_mix1.json).
+The labels come from the same teacher, so pitch scores favour it; the big gap is VFA (voice "heard" in music).
