@@ -16,6 +16,13 @@ What it does:
     recipe (ScaledAdam, base lr 0.0045, slow decay)
   - after every epoch: validation loss and character error rate, a checkpoint, and a running average
     of the epochs from --avg-from on (OUT/averaged.pt is what export.py should be given)
+
+Several audio versions of the same pieces (prep.py --add-audio: the clean vocal, the processed vocal
+inside a remix, the vocal separated from the remix) are given with --audio-sets; every epoch each
+piece is heard in --versions-per-epoch of its versions, picked at random.  --split keeps the
+held-out test songs of split.py out (the run stops if one shows up); validation songs are a
+--valid-pct share of the training songs, scored on the --valid-sets versions (the first one picks
+the epoch).  --average A-B --out DIR (no training) averages saved epochs A..B and scores the average.
 """
 from __future__ import annotations
 
@@ -58,32 +65,49 @@ def set_batch_count(model, count: float) -> None:
 
 
 class Pieces:
-    def __init__(self, dirs: list[Path], min_conf: float, valid_pct: float, max_s: float):
+    def __init__(self, dirs: list[Path], min_conf: float, valid_pct: float, max_s: float,
+                 audio_sets: list[str] = ('audio',), valid_sets: list[str] = ('audio',), split: Path | None = None):
         self.audio: dict[str, np.ndarray] = {}
         self.train, self.valid = [], []
+        self.valid_by_set: dict[str, list[dict]] = {v: [] for v in valid_sets}
+        allowed = test = None
+        if split:
+            sp = json.loads(Path(split).read_text(encoding='utf-8'))
+            allowed, test = set(sp['train']), set(sp['test'])
         dropped = 0
         for d in dirs:
             for line in (d / 'pieces.jsonl').read_text(encoding='utf-8').splitlines():
                 r = json.loads(line)
+                if test is not None and (r['song'] in test or r['song'] not in allowed):
+                    sys.exit(f'{r["song"]} is not a training song of {split}: stopping')
                 dur = r['end'] - r['start']
                 if dur > max_s or len(r['tokens']) > 0.8 * dur * 25:  # too long, or sung faster than the model's frame rate allows
                     dropped += 1
                     continue
                 r['dir'] = d
+                r['sets'] = [a for a in audio_sets if (d / a / f'{r["song"]}.npy').exists()]
                 held = zlib.crc32(r['song'].encode()) % 1000 < valid_pct * 10
                 if held:
                     if r['conf'] >= min_conf:
                         self.valid.append(r)
-                elif r['conf'] >= min_conf:
+                        for v in valid_sets:
+                            if (d / v / f'{r["song"]}.npy').exists():
+                                self.valid_by_set[v].append({**r, 'set': v})
+                elif r['conf'] >= min_conf and r['sets']:
                     self.train.append(r)
                 else:
                     dropped += 1
         self.dropped = dropped
 
+    def epoch_rows(self, k: int, rng: random.Random) -> list[dict]:
+        """Every training piece in k of its audio versions, picked at random."""
+        return [{**r, 'set': a} for r in self.train for a in rng.sample(r['sets'], min(k, len(r['sets'])))]
+
     def wave(self, r: dict) -> torch.Tensor:
-        key = f'{r["dir"]}|{r["song"]}'
+        sub = r.get('set', 'audio')
+        key = f'{r["dir"]}|{sub}|{r["song"]}'
         if key not in self.audio:
-            self.audio[key] = np.load(r['dir'] / 'audio' / f'{r["song"]}.npy', mmap_mode='r')
+            self.audio[key] = np.load(r['dir'] / sub / f'{r["song"]}.npy', mmap_mode='r')
         y = self.audio[key][int(r['start'] * SR): int(r['end'] * SR)]
         return torch.from_numpy(np.asarray(y, dtype=np.float32) / 32768.0)
 
@@ -147,12 +171,24 @@ def ctc_loss(model, x, lens, rows, device):
 
 @torch.no_grad()
 def validate(model, data: Pieces, device, max_duration: float) -> dict:
+    """Validation loss / token error on every --valid-sets version; the first one is reported at the top level."""
+    out = {}
+    for k, (name, rows) in enumerate(data.valid_by_set.items()):
+        v = validate_rows(model, data, rows, device, max_duration)
+        if k == 0:
+            out.update(v)
+        out[name] = v
+    return out
+
+
+@torch.no_grad()
+def validate_rows(model, data: Pieces, valid: list[dict], device, max_duration: float) -> dict:
     from rapidfuzz.distance import Levenshtein
 
     model.eval()
     rng = random.Random(0)
     loss_sum = frames = errs = chars = 0
-    for rows in Pieces.batches(data.valid, max_duration, None):
+    for rows in Pieces.batches(valid, max_duration, None):
         x, lens = features([data.wave(r) for r in rows], device, False, rng)
         loss, log_probs, out_lens = ctc_loss(model, x, lens, rows, device)
         loss_sum += float(loss)
@@ -182,6 +218,11 @@ def main() -> None:
     ap.add_argument('--base-lr', type=float, default=0.0045)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--max-steps', type=int, default=0, help='stop early (for a quick try)')
+    ap.add_argument('--split', type=Path, help='split.py file: only its training songs may appear')
+    ap.add_argument('--audio-sets', default='audio', help='audio versions to train on (sub-folders of each data folder)')
+    ap.add_argument('--valid-sets', default='', help='versions to validate on (default: the first audio set)')
+    ap.add_argument('--versions-per-epoch', type=int, default=1)
+    ap.add_argument('--average', default='', help='A-B: average saved epochs A..B in --out and score it (no training)')
     args = ap.parse_args()
 
     warnings.filterwarnings('ignore')
@@ -194,11 +235,40 @@ def main() -> None:
     rng = random.Random(args.seed)
     device = torch.device('cuda')
 
-    data = Pieces([Path(p) for p in args.data.split(',')], args.min_conf, args.valid_pct, args.max_piece)
+    audio_sets = args.audio_sets.split(',')
+    valid_sets = args.valid_sets.split(',') if args.valid_sets else audio_sets[:1]
+    data = Pieces([Path(p) for p in args.data.split(',')], args.min_conf, args.valid_pct, args.max_piece,
+                  audio_sets, valid_sets, args.split)
     hours = sum(r['end'] - r['start'] for r in data.train) / 3600
     log(f'train {len(data.train)} pieces ({hours:.1f} h) from {len({r["song"] for r in data.train})} songs, '
         f'valid {len(data.valid)} pieces from {len({r["song"] for r in data.valid})} songs, '
         f'{data.dropped} pieces left out', logfile)
+    for a in audio_sets:
+        n = [r for r in data.train if a in r['sets']]
+        log(f'  version {a}: {len(n)} pieces, {sum(r["end"] - r["start"] for r in n) / 3600:.1f} h', logfile)
+    log(f'  valid pieces per version: { {k: len(v) for k, v in data.valid_by_set.items()} }', logfile)
+
+    if args.average:
+        a, b = (int(x) for x in args.average.split('-'))
+        avg = None
+        for e in range(a, b + 1):
+            st = torch.load(str(args.out / f'epoch-{e}.pt'), map_location='cpu', weights_only=False)['model']
+            if avg is None:
+                avg = {k: t.clone().double() if t.is_floating_point() else t.clone() for k, t in st.items()}
+            else:
+                for k, t in st.items():
+                    if t.is_floating_point():
+                        avg[k] += t.double()
+        avg = {k: (t / (b - a + 1)).float() if t.is_floating_point() else t for k, t in avg.items()}
+        path = args.out / f'avg-{a}-{b}.pt'
+        torch.save({'model': avg, 'epochs': [a, b]}, path)
+        model = build()
+        model.load_state_dict(avg)
+        model.to(device)
+        v = validate(model, data, device, args.max_duration)
+        log(f'average of epochs {a}-{b} -> {path.name}: valid loss/frame {v["loss_per_frame"]:.3f}, '
+            f'token error {v["token_err"]:.3f}; {json.dumps({k: x for k, x in v.items() if isinstance(x, dict)})}', logfile)
+        return
 
     model = build()
     left = load_checkpoint(model, args.init)
@@ -217,7 +287,7 @@ def main() -> None:
     for epoch in range(1, args.epochs + 1):
         scheduler.step_epoch(epoch - 1)
         t0, loss_sum, frames = time.time(), 0.0, 0
-        batches = Pieces.batches(data.train, args.max_duration, rng)
+        batches = Pieces.batches(data.epoch_rows(args.versions_per_epoch, rng), args.max_duration, rng)
         for k, rows in enumerate(batches, 1):
             step += 1
             set_batch_count(model, 100000 + step)
@@ -242,7 +312,8 @@ def main() -> None:
         v = validate(model, data, device, args.max_duration)
         history.append({'epoch': epoch, 'train_loss_per_frame': loss_sum / max(frames, 1), **v})
         log(f'epoch {epoch} done in {time.time() - t0:.0f} s: train loss/frame {loss_sum / max(frames, 1):.3f}, '
-            f'valid loss/frame {v["loss_per_frame"]:.3f}, token error {v["token_err"]:.3f}', logfile)
+            f'valid loss/frame {v["loss_per_frame"]:.3f}, token error {v["token_err"]:.3f}; '
+            + ', '.join(f'{k} {x["loss_per_frame"]:.3f}/{x["token_err"]:.3f}' for k, x in v.items() if isinstance(x, dict)), logfile)
         state = {k: t.detach().cpu().clone() for k, t in model.state_dict().items()}
         torch.save({'model': state, 'epoch': epoch, 'args': {k: str(x) for k, x in vars(args).items()}},
                    args.out / f'epoch-{epoch}.pt')

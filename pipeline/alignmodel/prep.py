@@ -14,6 +14,18 @@ score so the trainer can drop the pieces where the song clearly does not sing it
 
 Writes OUT/audio/<song>.npy (int16, 16 kHz mono) and OUT/pieces.jsonl
 (song, start, end in seconds, text in simplified characters, tokens, conf).
+
+Song sets made by factory.py (cmn-v1: clean vocals.wav + lyrics.json in each folder, plus remixes):
+place the lyrics on the CLEAN vocal, training songs of a fixed split only:
+  python prep.py --songs C:/Users/AFA/urktv-work/songs/cmn-v1 --audio vocals.wav \
+      --split split-cmn-v1.json --part train --teacher .../large/model.int8.onnx --tokens .../large/tokens.txt \
+      --out C:/Users/AFA/urktv-work/data/align-cmnv1
+then give the same pieces other audio versions of the same song (same timing), e.g. the processed
+vocal inside a remix or the vocal separated from the remix:
+  python prep.py --songs ... --out ... --add-audio mix1.sep16k.wav:mix1sep
+Each version is checked against the clean vocal by cross-correlation (median lag of a few 10 s
+windows); a song whose version is shifted by more than --max-lag-ms is left out of that version.
+Writes OUT/audio-TAG/<song>.npy and OUT/audio-TAG/lags.json.
 """
 from __future__ import annotations
 
@@ -41,16 +53,83 @@ def sung_lines(lyrics: str) -> list[str]:
     return [ln.strip() for ln in lyrics.splitlines() if ln.strip() and not re.fullmatch(r'\[.*\]', ln.strip())]
 
 
-def main() -> None:
+def load16k(path: Path) -> np.ndarray:
     import soundfile as sf
-    from opencc import OpenCC
     from scipy.signal import resample_poly
+
+    y, sr = sf.read(str(path), dtype='float32', always_2d=True)
+    y = y.mean(axis=1)
+    if sr != SR:
+        y = resample_poly(y, SR, sr).astype(np.float32)
+    return y
+
+
+def lag_vs(ref: np.ndarray, y: np.ndarray, search_s: float = 0.5, win_s: float = 10.0) -> tuple[float, float]:
+    """Median lag (ms; positive = y is late) of y against ref over a few loud 10 s windows, and the
+    median normalised correlation at that lag."""
+    from scipy.signal import correlate
+
+    s, w = int(search_s * SR), int(win_s * SR)
+    n = min(len(ref), len(y))
+    lags, peaks = [], []
+    for frac in (0.2, 0.35, 0.5, 0.65, 0.8):
+        a = int(frac * n) - w // 2
+        if a - s < 0 or a + w + s > n:
+            continue
+        r, seg = ref[a:a + w].astype(np.float64), y[a - s:a + w + s].astype(np.float64)
+        if np.sqrt(np.mean(r ** 2)) < 1e-3:
+            continue
+        c = correlate(seg, r, mode='valid', method='fft')
+        cs = np.concatenate([[0.0], np.cumsum(seg ** 2)])
+        energy = np.sqrt(np.maximum(cs[w:] - cs[:-w], 0.0)) * np.sqrt(np.sum(r ** 2)) + 1e-12
+        k = int(np.argmax(c / energy))
+        lags.append((k - s) / SR * 1000)
+        peaks.append(float(c[k] / energy[k]))
+    if not lags:
+        return float('nan'), 0.0
+    return float(np.median(lags)), float(np.median(peaks))
+
+
+def add_audio(args) -> None:
+    fname, tag = args.add_audio.split(':')
+    out = args.out / f'audio-{tag}'
+    out.mkdir(parents=True, exist_ok=True)
+    report_path = out / 'lags.json'
+    report = json.loads(report_path.read_text(encoding='utf-8')) if report_path.exists() else {}
+    songs = sorted({json.loads(ln)['song'] for ln in (args.out / 'pieces.jsonl').read_text(encoding='utf-8').splitlines() if ln})
+    todo = [s for s in songs if s not in report and (args.songs / s / fname).exists()]
+    log(f'{tag}: {len(todo)} songs to add ({len(report)} done, {len(songs) - len(todo) - len(report)} have no {fname})')
+    for n, s in enumerate(todo, 1):
+        ref = np.load(args.out / 'audio' / f'{s}.npy').astype(np.float32) / 32768.0
+        y = load16k(args.songs / s / fname)
+        y = np.concatenate([y, np.zeros(max(0, len(ref) - len(y)), np.float32)])[:len(ref)]
+        lag, corr = lag_vs(ref, y)
+        ok = bool(abs(lag) <= args.max_lag_ms)
+        report[s] = {'lag_ms': round(lag, 2), 'corr': round(corr, 3), 'kept': ok}
+        if ok:
+            np.save(out / f'{s}.npy', np.clip(np.round(y * 32767), -32768, 32767).astype(np.int16))
+        if n % 50 == 0 or not ok:
+            log(f'{tag} {n}/{len(todo)} {s}: lag {lag:.1f} ms, corr {corr:.2f}{"" if ok else ", LEFT OUT"}')
+        if n % 50 == 0:
+            report_path.write_text(json.dumps(report, indent=1), encoding='utf-8')
+    report_path.write_text(json.dumps(report, indent=1), encoding='utf-8')
+    lags = [abs(r['lag_ms']) for r in report.values() if r['lag_ms'] == r['lag_ms']]
+    log(f'{tag}: {sum(r["kept"] for r in report.values())} of {len(report)} kept; |lag| median {np.median(lags):.2f} ms, '
+        f'max {max(lags):.2f} ms; corr median {np.median([r["corr"] for r in report.values()]):.2f}')
+
+
+def main() -> None:
+    from opencc import OpenCC
 
     ap = argparse.ArgumentParser()
     ap.add_argument('--songs', required=True, type=Path)
-    ap.add_argument('--lyrics', required=True, type=Path)
-    ap.add_argument('--teacher', required=True, type=Path)
-    ap.add_argument('--tokens', required=True, type=Path)
+    ap.add_argument('--lyrics', type=Path, help='folder of <song>.json (default: lyrics.json inside each song folder)')
+    ap.add_argument('--teacher', type=Path)
+    ap.add_argument('--tokens', type=Path)
+    ap.add_argument('--split', type=Path, help='split file from split.py: cut only the songs of --part')
+    ap.add_argument('--part', default='train')
+    ap.add_argument('--add-audio', help='FILE:TAG  give the songs already cut another audio version (same timing)')
+    ap.add_argument('--max-lag-ms', type=float, default=10.0)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--audio', default='full.sepvocals.wav')
     ap.add_argument('--langs', default='cmn')
@@ -59,8 +138,17 @@ def main() -> None:
     ap.add_argument('--max-s', type=float, default=14.0)
     args = ap.parse_args()
 
+    if args.add_audio:
+        return add_audio(args)
     keep = set(args.langs.split(','))
-    lyrics = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in args.lyrics.glob('*.json')}
+    if args.lyrics:
+        lyrics = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in args.lyrics.glob('*.json')}
+    else:
+        lyrics = {d.name: json.loads((d / 'lyrics.json').read_text(encoding='utf-8'))
+                  for d in args.songs.iterdir() if (d / 'lyrics.json').exists()}
+    if args.split:
+        part = set(json.loads(args.split.read_text(encoding='utf-8'))[args.part])
+        lyrics = {k: v for k, v in lyrics.items() if k in part}
     (args.out / 'audio').mkdir(parents=True, exist_ok=True)
     manifest = args.out / 'pieces.jsonl'
     done = set()
@@ -78,10 +166,7 @@ def main() -> None:
 
     for n, d in enumerate(dirs, 1):
         t0 = time.time()
-        y, sr = sf.read(str(d / args.audio), dtype='float32', always_2d=True)
-        y = y.mean(axis=1)
-        if sr != SR:
-            y = resample_poly(y, SR, sr).astype(np.float32)
+        y = load16k(d / args.audio)
         logp = model.song(y, 1.0)
 
         # every sung line as tokens; lines with a character the vocabulary cannot spell are left out

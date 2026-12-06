@@ -94,6 +94,8 @@ def fbank(y: np.ndarray, scale: float) -> np.ndarray:
 
 
 class Model:
+    fps = FPS
+
     def __init__(self, path: Path, device: str):
         import onnxruntime as ort
 
@@ -113,6 +115,49 @@ class Model:
             lp = self.sess.run(['log_probs'], {'x': x, 'x_lens': np.array([x.shape[1]], np.int64)})[0][0]
             skip = round((start - a) / sr * FPS)
             keep = min(WINDOW * FPS, int(np.ceil((min(len(y), start + WINDOW * sr) - start) / sr * FPS)))
+            out.append(lp[skip: skip + keep])
+        return np.concatenate(out)
+
+
+class OmniVocab:
+    """Character vocabulary of Meta's Omnilingual ASR CTC models (one token per character, blank = 0)."""
+
+    def __init__(self, model_dir: Path):
+        self.ids = json.loads((Path(model_dir) / 'vocab.json').read_text(encoding='utf-8'))
+        self.text = {i: t for t, i in self.ids.items()}
+
+    def char_tokens(self, ch: str) -> list[int] | None:
+        return [self.ids[ch]] if ch in self.ids else None
+
+    def decode(self, ids: list[int]) -> str:
+        return ''.join(self.text.get(i, '') for i in ids if i > 3)
+
+
+class OmniModel:
+    """omniASR CTC (Transformers port, e.g. hf-audio/omniasr-ctc-300m-v2): raw 16 kHz waveform in,
+    50 frames per second out; fed the same 5 s windows with 1 s context as the site's models."""
+    fps = 50
+
+    def __init__(self, model_dir: Path, device: str):
+        import torch
+        from transformers import AutoModelForCTC, AutoProcessor
+
+        self.torch, self.device = torch, device
+        self.proc = AutoProcessor.from_pretrained(str(model_dir))
+        self.model = AutoModelForCTC.from_pretrained(str(model_dir)).to(device).eval()
+
+    def song(self, y: np.ndarray, scale: float) -> np.ndarray:
+        sr, out = 16000, []
+        for start in range(0, len(y), WINDOW * sr):
+            a, b = max(0, start - CONTEXT * sr), min(len(y), start + (WINDOW + CONTEXT) * sr)
+            if b - a < sr // 2:
+                break
+            x = self.proc(y[a:b] * scale, sampling_rate=sr, return_tensors='pt')
+            with self.torch.no_grad():
+                lg = self.model(**{k: v.to(self.device) for k, v in x.items()}).logits[0].float()
+            lp = self.torch.log_softmax(lg, -1).cpu().numpy()
+            skip = round((start - a) / sr * self.fps)
+            keep = min(WINDOW * self.fps, int(np.ceil((min(len(y), start + WINDOW * sr) - start) / sr * self.fps)))
             out.append(lp[skip: skip + keep])
         return np.concatenate(out)
 
@@ -177,8 +222,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--songs', required=True, type=Path)
     ap.add_argument('--lyrics', required=True, type=Path)
-    ap.add_argument('--model', required=True, type=Path)
-    ap.add_argument('--tokens', required=True, type=Path)
+    ap.add_argument('--model', required=True, type=Path, help='ONNX file, or the model folder for --backend omni')
+    ap.add_argument('--tokens', type=Path)
+    ap.add_argument('--backend', default='onnx', choices=['onnx', 'omni'])
+    ap.add_argument('--cache', type=Path, help="keep each song's log-probabilities here (the --wrong-lyrics run reuses them)")
     ap.add_argument('--name', required=True)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--audio', default='full.sepvocals.wav', help='which file of each song folder the model hears')
@@ -189,24 +236,42 @@ def main() -> None:
     ap.add_argument('--wrong-lyrics', action='store_true',
                     help="give every song the NEXT song's .lrc: what scores do wrong lyrics get? (for setting thresholds)")
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--split', type=Path, help='split file from pipeline/alignmodel/split.py: score only the songs of --part')
+    ap.add_argument('--part', default='test')
     args = ap.parse_args()
 
     lyrics = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in args.lyrics.glob('*.json')}
     keep = set(args.langs.split(','))
     dirs = sorted(d for d in args.songs.iterdir() if (d / args.audio).exists() and (d / args.lrc).exists()
                   and d.name.split('@')[0] in lyrics and lyrics[d.name.split('@')[0]]['lang'] in keep)
+    if args.split:
+        part = set(json.loads(args.split.read_text(encoding='utf-8'))[args.part])
+        dirs = [d for d in dirs if d.name in part]
     report = json.loads(args.out.read_text(encoding='utf-8')) if args.out.exists() and not args.force else {}
     todo = [d for d in dirs if d.name not in report]
     log(f'{args.name}: {len(todo)} of {len(dirs)} songs to score')
     if todo:
-        vocab, model, t2s = Vocab(args.tokens), Model(args.model, args.device), OpenCC('t2s')
+        if args.backend == 'omni':
+            vocab, model = OmniVocab(args.model), OmniModel(args.model, args.device)
+        else:
+            vocab, model = Vocab(args.tokens), Model(args.model, args.device)
+        t2s, fps = OpenCC('t2s'), model.fps
     for d in todo:
         t0 = time.time()
         y, sr = sf.read(str(d / args.audio), dtype='float32', always_2d=True)
         y = y.mean(axis=1)
         if sr != 16000:
             y = resample_poly(y, 16000, sr).astype(np.float32)
-        logp = model.song(y, args.scale)
+        cached = args.cache / f'{d.name}.npy' if args.cache else None
+        if cached and cached.exists():
+            logp = np.load(cached)
+        else:
+            logp = model.song(y, args.scale)
+            if cached:
+                cached.parent.mkdir(parents=True, exist_ok=True)
+                np.save(cached, logp.astype(np.float16))
+            logp = logp.astype(np.float32)
+        logp = logp.astype(np.float32)
 
         # 1. free listening
         ids = logp.argmax(axis=1)
@@ -223,14 +288,14 @@ def main() -> None:
             if len(seq) < 2:
                 continue
             end = lines[k + 1][0] if k + 1 < len(lines) else len(y) / 16000
-            a, b = max(0, int((t - 1.5) * FPS)), min(len(logp), int((end + 1.5) * FPS))
+            a, b = max(0, int((t - 1.5) * fps)), min(len(logp), int((end + 1.5) * fps))
             got = ctc_align(logp[a:b], seq)
             if got is None:
                 confs.append(-99.0)
                 continue
             spans, conf = got
             confs.append(conf)
-            offs.append(abs((a + spans[0][0]) / FPS - t))
+            offs.append(abs((a + spans[0][0]) / fps - t))
         row = {'lang': lyrics[d.name.split('@')[0]]['lang'], 'chars': len(ref), 'cer': round(cer, 3),
                'conf': round(st.median(confs), 2) if confs else None,
                'placed_pct': round(100 * sum(c >= ACCEPT for c in confs) / max(len(confs), 1), 1),
@@ -240,7 +305,7 @@ def main() -> None:
         args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
         log(f'{d.name}: {row} ({time.time() - t0:.0f} s)')
 
-    rows = [r for name, r in report.items() if (args.songs / name).exists()]
+    rows = [r for name, r in report.items() if (args.songs / name).exists() and any(d.name == name for d in dirs)]
     if rows:
         log(f'{args.name}: {len(rows)} songs  median cer {st.median(r["cer"] for r in rows):.3f}  '
             f'median conf {st.median(r["conf"] for r in rows if r["conf"] is not None):.2f}  '
