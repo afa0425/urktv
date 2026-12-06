@@ -1,0 +1,75 @@
+# Fine-tune Kim's Mel-Band RoFormer (vocals) on the cmn-v1 remixes, sized for one 16 GB card (RTX 5070 Ti).
+# Model block = configs/KimberleyJensen/config_vocals_mel_band_roformer_kj.yaml of MSST (the config that
+# matches MelBandRoformer.ckpt, checked: 0 missing / 0 unexpected keys) plus use_torch_checkpoint.
+# Dataset type 6: mixture.flac is the pre-made remix (mastered + codec), vocals/other are its answers.
+audio:
+  chunk_size: 352800        # 8 s, the length the model was trained and is run with
+  dim_f: 1024
+  dim_t: 256
+  hop_length: 441
+  n_fft: 2048
+  num_channels: 2
+  sample_rate: 44100
+  min_mean_abs: 0.000       # keep vocal-free chunks too (intros, breaks): the model must learn silence
+
+model:
+  dim: 384
+  depth: 6
+  stereo: true
+  num_stems: 1
+  time_transformer_depth: 1
+  freq_transformer_depth: 1
+  num_bands: 60
+  dim_head: 64
+  heads: 8
+  attn_dropout: 0
+  ff_dropout: 0
+  flash_attn: True
+  dim_freqs_in: 1025
+  sample_rate: 44100
+  stft_n_fft: 2048
+  stft_hop_length: 441
+  stft_win_length: 2048
+  stft_normalized: False
+  mask_estimator_depth: 2
+  multi_stft_resolution_loss_weight: 1.0
+  multi_stft_resolutions_window_sizes: !!python/tuple
+  - 4096
+  - 2048
+  - 1024
+  - 512
+  - 256
+  multi_stft_hop_size: 147
+  multi_stft_normalized: False
+  use_torch_checkpoint: True   # gradient checkpointing: trades ~30% speed for the memory 8 s chunks need on 16 GB
+
+training:
+  batch_size: 2                # ESTIMATE for 16 GB with checkpointing + bf16; confirm with --do_max_batch first
+  gradient_accumulation_steps: 4   # effective batch 8
+  grad_clip: 1.0
+  instruments:
+  - vocals
+  - other
+  target_instrument: vocals
+  lr: 5.0e-06                  # low: fine-tune, do not forget real music (Kim's own config uses 1e-5)
+  patience: 2                  # ReduceLROnPlateau on held-out vocal SDR
+  reduce_factor: 0.95
+  num_epochs: 30
+  num_steps: 1000              # optimizer micro-steps per epoch -> 2000 chunks (~4.4 h of audio) per epoch
+  q: 0.95
+  coarse_loss_clip: false
+  ema_momentum: 0.999          # validation and saved "best" use the EMA weights
+  optimizer: adam
+  other_fix: false             # our other.flac is the real accompaniment answer
+  use_amp: true
+  amp_dtype: bfloat16          # Blackwell supports bf16; no GradScaler, no fp16 overflow stalls
+  read_metadata_procs: 4
+
+# No `augmentations` block: with dataset type 6 MSST augments the stems but not the stored mixture,
+# which would break mix = vocals + other.  The variety comes from remix.py (see README).
+
+inference:
+  batch_size: 2
+  dim_t: 256
+  num_overlap: 2
+  chunk_size: 352800
