@@ -120,6 +120,10 @@ def main() -> None:
     ap.add_argument('--gain-db', type=float, default=6.0, help='random input gain +-dB')
     ap.add_argument('--mixes', type=int, default=3)
     ap.add_argument('--clip', type=float, default=3.0)
+    ap.add_argument('--voicing-weight', type=float, default=2.0,
+                    help='extra loss on the peak salience of each frame: 1 if sung, 0 if not (0 = off, as RMVPE). '
+                         'Without it the fine-tune learns pitch but calls almost every music-only frame sung')
+    ap.add_argument('--select', default='OA', choices=['OA', 'RPA'], help='held-out score that picks best.pt')
     ap.add_argument('--val-every', type=int, default=1000)
     ap.add_argument('--val-songs', type=int, default=0, help='0 = all 50 held-out songs')
     ap.add_argument('--val-seconds', type=float, default=0.0, help='CPU smoke tests only')
@@ -163,10 +167,10 @@ def main() -> None:
         log.write(json.dumps(rec) + '\n')
         log.flush()
         print(f'[valid] step {step}: {r["total"]}', flush=True)
-        return r['total']['RPA']
+        return r['total'][args.select]
 
     best = validate(0)  # = baseline: the original weights on the held-out mixes
-    torch.save({'model': net.state_dict(), 'step': 0, 'rpa': best}, args.out / 'best.pt')
+    torch.save({'model': net.state_dict(), 'step': 0, args.select: best}, args.out / 'best.pt')
     net.train()
     t0, run = time.time(), 0.0
     for step, (audio, f0, use) in enumerate(dl, start=1):
@@ -180,6 +184,10 @@ def main() -> None:
         w = 1 + (args.alpha - 1) * (t > 0.5).float()
         bce = F.binary_cross_entropy_with_logits(logits, t, weight=w, reduction='none').mean(-1)  # (B, T)
         loss = (bce * use).sum() / use.sum().clamp(min=1)
+        if args.voicing_weight:
+            sung = (f0 > 0).float()
+            bce_v = F.binary_cross_entropy_with_logits(logits.max(-1).values, sung, reduction='none')  # (B, T)
+            loss = loss + args.voicing_weight * (bce_v * use).sum() / use.sum().clamp(min=1)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         if args.clip:
@@ -191,15 +199,15 @@ def main() -> None:
             print(f'step {step}/{args.steps} loss {run:.5f} lr {sched.get_last_lr()[0]:.2e} '
                   f'{(time.time() - t0) / step:.3f} s/step', flush=True)
         if step % args.val_every == 0 or step == args.steps:
-            rpa = validate(step)
-            torch.save({'model': net.state_dict(), 'step': step, 'rpa': rpa}, args.out / 'last.pt')
-            if rpa > best:
-                best = rpa
-                torch.save({'model': net.state_dict(), 'step': step, 'rpa': rpa}, args.out / 'best.pt')
-                print(f'[valid] new best RPA {rpa:.4f} at step {step}', flush=True)
+            score = validate(step)
+            torch.save({'model': net.state_dict(), 'step': step, args.select: score}, args.out / 'last.pt')
+            if score > best:
+                best = score
+                torch.save({'model': net.state_dict(), 'step': step, args.select: score}, args.out / 'best.pt')
+                print(f'[valid] new best {args.select} {score:.4f} at step {step}', flush=True)
         if step >= args.steps:
             break
-    print(f'done: best held-out RPA {best:.4f}; {args.out / "best.pt"}')
+    print(f'done: best held-out {args.select} {best:.4f}; {args.out / "best.pt"}')
 
 
 if __name__ == '__main__':
