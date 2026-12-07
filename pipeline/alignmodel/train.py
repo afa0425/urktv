@@ -23,6 +23,19 @@ piece is heard in --versions-per-epoch of its versions, picked at random.  --spl
 held-out test songs of split.py out (the run stops if one shows up); validation songs are a
 --valid-pct share of the training songs, scored on the --valid-sets versions (the first one picks
 the epoch).  --average A-B --out DIR (no training) averages saved epochs A..B and scores the average.
+
+Starting from one of the site's own models (published only as ONNX) instead of an icefall checkpoint:
+
+  python train.py --init-onnx C:/Users/AFA/urktv-work/models/align/small-fp32/model.onnx \
+      --data C:/Users/AFA/urktv-work/data/align-cmnv1 --out C:/Users/AFA/urktv-work/exp/align-site-small ...
+
+--init-onnx takes the FLOAT file (not int8); onnx_init.py runs its graph in PyTorch with every weight
+trainable.  That graph is the network in inference form (no dropout, none of icefall's Balancer /
+Whiten helpers that ScaledAdam's large steps rely on), so it is trained the usual way for a
+converted network: AdamW with a small peak learning rate (--lr, default 2e-5), a linear warm-up
+(--warmup steps), a cosine decay to a tenth of the peak, and gradients clipped at twice their recent
+median size.  --accum N adds up N batches per step (for the large model on a 16 GB card: a smaller
+--max-duration with --accum 2..4).  export.py --init-onnx writes the result back as ONNX.
 """
 from __future__ import annotations
 
@@ -203,11 +216,23 @@ def validate_rows(model, data: Pieces, valid: list[dict], device, max_duration: 
     return {'loss_per_frame': loss_sum / max(frames, 1), 'token_err': errs / max(chars, 1)}
 
 
+def make_model(args):
+    if args.init_onnx:
+        from onnx_init import OnnxNet
+        return OnnxNet(args.init_onnx)
+    return build()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument('--icefall', required=True, type=Path)
+    ap.add_argument('--icefall', type=Path, help='icefall checkout (needed with --init)')
     ap.add_argument('--data', required=True, help='one or more prep.py output folders, comma-separated')
-    ap.add_argument('--init', required=True, type=Path)
+    ap.add_argument('--init', type=Path, help='icefall checkpoint to start from')
+    ap.add_argument('--init-onnx', type=Path, help="float ONNX file of one of the site's models to start from (see onnx_init.py)")
+    ap.add_argument('--lr', type=float, default=2e-5, help='--init-onnx: peak learning rate of AdamW')
+    ap.add_argument('--warmup', type=int, default=200, help='--init-onnx: steps of linear warm-up')
+    ap.add_argument('--accum', type=int, default=1, help='--init-onnx: batches added up per optimizer step')
+    ap.add_argument('--device', default='cuda', choices=['cuda', 'cpu'])
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--min-conf', type=float, default=-4.0)
     ap.add_argument('--valid-pct', type=float, default=5.0)
@@ -226,14 +251,18 @@ def main() -> None:
     args = ap.parse_args()
 
     warnings.filterwarnings('ignore')
-    use_icefall(args.icefall)
-    from optim import Eden, ScaledAdam
+    if bool(args.init) == bool(args.init_onnx):
+        sys.exit('give either --init (icefall checkpoint, with --icefall) or --init-onnx (float ONNX file)')
+    if args.init:
+        if not args.icefall:
+            sys.exit('--init needs --icefall')
+        use_icefall(args.icefall)
 
     args.out.mkdir(parents=True, exist_ok=True)
     logfile = args.out / 'train.log'
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
-    device = torch.device('cuda')
+    device = torch.device(args.device)
 
     audio_sets = args.audio_sets.split(',')
     valid_sets = args.valid_sets.split(',') if args.valid_sets else audio_sets[:1]
@@ -262,7 +291,7 @@ def main() -> None:
         avg = {k: (t / (b - a + 1)).float() if t.is_floating_point() else t for k, t in avg.items()}
         path = args.out / f'avg-{a}-{b}.pt'
         torch.save({'model': avg, 'epochs': [a, b]}, path)
-        model = build()
+        model = make_model(args)
         model.load_state_dict(avg)
         model.to(device)
         v = validate(model, data, device, args.max_duration)
@@ -270,13 +299,27 @@ def main() -> None:
             f'token error {v["token_err"]:.3f}; {json.dumps({k: x for k, x in v.items() if isinstance(x, dict)})}', logfile)
         return
 
-    model = build()
-    left = load_checkpoint(model, args.init)
-    if left['missing'] or left['unexpected']:
-        sys.exit(f'checkpoint does not fit the model: {left}')
-    model.to(device).train()
-    optimizer = ScaledAdam(model.parameters(), lr=args.base_lr, clipping_scale=2.0)
-    scheduler = Eden(optimizer, lr_batches=100000, lr_epochs=100)
+    model = make_model(args)
+    if args.init_onnx:
+        log(f'start: {args.init_onnx} run in PyTorch, {sum(p.numel() for p in model.parameters()) / 1e6:.1f} M weights, all trainable'
+            + (f'; graph repaired: {model.repaired}' if model.repaired else '')
+            + ('; padding masks added (the file has none)' if model.pad_masks else ''), logfile)
+        model.to(device).train()
+        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.98), weight_decay=0.0)
+        scheduler = None
+        per_epoch = len(Pieces.batches(data.epoch_rows(args.versions_per_epoch, random.Random(0)), args.max_duration, None))
+        total_steps = max(1, (args.max_steps or args.epochs * per_epoch) // args.accum)
+        recent_norms: list[float] = []
+    else:
+        from optim import Eden, ScaledAdam
+
+        left = load_checkpoint(model, args.init)
+        if left['missing'] or left['unexpected']:
+            sys.exit(f'checkpoint does not fit the model: {left}')
+        model.to(device).train()
+        optimizer = ScaledAdam(model.parameters(), lr=args.base_lr, clipping_scale=2.0)
+        scheduler = Eden(optimizer, lr_batches=100000, lr_epochs=100)
+    lr_now, updates = args.base_lr, 0
 
     start_avg = args.avg_from or args.epochs // 2 + 1
     avg, n_avg, step = None, 0, 0
@@ -285,7 +328,8 @@ def main() -> None:
     history = [{'epoch': 0, **v}]
 
     for epoch in range(1, args.epochs + 1):
-        scheduler.step_epoch(epoch - 1)
+        if scheduler:
+            scheduler.step_epoch(epoch - 1)
         t0, loss_sum, frames = time.time(), 0.0, 0
         batches = Pieces.batches(data.epoch_rows(args.versions_per_epoch, rng), args.max_duration, rng)
         for k, rows in enumerate(batches, 1):
@@ -298,15 +342,34 @@ def main() -> None:
                 optimizer.zero_grad()
                 continue
             loss.backward()
-            scheduler.step_batch(step)
-            optimizer.step()
-            optimizer.zero_grad()
+            if scheduler:
+                scheduler.step_batch(step)
+                optimizer.step()
+                optimizer.zero_grad()
+                lr_now = scheduler.get_last_lr()[0]
+            elif step % args.accum == 0 or k == len(batches):
+                updates += 1
+                if updates <= args.warmup:
+                    lr_now = args.lr * updates / args.warmup
+                else:
+                    done = min(1.0, (updates - args.warmup) / max(1, total_steps - args.warmup))
+                    lr_now = args.lr * (0.1 + 0.45 * (1 + math.cos(math.pi * done)))
+                for group in optimizer.param_groups:
+                    group['lr'] = lr_now
+                limit = 2.0 * float(np.median(recent_norms)) if len(recent_norms) >= 20 else float('inf')
+                norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), limit))
+                if math.isfinite(norm):
+                    recent_norms = (recent_norms + [norm])[-200:]
+                    optimizer.step()
+                else:
+                    log(f'epoch {epoch} batch {k}: gradient is not a number, step skipped', logfile)
+                optimizer.zero_grad()
             loss_sum += float(loss)
             frames += int(out_lens.sum())
             if k % 50 == 0 or k == len(batches):
+                vram = f', VRAM {torch.cuda.max_memory_allocated() / 2**30:.1f} GB' if device.type == 'cuda' else ''
                 log(f'epoch {epoch} batch {k}/{len(batches)}: loss/frame {loss_sum / frames:.3f}, '
-                    f'lr {scheduler.get_last_lr()[0]:.5f}, {time.time() - t0:.0f} s, '
-                    f'VRAM {torch.cuda.max_memory_allocated() / 2**30:.1f} GB', logfile)
+                    f'lr {lr_now:.3g}, {time.time() - t0:.0f} s{vram}', logfile)
             if args.max_steps and step >= args.max_steps:
                 break
         v = validate(model, data, device, args.max_duration)
