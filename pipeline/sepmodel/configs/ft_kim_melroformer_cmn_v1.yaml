@@ -62,7 +62,7 @@ training:
   optimizer: adam
   other_fix: false             # our other.flac is the real accompaniment answer
   use_amp: true
-  amp_dtype: bfloat16          # Blackwell supports bf16; no GradScaler, no fp16 overflow stalls
+  amp_dtype: float16           # bf16 fails in this model (view_as_complex has no bf16); fp16 + GradScaler is MSST's default
   read_metadata_procs: 4
 
 # No `augmentations` block: with dataset type 6 MSST augments the stems but not the stored mixture,
