@@ -19,7 +19,7 @@ def main() -> None:
     args = ap.parse_args()
     rows = []
     for p in sorted(args.reports.glob('*.json')):
-        if p.stem.endswith('__wrong'):
+        if p.stem.endswith('__wrong') or '__' not in p.stem:
             continue
         tset, model = p.stem.split('__', 1)
         r = json.loads(p.read_text(encoding='utf-8'))
