@@ -118,14 +118,20 @@ def main() -> None:
     ap.add_argument('--lm', default='acestep-5Hz-lm-1.7B')
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--tries', type=int, default=4)
+    ap.add_argument('--retry-gave-up', action='store_true',
+                    help='also retry ids given up on before (listed in OUT/PREFIX.gave-up.txt); off by default, '
+                         'since every factory top-up used to spend minutes on each of those gaps again')
     args = ap.parse_args()
 
     styles = json.loads((HERE / 'styles.json').read_text(encoding='utf-8'))
     zh_name, en_name, code = LANGS[args.lang]
     genres, eras = styles['genres'][zh_name], styles['eras']
     args.out.mkdir(parents=True, exist_ok=True)
-    todo = [k for k in range(1, args.n + 1) if not (args.out / f'{args.prefix}-{k:05d}.json').exists()]
-    log(f'{len(todo)} of {args.n} lyrics to write in {en_name} with {args.lm}')
+    gave_up_file = args.out / f'{args.prefix}.gave-up.txt'
+    gave_up = set() if args.retry_gave_up or not gave_up_file.exists() else set(gave_up_file.read_text(encoding='utf-8').split())
+    todo = [k for k in range(1, args.n + 1)
+            if not (args.out / f'{args.prefix}-{k:05d}.json').exists() and f'{args.prefix}-{k:05d}' not in gave_up]
+    log(f'{len(todo)} of {args.n} lyrics to write in {en_name} with {args.lm} ({len(gave_up)} given up before, skipped)')
     if not todo:
         return
 
@@ -170,6 +176,8 @@ def main() -> None:
             thrown += 1
         else:
             log(f'{song_id}: gave up after {args.tries} tries ({why})')
+            with open(gave_up_file, 'a', encoding='utf-8') as f:
+                f.write(song_id + '\n')
             continue
         lines = sung_lines(r.lyrics)
         bpm = r.bpm if r.bpm and 50 <= r.bpm <= 200 else rng.choice([72, 84, 96, 108, 120, 132])
