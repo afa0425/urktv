@@ -37,7 +37,8 @@ _DTYPE = {1: torch.float32, 2: torch.uint8, 3: torch.int8, 6: torch.int32, 7: to
 
 # inputs that are sizes / positions, read as Python numbers (they stay on the CPU)
 _SHAPE_ARGS = {'Reshape': (1,), 'Expand': (1,), 'Slice': (1, 2, 3, 4), 'Tile': (1,), 'ConstantOfShape': (0,),
-               'Range': (0, 1, 2), 'Unsqueeze': (1,), 'Squeeze': (1,), 'Pad': (1, 2, 3), 'ReduceSum': (1,)}
+               'Range': (0, 1, 2), 'Unsqueeze': (1,), 'Squeeze': (1,), 'Pad': (1, 2, 3), 'ReduceSum': (1,),
+               'Split': (1,)}
 
 
 def _ints(t) -> list[int]:
@@ -149,7 +150,11 @@ def _pad(attrs):
         value = float(v[2]) if len(v) > 2 and v[2] is not None and v[2].numel() else 0.0
         nd = x.ndim
         flat = [q for k in reversed(range(nd)) for q in (pads[k], pads[k + nd])]
-        return F.pad(x, flat, mode=mode, value=value) if mode == 'constant' else F.pad(x, flat, mode=mode)
+        if mode == 'constant':
+            return F.pad(x, flat, mode=mode, value=value)
+        while len(flat) > 2 and flat[-2:] == [0, 0]:   # reflect / edge pad only the trailing dims PyTorch allows
+            flat = flat[:-2]
+        return F.pad(x, flat, mode=mode)
     return fn
 
 
@@ -184,6 +189,47 @@ def _reduce(kind):
             return x.amax().reshape([1] * x.ndim) if keep else x.amax()
         return fn
     return make
+
+
+def _split(attrs):
+    """Several outputs: returns a tuple (OnnxNet stores one value per output)."""
+    axis, n_out = attrs.get('axis', 0), attrs['_n_out']
+
+    def fn(v):
+        x = v[0]
+        if len(v) > 1 and v[1] is not None:
+            sizes = _ints(v[1])
+        elif attrs.get('split'):
+            sizes = list(attrs['split'])
+        else:
+            size = x.shape[axis]
+            sizes = [-(-size // n_out)] * (n_out - 1)
+            sizes.append(size - sum(sizes))
+        return tuple(torch.split(x, sizes, dim=axis))
+    return fn
+
+
+def _layer_norm(attrs):
+    axis, eps = attrs.get('axis', -1), attrs.get('epsilon', 1e-5)
+
+    def fn(v):
+        x = v[0]
+        ax = axis % x.ndim
+        return F.layer_norm(x, x.shape[ax:], v[1], v[2] if len(v) > 2 else None, eps)
+    return fn
+
+
+def _instance_norm(attrs):
+    eps = attrs.get('epsilon', 1e-5)
+    return lambda v: F.instance_norm(v[0], weight=v[1], bias=v[2], eps=eps)
+
+
+def _clip(attrs):
+    def fn(v):
+        lo = v[1] if len(v) > 1 and v[1] is not None else attrs.get('min')
+        hi = v[2] if len(v) > 2 and v[2] is not None else attrs.get('max')
+        return torch.clamp(v[0], min=lo, max=hi)
+    return fn
 
 
 def _nary(op):
@@ -255,6 +301,12 @@ _OPS = {
     'ReduceMean': _reduce('mean'),
     'ReduceSum': _reduce('sum'),
     'ReduceMax': _reduce('max'),
+    # for the pitch model FCPE (pitchmodel/fcpe_ft.py)
+    'Split': _split,
+    'LayerNormalization': _layer_norm,
+    'InstanceNormalization': _instance_norm,
+    'Clip': _clip,
+    'LeakyRelu': lambda attrs: (lambda v, a=attrs.get('alpha', 0.01): F.leaky_relu(v[0], a)),
 }
 
 
@@ -351,10 +403,12 @@ class OnnxNet(nn.Module):
                 nodes.append(('If', None, ins, outs, branches, None))
                 continue
             attrs = {a.name: helper.get_attribute_value(a) for a in n.attribute}
+            attrs['_n_out'] = len(outs)
             fn = _OPS[n.op_type](attrs)
             if all(i in self._const for i in ins if i):     # depends on nothing: work it out once
                 got = fn([self._const[i] if i else None for i in ins])
-                self._const[outs[0]] = got.detach()
+                for o, t in zip(outs, got if isinstance(got, tuple) else (got,)):
+                    self._const[o] = t.detach()
                 self.folded += 1
                 continue
             hook = None
@@ -409,7 +463,12 @@ class OnnxNet(nn.Module):
                             vals[j] = v.to(self._device)
                 if hook and pad is not None:
                     vals[0] = self._hide_padding(hook, vals[0], pad)
-                env[outs[0]] = fn(vals)
+                got = fn(vals)
+                if isinstance(got, tuple):
+                    for o, t in zip(outs, got):
+                        env[o] = t
+                else:
+                    env[outs[0]] = got
             if free is not None:
                 for name in free[k]:
                     env.pop(name, None)
@@ -427,6 +486,18 @@ class OnnxNet(nn.Module):
         self._run(self._nodes, env, x.is_cuda, self._moved.setdefault(str(x.device), {}), pad, self._free)
         out = [env[o] if o in env else self._const[o] for o in self.output_names]
         return out[0], out[1].to(x.device)
+
+    def run(self, feeds: dict[str, torch.Tensor], outputs: list[str] | None = None) -> list[torch.Tensor]:
+        """Any graph: inputs by name, any computed values back by name (default: the graph's outputs).
+        No padding masks (one piece, or pieces of equal length)."""
+        x = next(iter(feeds.values()))
+        self._device = x.device
+        env = {name: getattr(self.w, key) for name, key in self._key.items()}
+        env.update(feeds)
+        want = outputs or self.output_names
+        free = [[n for n in names if n not in want] for names in self._free]
+        self._run(self._nodes, env, x.is_cuda, self._moved.setdefault(str(x.device), {}), None, free)
+        return [env[o] if o in env else self._const[o] for o in want]
 
     @torch.no_grad()
     def save_onnx(self, out_path: str | Path, template: str | Path | None = None,

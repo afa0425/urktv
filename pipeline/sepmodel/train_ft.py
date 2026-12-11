@@ -40,6 +40,13 @@ PRESETS = {
     'student': ['--model_type', 'mdx23c',
                 '--config_path', str(HERE / 'configs' / 'student_mdx23c_fast.yaml'),
                 '--results_path', str(W / 'exp' / 'sep' / 'student_fast_v1')],
+    # v2 (12/11): the same student continued on 8 remixes per song (more_mixes.py); a new results folder so
+    # MSST lists the training folders again (it reuses metadata_6.pkl from the results folder if it is there)
+    'student-v2': ['--model_type', 'mdx23c',
+                   '--config_path', str(HERE / 'configs' / 'student_mdx23c_fast_v2.yaml'),
+                   '--start_check_point', str(W / 'exp' / 'sep' / 'student_fast_v1' / 'model_mdx23c_ep_27_sdr_12.7560.ckpt'),
+                   '--results_path', str(W / 'exp' / 'sep' / 'student_fast_v2'),
+                   '--pre_valid'],
 }
 COMMON = ['--data_path', str(DATA / 'train_mix'), '--dataset_type', '6', '--valid_path', str(DATA / 'valid'),
           '--num_workers', '4', '--pin_memory', '--persistent_workers', '--device_ids', '0', '--metrics', 'sdr', 'si_sdr']
@@ -64,7 +71,7 @@ def main() -> None:
     args = ap.parse_args()
     extra = args.rest[1:] if args.rest[:1] == ['--'] else args.rest
     cmd = [str(PY), 'train.py', *PRESETS[args.preset], *COMMON, *extra]
-    results = Path(cmd[cmd.index('--results_path') + 1])
+    results = Path(cmd[len(cmd) - 1 - cmd[::-1].index('--results_path') + 1])  # the last one wins, as in MSST's argparse
     results.mkdir(parents=True, exist_ok=True)
     print('[train_ft] ' + ' '.join(cmd), flush=True)
 

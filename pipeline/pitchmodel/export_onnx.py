@@ -13,6 +13,7 @@ What the worker must know about this model (put it in public/models.json next to
 
   python pipeline/pitchmodel/export_onnx.py --ckpt C:/Users/AFA/urktv-work/models/pitch/rmvpe.pt --out rmvpe.onnx
   python pipeline/pitchmodel/export_onnx.py --ckpt .../rmvpe_ft_v1/best.pt --out urktv-pitch-v1.onnx [--fp16]
+--fp16 also writes <out>.fp16.onnx: float16 weights, float32 compute (fp16w.py), half the download.
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ def main() -> None:
     ap.add_argument('--ckpt', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--opset', type=int, default=17)
-    ap.add_argument('--fp16', action='store_true', help='also write <out>.fp16.onnx (needs onnxconverter-common)')
+    ap.add_argument('--fp16', action='store_true', help='also write <out>.fp16.onnx (float16 weights, float32 compute)')
     args = ap.parse_args()
 
     model = Waveform2Salience(load_net(args.ckpt)).eval()
@@ -53,13 +54,12 @@ def main() -> None:
         print(f'N={n}: out {list(got.shape)} (expect T={n // 160 + 1}), max |onnx - torch| {float(np.abs(got - ref).max()):.2e}')
     print(f'{args.out}: {os.path.getsize(args.out) / 1e6:.1f} MB')
     if args.fp16:
-        import onnx
-        from onnxconverter_common import float16
+        from fp16w import fp16_storage
 
-        m16 = float16.convert_float_to_float16(onnx.load(args.out), keep_io_types=True)
         p16 = str(Path(args.out).with_suffix('')) + '.fp16.onnx'
-        onnx.save(m16, p16)
-        print(f'{p16}: {os.path.getsize(p16) / 1e6:.1f} MB')
+        fp16_storage(args.out, p16)
+        got = ort.InferenceSession(p16, providers=['CPUExecutionProvider']).run(None, {'audio': a.numpy()})[0]
+        print(f'{p16}: {os.path.getsize(p16) / 1e6:.1f} MB, max |fp16 - torch| {float(np.abs(got - ref).max()):.2e}')
 
 
 if __name__ == '__main__':

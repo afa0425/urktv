@@ -26,3 +26,16 @@ Split: pipeline/alignmodel/split-cmn-v1.json (shared with the align model), read
 CPU-measured baseline (original RMVPE, 5 held-out songs, whole mix1, vs labels from the clean vocal):
 RPA 0.928, RCA 0.960, VR 0.987, VFA 0.252, OA 0.861 (exp/pitch/cpu_baseline_5songs_mix1.json).
 The labels come from the same teacher, so pitch scores favour it; the big gap is VFA (voice "heard" in music).
+
+Fast pitch model (12/11): `fcpe_ft.py` fine-tunes the site's own FCPE ONNX file (models.json "pitch", MIT) in
+place, through `alignmodel/onnx_init.OnnxNet` (the graph runs in PyTorch; weights are written back into the same
+graph), on the FULL MIX turned to 16 kHz exactly as the site does (down() + linear interpolation), 20% separated
+vocals. Same inputs/outputs/bins/frame timing as the site's FCPE, so it is a models.json swap (feed the mix).
+Validation = the site's own decode (eval_site_pitch.py) on the 50 held-out songs' mix1; step 0 reproduces
+eval_site_pitch.py --input mix1 (OA 0.645).
+```
+python pipeline/pitchmodel/fcpe_ft.py --device cuda
+python pipeline/pitchmodel/fcpe_ft.py --export C:/Users/AFA/urktv-work/exp/pitch/fcpe_ft_v1/best.pt --onnx-out C:/Users/AFA/urktv-work/models/pitch/urktv-pitch-fast-v1/model.onnx
+```
+Smaller download of the big (RMVPE) model: `fp16w.py` stores weights as float16 and computes in float32
+(366 -> 183 MB; a true float16 graph segfaults onnxruntime's CPU provider).
