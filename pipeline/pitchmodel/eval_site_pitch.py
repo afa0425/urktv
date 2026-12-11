@@ -175,7 +175,9 @@ def site_f0(pk, f0, thred, leak_lab=None, gates=True):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', default=str(W / 'models' / 'site' / 'fcpe.onnx'))
-    ap.add_argument('--input', required=True, choices=['mdx9703', 'roformer', 'mix1', 'vocals'])
+    ap.add_argument('--input', required=True, choices=['mdx9703', 'sep', 'roformer', 'mix1', 'vocals'],
+                    help="sep = any separator's saved stems in --stems (eval_site_fast.py --save-stems); "
+                         'mdx9703 = the same, named for the first run')
     ap.add_argument('--stems', type=Path, default=W / 'exp' / 'site_eval' / 'mdx9703_22k')
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--labels', type=Path, default=LABELS)
@@ -210,7 +212,7 @@ def main() -> None:
         ref = np.load(args.labels / f'{sid}.f0.npy')
         use = np.load(args.labels / f'{sid}.use.npy')
         leak = None
-        if args.input == 'mdx9703':
+        if args.input in ('mdx9703', 'sep'):
             v22 = np.load(args.stems / f'{sid}.voc22k.npy')
             i22 = np.load(args.stems / f'{sid}.inst22k.npy')
             y16 = to16k(v22)
@@ -248,6 +250,7 @@ def main() -> None:
     best = {kind: max((n for n in res if n.startswith(kind + '_t')), key=lambda n: res[n]['OA'])
             for kind in ('site', 'noleak', 'raw')}
     report = {'model': args.model, 'model_bytes': os.path.getsize(args.model), 'input': args.input,
+              'stems': str(args.stems) if args.input in ('mdx9703', 'sep') else None,
               'offset_s': args.offset_s, 'bins': args.bins,
               'songs': len(ids), 'site_threshold': SITE_THRED,
               'site_default': res[f'site_t{SITE_THRED}'], 'best': {k: {'variant': v, **res[v]} for k, v in best.items()},

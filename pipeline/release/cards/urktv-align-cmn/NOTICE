@@ -1,0 +1,14 @@
+URKTV lyric aligners (Mandarin singing)
+Copyright 2026 URKTV
+
+These files are modified versions of k2-fsa's Zipformer CTC Chinese models, licensed under the Apache License,
+Version 2.0:
+  - https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16 (base of the small model)
+  - https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03 (base of the large model)
+Network code: icefall Zipformer2 (https://github.com/k2-fsa/icefall, Apache-2.0).
+
+Changes made by URKTV:
+  1. The weights were fine-tuned on sung Mandarin (URKTV's own AI-generated songs).
+  2. The ONNX files were rebuilt from the fine-tuned weights and quantised to int8.
+  3. Two nodes were added at the input (urktv_site_scale_sub, urktv_site_scale_max) that map Kaldi fbank
+     features of samples scaled by 32768 to those of samples in [-1, 1].
