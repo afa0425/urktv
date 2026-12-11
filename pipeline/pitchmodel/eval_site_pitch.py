@@ -120,8 +120,14 @@ def leak_grid(voc: np.ndarray, inst: np.ndarray, rate: int) -> np.ndarray:
     return out
 
 
-def fcpe_frames(sess, y16: np.ndarray, n_out: int, offset_s: float = 0.0):
-    """Per label frame (t = i * 10 ms, i < n_out): FCPE peak salience and decoded f0, run the site's way."""
+RMVPE_CENTS = 1997.3794084376191 + 20 * np.arange(360)  # our big pitch model (export_onnx.py): bins and frame i at i * 10 ms
+
+
+def fcpe_frames(sess, y16: np.ndarray, n_out: int, offset_s: float = 0.0, cents: np.ndarray | None = None,
+                frame_offset: float = 0.005):
+    """Per label frame (t = i * 10 ms, i < n_out): FCPE peak salience and decoded f0, run the site's way.
+    cents / frame_offset: another model with the same input and output names (RMVPE: RMVPE_CENTS, 0.0)."""
+    cents = FCPE_CENTS if cents is None else cents
     dur = len(y16) / AR
     pk = np.zeros(n_out, np.float32)
     f0 = np.zeros(n_out, np.float32)
@@ -140,7 +146,7 @@ def fcpe_frames(sess, y16: np.ndarray, n_out: int, offset_s: float = 0.0):
         sel = np.nonzero((t_lab >= k * PW) & (t_lab < min(to, k * PW + PW)))[0]
         if len(sel):
             # JS Math.round: half up
-            j = np.floor((t_lab[sel] + offset_s - frm - 0.005) / 0.01 + 0.5 + 1e-9).astype(np.int64)
+            j = np.floor((t_lab[sel] + offset_s - frm - frame_offset) / 0.01 + 0.5 + 1e-9).astype(np.int64)
             j = np.clip(j, 0, T - 1)
             s = sal[j]  # (m, 360)
             p = s.argmax(1)
@@ -148,7 +154,7 @@ def fcpe_frames(sess, y16: np.ndarray, n_out: int, offset_s: float = 0.0):
             idx = np.clip(p[:, None] + np.arange(-4, 5)[None, :], 0, 359)
             valid = (p[:, None] + np.arange(-4, 5)[None, :] >= 0) & (p[:, None] + np.arange(-4, 5)[None, :] <= 359)
             w = np.where(valid, np.maximum(0, s[np.arange(len(sel))[:, None], idx]), 0)
-            c = (w * FCPE_CENTS[idx]).sum(1) / np.maximum(w.sum(1), 1e-30)
+            c = (w * cents[idx]).sum(1) / np.maximum(w.sum(1), 1e-30)
             f0[sel] = np.where(w.sum(1) > 0, 10 * 2 ** (c / 1200), 0)
         k += 1
     return pk, f0
@@ -176,7 +182,10 @@ def main() -> None:
     ap.add_argument('--threads', type=int, default=4)
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--offset-s', type=float, default=0.0, help='debug: shift the times frames are picked for')
+    ap.add_argument('--bins', default='fcpe', choices=['fcpe', 'rmvpe'],
+                    help='rmvpe = our big pitch model (export_onnx.py): RMVPE cents table, frame i at i * 10 ms')
     args = ap.parse_args()
+    cents, frame_offset = (RMVPE_CENTS, 0.0) if args.bins == 'rmvpe' else (FCPE_CENTS, 0.005)
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '-1':
         raise SystemExit('set CUDA_VISIBLE_DEVICES=-1 (CPU only)')
     import onnxruntime as ort
@@ -220,7 +229,7 @@ def main() -> None:
             x = x.T if x.shape[1] >= 2 else np.repeat(x.T, 2, 0)
             y16 = to16k(down(x[:2]))
         n_out = min(len(ref), len(use), len(y16) // 160 + 1)  # eval.py: RMVPE's frame count
-        pk, f0 = fcpe_frames(sess, y16, n_out, args.offset_s)
+        pk, f0 = fcpe_frames(sess, y16, n_out, args.offset_s, cents, frame_offset)
         leak_lab = None
         if leak is not None:
             g = np.clip(np.round(np.arange(n_out) * 0.01 / H).astype(np.int64), 0, len(leak) - 1)
@@ -239,7 +248,7 @@ def main() -> None:
     best = {kind: max((n for n in res if n.startswith(kind + '_t')), key=lambda n: res[n]['OA'])
             for kind in ('site', 'noleak', 'raw')}
     report = {'model': args.model, 'model_bytes': os.path.getsize(args.model), 'input': args.input,
-              'offset_s': args.offset_s,
+              'offset_s': args.offset_s, 'bins': args.bins,
               'songs': len(ids), 'site_threshold': SITE_THRED,
               'site_default': res[f'site_t{SITE_THRED}'], 'best': {k: {'variant': v, **res[v]} for k, v in best.items()},
               'variants': res, 'counts': tot, 'device': f'cpu onnxruntime {ort.__version__} x{args.threads}',
