@@ -1,25 +1,40 @@
 """
-Vocal and accompaniment SDR of the site's FAST separator (models.json "backing.fast" = UVR-MDX-NET 9703,
-the ONNX file from its official URL), run on the CPU with onnxruntime exactly the way the site runs it
-(src/separate/mdx.ts, MODELS.mid), so our own models can be compared with what users have today.
+Vocal and accompaniment SDR of a separator run exactly the way the site runs it (src/separate/mdx.ts), so our own
+models can be compared with what users have today.  Written for the site's FAST separator (models.json
+"backing.fast" = UVR-MDX-NET 9703, MODELS.mid); --preset roformer is the STRONGEST one ("backing.best",
+MODELS.roformer, Mel-Band RoFormer).
+
+  preset    n_fft  hop   dim_f  dim_t  chunk (samples)  trim/side  new samples per run  vocals =
+  mid       6144   1024  2048   256    261120           3072       254976               out * 1.03
+  roformer  2048   441   1025   801    352800           1024       350752               out * 1
 
 Site processing mirrored here (mdx.ts):
   input     stereo 44.1 kHz float, as decoded (no normalisation)
-  STFT      n_fft 6144, hop 1024, periodic Hann, centred with reflect padding inside each chunk,
-            first dim_f = 2048 bins kept, layout [1, 4, 2048, 256] = (L re, L im, R re, R im)
-  chunks    dim_t = 256 frames = 261120 samples; nFft/2 = 3072 samples thrown away on each side, so each
-            run adds 254976 new samples; the song is zero-padded at both ends
-  inverse   bins 2048..3072 = 0, Hermitian, overlap-add with the window / window-square envelope
-  output    primary stem = vocals; vocals = out * 1.03 (compensate), accompaniment = mix - vocals
+  STFT      n_fft, hop, periodic Hann, centred with reflect padding inside each chunk, first dim_f bins kept,
+            layout [1, 4, dim_f, dim_t] = (L re, L im, R re, R im)
+  chunks    dim_t frames = hop * (dim_t - 1) samples; n_fft/2 samples thrown away on each side, no crossfade;
+            the song is zero-padded at both ends
+  inverse   bins dim_f..n_fft/2 = 0, Hermitian, overlap-add with the window / window-square envelope
+  output    primary stem = vocals; vocals = out * compensate, accompaniment = mix - vocals
 SDR = MSST's utils.metrics.sdr per song (same as eval_sdr.py); accompaniment reference = other.* (eval_sdr's
 default --acc-ref other).  The report gives mean and median.
+
+The model is either an ONNX file (--model, CPU onnxruntime, as the site's file would run) or, for the roformer
+preset, our PyTorch Core of an MSST checkpoint (--ckpt, pipeline/sepmodel/roformer_onnx.py: the graph the ONNX
+file is exported from, numerically the same; on CUDA a song takes seconds instead of minutes on the CPU).
+--fp16-weights rounds the Core's weights to float16 as model.fp16.onnx stores them.
 
   CUDA_VISIBLE_DEVICES=-1 venv-msst/Scripts/python.exe pipeline/sepmodel/eval_site_fast.py \
       --model C:/Users/AFA/urktv-work/models/site/UVR_MDXNET_1_9703.onnx \
       --valid C:/Users/AFA/urktv-work/data/msst-cmn-v1/valid --out C:/Users/AFA/urktv-work/exp/sep/eval_site_fast.json \
       --save-stems C:/Users/AFA/urktv-work/exp/site_eval/mdx9703_22k
+  venv-msst/Scripts/python.exe pipeline/sepmodel/eval_site_fast.py --preset roformer --fp16-weights \
+      --ckpt C:/Users/AFA/urktv-work/exp/sep/ft_kim_v1/model_mel_band_roformer_ep_14_sdr_14.6260.ckpt \
+      --valid C:/Users/AFA/urktv-work/data/msst-cmn-v1/valid --out C:/Users/AFA/urktv-work/exp/sep/eval_site_best_urktv_v1.json
 --save-stems keeps what the extension's pitch path sees (offscreen.ts down(): 22.05 kHz mono, the mean of
 2 samples x 2 channels) of the vocal and the accompaniment, for pipeline/pitchmodel/eval_site_pitch.py.
+--save-est keeps the full-rate vocal estimate per song (float32 [2, n] .npy); --compare-est DIR compares each
+song's estimate with the one saved there (e.g. the ONNX file on the CPU vs the Core on CUDA).
 """
 from __future__ import annotations
 
@@ -34,9 +49,13 @@ import numpy as np
 import soundfile as sf
 
 MSST = Path('C:/Users/AFA/urktv-work/code/msst')
+HERE = Path(__file__).resolve().parent
 
-# src/separate/mdx.ts MODELS.mid
-N_FFT, DIM_F, DIM_T, HOP, COMPENSATE = 6144, 2048, 256, 1024, 1.03
+# src/separate/mdx.ts MODELS
+PRESETS = {
+    'mid': {'n_fft': 6144, 'dim_f': 2048, 'dim_t': 256, 'hop': 1024, 'compensate': 1.03},
+    'roformer': {'n_fft': 2048, 'dim_f': 1025, 'dim_t': 801, 'hop': 441, 'compensate': 1.0},
+}
 
 
 def read(path: Path) -> np.ndarray:
@@ -56,7 +75,7 @@ def find(folder: Path, stem: str) -> Path | None:
 class Spectral:
     """Port of mdx.ts Spectral (float64 FFTs, float32 model I/O)."""
 
-    def __init__(self, n_fft=N_FFT, dim_f=DIM_F, dim_t=DIM_T, hop=HOP):
+    def __init__(self, n_fft=6144, dim_f=2048, dim_t=256, hop=1024):
         self.n_fft, self.dim_f, self.dim_t, self.hop = n_fft, dim_f, dim_t, hop
         self.win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n_fft) / n_fft)  # periodic, like torch
         self.chunk = hop * (dim_t - 1)
@@ -89,7 +108,8 @@ class Spectral:
         for c in range(2):
             X = np.zeros((self.dim_t, half + 1), np.complex128)
             X[:, : self.dim_f] = (spec[2 * c] + 1j * spec[2 * c + 1]).T
-            X[:, 0] = X[:, 0].real  # im[0] = 0 (im[half] is 0 already: dim_f < half)
+            # im[0] = 0 and im[half] = 0 (mdx.ts): irfft ignores both, set im[0] anyway
+            X[:, 0] = X[:, 0].real
             fr = np.fft.irfft(X, n=self.n_fft, axis=1) * self.win[None, :]
             acc = np.zeros(self.chunk + self.n_fft)
             for t in range(self.dim_t):
@@ -98,7 +118,7 @@ class Spectral:
         return np.stack(res)
 
 
-def separate(mix: np.ndarray, run, sp: Spectral) -> np.ndarray:
+def separate(mix: np.ndarray, run, sp: Spectral, compensate: float) -> np.ndarray:
     """Port of mdx.ts separate(): returns the (compensated) primary stem = vocals, shape (2, n)."""
     chunk = sp.chunk
     trim = sp.n_fft // 2
@@ -112,7 +132,7 @@ def separate(mix: np.ndarray, run, sp: Spectral) -> np.ndarray:
         i = k * gen
         y = sp.istft(run(sp.stft(p[:, i: i + chunk])))
         prim[:, i: i + gen] = y[:, trim: trim + gen]
-    return prim[:, :n] * np.float32(COMPENSATE)
+    return prim[:, :n] * np.float32(compensate)
 
 
 def down(x: np.ndarray) -> np.ndarray:
@@ -121,39 +141,83 @@ def down(x: np.ndarray) -> np.ndarray:
     return ((x[0, 0:2 * m:2] + x[0, 1:2 * m:2] + x[1, 0:2 * m:2] + x[1, 1:2 * m:2]) / 4).astype(np.float32)
 
 
+def onnx_runner(path: str, threads: int):
+    import onnxruntime as ort
+
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = threads
+    so.inter_op_num_threads = 1
+    sess = ort.InferenceSession(path, so, providers=['CPUExecutionProvider'])
+    iname, oname = sess.get_inputs()[0].name, sess.get_outputs()[0].name  # (the site reads them by position)
+    return (lambda x: sess.run([oname], {iname: x})[0]), f'cpu onnxruntime {ort.__version__} x{threads}'
+
+
+def core_runner(ckpt: str, config: str, device: str, fp16_weights: bool):
+    import torch
+
+    sys.path.insert(0, str(HERE))
+    from roformer_onnx import build_core
+
+    torch.backends.cuda.matmul.allow_tf32 = False  # float32 matmuls, like the site's WebGPU kernels
+    torch.backends.cudnn.allow_tf32 = False
+    core, model, _ = build_core(ckpt, config)
+    del model
+    n16 = core.fp16_weights_() if fp16_weights else 0
+    core = core.to(device).eval()
+
+    def run(x):
+        with torch.no_grad():
+            return core(torch.from_numpy(x).to(device)).cpu().numpy()
+
+    name = torch.cuda.get_device_name(0) if device.startswith('cuda') else 'cpu'
+    return run, f'pytorch {torch.__version__} Core (roformer_onnx.py) on {device} {name}, float32' + \
+        (f', {n16} weights rounded to float16 as model.fp16.onnx stores them' if fp16_weights else '')
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument('--model', required=True)
+    ap.add_argument('--preset', choices=sorted(PRESETS), default='mid')
+    ap.add_argument('--model', default='', help='ONNX file, run on the CPU with onnxruntime')
+    ap.add_argument('--ckpt', default='', help='MSST Mel-Band RoFormer checkpoint, run as our Core (--preset roformer)')
+    ap.add_argument('--config', default=str(HERE / 'configs' / 'ft_kim_melroformer_cmn_v1.yaml'))
+    ap.add_argument('--device', default='cuda')
+    ap.add_argument('--fp16-weights', action='store_true', help='Core: weights rounded to float16 (model.fp16.onnx)')
     ap.add_argument('--valid', required=True, type=Path)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--threads', type=int, default=6)
     ap.add_argument('--limit', type=int, default=0, help='first N songs only')
     ap.add_argument('--save-stems', type=Path, default=None)
+    ap.add_argument('--save-est', type=Path, default=None, help='keep each vocal estimate (float32 [2, n] .npy)')
+    ap.add_argument('--compare-est', type=Path, default=None, help='compare with the estimates saved there')
+    ap.add_argument('--baseline', type=Path, default=None, help='another report of this script: per-song wins vs it')
     ap.add_argument('--seconds', type=float, default=0.0, help='smoke test: only this many seconds per song')
     args = ap.parse_args()
+    if bool(args.model) == bool(args.ckpt):
+        raise SystemExit('give --model (ONNX) or --ckpt (Core)')
+    pre = PRESETS[args.preset]
 
-    if os.environ.get('CUDA_VISIBLE_DEVICES') != '-1':
-        raise SystemExit('set CUDA_VISIBLE_DEVICES=-1 (CPU only)')
-    import onnxruntime as ort
+    if args.model:
+        if os.environ.get('CUDA_VISIBLE_DEVICES') != '-1':
+            raise SystemExit('set CUDA_VISIBLE_DEVICES=-1 (CPU only)')
+        run, device = onnx_runner(args.model, args.threads)
+    else:
+        if args.preset != 'roformer':
+            raise SystemExit('--ckpt is the Mel-Band RoFormer Core: use --preset roformer')
+        run, device = core_runner(args.ckpt, args.config, args.device, args.fp16_weights)
 
     sys.path.insert(0, str(MSST))
     from utils.metrics import sdr
 
-    so = ort.SessionOptions()
-    so.intra_op_num_threads = args.threads
-    so.inter_op_num_threads = 1
-    sess = ort.InferenceSession(args.model, so, providers=['CPUExecutionProvider'])
-    iname, oname = sess.get_inputs()[0].name, sess.get_outputs()[0].name
-    run = lambda x: sess.run([oname], {iname: x})[0]  # noqa: E731
-    sp = Spectral()
+    sp = Spectral(pre['n_fft'], pre['dim_f'], pre['dim_t'], pre['hop'])
+    comp = pre['compensate']
 
     # self-check of the transforms: an identity "model" must give back the mix (as mdx.test.ts)
-    # (sines well below the 2048th bin, 14.7 kHz, since the bins above it are dropped)
+    # (sines well below dim_f, since the bins above it are dropped by the mid preset)
     t = np.arange(600000) / 44100
     x = np.stack([0.3 * np.sin(2 * np.pi * 440 * t) + 0.1 * np.sin(2 * np.pi * 3001 * t),
                   0.2 * np.sin(2 * np.pi * 1234.5 * t)]).astype(np.float32)
     # (away from the abrupt start and end, which are broadband)
-    err = float(np.abs(separate(x, lambda s: s, sp) / COMPENSATE - x)[:, 5000:-5000].max())
+    err = float(np.abs(separate(x, lambda s: s, sp, comp) / comp - x)[:, 5000:-5000].max())
     print(f'identity check (max |err|, identity model): {err:.3g}', flush=True)
     if err > 1e-3:
         raise SystemExit('STFT/ISTFT port does not reconstruct')
@@ -161,8 +225,9 @@ def main() -> None:
     songs = sorted(d for d in args.valid.iterdir() if d.is_dir() and find(d, 'mixture'))
     if args.limit:
         songs = songs[: args.limit]
-    if args.save_stems:
-        args.save_stems.mkdir(parents=True, exist_ok=True)
+    for d in (args.save_stems, args.save_est):
+        if d:
+            d.mkdir(parents=True, exist_ok=True)
     rows = {}
     t_all = time.time()
     for k, d in enumerate(songs):
@@ -175,7 +240,7 @@ def main() -> None:
             m = int(args.seconds * sr)
             mix, voc, acc = mix[:, :m], voc[:, :m], acc[:, :m]
         t0 = time.time()
-        est = separate(mix, run, sp)
+        est = separate(mix, run, sp, comp)
         dt = time.time() - t0
         n = min(est.shape[-1], voc.shape[-1], acc.shape[-1])
         inst = mix[:, :n] - est[:, :n]
@@ -186,21 +251,42 @@ def main() -> None:
         if args.save_stems:
             np.save(args.save_stems / f'{d.name}.voc22k.npy', down(est[:, :n]))
             np.save(args.save_stems / f'{d.name}.inst22k.npy', down(inst))
+        if args.save_est:
+            np.save(args.save_est / f'{d.name}.vocals.npy', est[:, :n])
+        if args.compare_est:
+            ref = np.load(args.compare_est / f'{d.name}.vocals.npy')
+            e = ref.astype(np.float64) - est[:, :n]
+            rows[d.name]['vs_compare'] = {
+                'max_abs': float(np.abs(e).max()),
+                'snr_db': round(float(10 * np.log10(np.sum(ref.astype(np.float64) ** 2) / max(np.sum(e ** 2), 1e-300))), 2)}
         print(f'[{k + 1}/{len(songs)}] {d.name}: {rows[d.name]}', flush=True)
 
     def stat(key):
         v = np.array([r[key] for r in rows.values()])
         return {'mean': round(float(v.mean()), 3), 'median': round(float(np.median(v)), 3)}
 
-    report = {'model': args.model, 'model_bytes': os.path.getsize(args.model), 'valid': str(args.valid),
-              'processing': 'site mdx.ts MODELS.mid: n_fft 6144 hop 1024 dim_f 2048 dim_t 256, trim 3072, '
-                            'vocals = out*1.03, accompaniment = mix - vocals',
-              'acc_ref': 'other', 'device': f'cpu onnxruntime {ort.__version__} x{args.threads}',
+    model = args.model or args.ckpt
+    report = {'model': model, 'model_bytes': os.path.getsize(model), 'preset': args.preset, 'valid': str(args.valid),
+              'processing': f'site mdx.ts MODELS.{args.preset}: n_fft {pre["n_fft"]} hop {pre["hop"]} dim_f '
+                            f'{pre["dim_f"]} dim_t {pre["dim_t"]}, trim {pre["n_fft"] // 2}, vocals = out*{comp:g}, '
+                            'accompaniment = mix - vocals',
+              'acc_ref': 'other', 'device': device, 'compare_est': str(args.compare_est) if args.compare_est else None,
               'songs': len(rows), 'excerpt_s': args.seconds or None,
               'vocals_sdr': stat('vocals_sdr'), 'acc_sdr': stat('acc_sdr'),
               'audio_s': round(sum(r['seconds'] for r in rows.values())),
               'compute_s': round(sum(r['compute_s'] for r in rows.values())),
               'wall_s': round(time.time() - t_all), 'per_song': rows}
+    if args.baseline:
+        base = json.loads(args.baseline.read_text(encoding='utf-8'))
+        common = [s for s in rows if s in base['per_song']]
+
+        def gain(key):
+            d = np.array([rows[s][key] - base['per_song'][s][key] for s in common])
+            return {'wins': int((d > 0).sum()), 'ties': int((d == 0).sum()), 'losses': int((d < 0).sum()),
+                    'mean_gain_db': round(float(d.mean()), 3), 'median_gain_db': round(float(np.median(d)), 3)}
+
+        report['vs_baseline'] = {'baseline': str(args.baseline), 'baseline_model': base.get('model'),
+                                 'songs': len(common), 'vocals': gain('vocals_sdr'), 'acc': gain('acc_sdr')}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1), encoding='utf-8')
     print(json.dumps({k: v for k, v in report.items() if k != 'per_song'}, indent=1))

@@ -17,6 +17,13 @@ Files
 - `train_ft.py` launches MSST train.py, keeps only the newest best checkpoint, stops if C: < 30 GB free
 - `eval_sdr.py` vocal + accompaniment SDR per song (mean / median)
 - `student_onnx.py` export student core to ONNX: [1,4,2048,256] -> same (9703's contract in src/separate/mdx.ts)
+- `roformer_onnx.py` export a fine-tuned Mel-Band RoFormer for "backing.best" (mdx.ts MODELS.roformer: [1,4,1025,801]
+  mix STFT -> vocal STFT): WebGPU-friendly Core (time attention per 4 bands, freq transformer per <=201 frames, band
+  averaging by Gather, every tensor <= 100 MB fp32, every node <= 8 inputs + outputs = WebGPU storage buffers,
+  opset 17), model.onnx + model.fp16.onnx (pitchmodel/fp16w.py);
+  `--check` = parity vs MSST / ONNX / fp16, tensor sizes, ops vs the onnxruntime-web 1.31.1 WebGPU table
+- `eval_site_fast.py` SDR the way the site runs a separator (mdx.ts chunks, no overlap): `--preset mid` (backing.fast)
+  or `roformer` (backing.best); an ONNX file on the CPU, or (`--ckpt`, roformer) our Core on CUDA; `--baseline` = per-song wins
 
 Why the pre-made remixes (type 6) and not MSST's on-the-fly mixing: remix.py masters mix and answers with
 one limiter curve and puts the codec on the mix only, like a YouTube master; MSST only sums stems (mp3 at

@@ -49,7 +49,7 @@ ENTRIES = [
          src=M / 'sep/urktv-sep-best-v1/model.fp16.onnx',
          name='URKTV vocal separator, best v1 (Mel-Band RoFormer fine-tuned by URKTV), float16 weights for the GPU',
          version='sep-best-v1 (2026-12-11)', license='MIT', needs='webgpu', contract=('spec', [1, 4, 1025, 801]),
-         work={'gflop': None, 'seconds': 7.953, 'note': 'per run: 8 s segment, 350752 new samples'}),
+         work={'gflop': 3107.1, 'seconds': 7.953, 'note': 'per run: 8 s segment, 350752 new samples'}),
     dict(key='align.fast', repo='urktv-align-cmn', file='urktv-align-cmn-small-v2.site.int8.onnx',
          src=M / 'align/urktv-cmn-v2-small/model.site.int8.onnx', tokens=M / 'align/urktv-cmn-v2-small/tokens.txt',
          name='URKTV lyric aligner, Mandarin singing, small v2, int8 (Zipformer CTC fine-tuned by URKTV)',
@@ -124,12 +124,12 @@ def check_contract(e: dict) -> str:
     return sig
 
 
-def stage(entries: list[dict]) -> dict:
+def stage(entries: list[dict], allow_tbd: bool = False) -> dict:
     out = {}
     for repo in sorted({e['repo'] for e in entries}):
         cards = HERE / 'cards' / repo
         text = (cards / 'README.md').read_text(encoding='utf-8')
-        if 'TBD' in text:
+        if 'TBD' in text and not allow_tbd:
             raise SystemExit(f'{cards / "README.md"} still has TBD numbers; fill them before publishing')
         dst = REL / repo
         dst.mkdir(parents=True, exist_ok=True)
@@ -248,6 +248,7 @@ def main() -> None:
     ap.add_argument('step', choices=['stage', 'upload'])
     ap.add_argument('--namespace', default='urktv', help='Hugging Face user or organisation')
     ap.add_argument('--only', default='', help='comma-separated models.json keys')
+    ap.add_argument('--allow-tbd', action='store_true', help='stage only: test with unfinished cards (never uploads)')
     args = ap.parse_args()
     keys = [k for k in args.only.split(',') if k]
     entries = [e for e in ENTRIES if not keys or e['key'] in keys]
@@ -256,7 +257,7 @@ def main() -> None:
     if any(e['key'] == 'backing.best' and not e['work']['gflop'] for e in entries):
         sys.exit('backing.best: fill work.gflop (pipeline/sepmodel/onnx_flops.py) first')
     if args.step == 'stage':
-        stage(entries)
+        stage(entries, args.allow_tbd)
     else:
         upload(entries, args.namespace)
 
